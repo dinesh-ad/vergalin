@@ -1,0 +1,176 @@
+@import "tailwindcss";
+
+/* Every colour of the site, in this one place (docs/decisions/2026-11-28-the-site-design.md has the contrast of
+   each text pair). Turmeric is for lines and the logo only, never text. */
+@theme {
+  --color-*: initial;
+  --color-sandalwood: #f7f2e9;
+  --color-card: #fffcf6;
+  --color-sand: #efe6d6;
+  --color-border: #d9cdb8;
+  --color-ink: #231a15;
+  --color-muted: #5a4a3e;
+  --color-temple: #8a2b1e;
+  --color-kaveri: #1e5a57;
+  --color-turmeric: #b5791c;
+  --color-straw: #e8d9b5;
+  --color-man: #e3eeec;
+  --color-woman: #f6e6e2;
+  --color-living: #a8977a;
+  --color-glass: rgb(247 242 233 / 0.82);
+  --color-glass-edge: rgb(217 205 184 / 0.7);
+  --color-glass-card: rgb(255 252 246 / 0.55);
+  --color-glass-card-edge: rgb(255 255 255 / 0.7);
+  /* The names shadcn's components use. */
+  --color-background: var(--color-sandalwood);
+  --color-card-foreground: var(--color-ink);
+  --color-muted-foreground: var(--color-muted);
+  --color-primary: var(--color-temple);
+  --color-primary-foreground: var(--color-sandalwood);
+  --color-accent: var(--color-sand);
+  --color-accent-foreground: var(--color-ink);
+  --color-ring: var(--color-kaveri);
+  --font-heading: "Fraunces", "Noto Serif Tamil", serif;
+  --font-body: "Vergalin Text", "Noto Serif Tamil", sans-serif;
+}
+
+/* Self-hosted subsets (scripts/make-fonts.py); each unicode-range is the subset the script keeps, so a page downloads
+   only the fonts its characters need. Never local(), which lets a page probe the visitor's installed fonts. */
+@font-face {
+  font-family: "Fraunces";
+  src: url("/fonts/fraunces-1.000-latin.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+  unicode-range:
+    U+0000-00FF, U+0113, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+1E37,
+    U+2000-206F, U+20AC, U+2122, U+2212;
+}
+
+@font-face {
+  font-family: "Vergalin Text";
+  src: url("/fonts/vergalin-text-3.052-latin.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+  unicode-range:
+    U+0000-00FF, U+0113, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+1E37,
+    U+2000-206F, U+20AC, U+2122, U+2212;
+}
+
+@font-face {
+  font-family: "Noto Serif Tamil";
+  src: url("/fonts/noto-serif-tamil-v2.004-tamil.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+  unicode-range: U+0B80-0BFF, U+200C-200D;
+}
+
+@layer base {
+  :root {
+    color-scheme: light;
+  }
+
+  *,
+  ::before,
+  ::after {
+    border-color: var(--color-border);
+  }
+
+  html {
+    scroll-padding-top: 6rem; /* an anchor's section starts below the sticky header */
+  }
+
+  body {
+    background: var(--color-sandalwood);
+    color: var(--color-ink);
+    font-family: var(--font-body);
+    line-height: 1.6;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-heading);
+    line-height: 1.15;
+  }
+
+  a {
+    color: var(--color-temple);
+    text-underline-offset: 0.2em;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-kaveri);
+    outline-offset: 2px;
+  }
+}
+
+/* Glass only on the sticky header and the hero's logo card, never behind body text. Solid Sandalwood where
+   backdrop-filter is not supported, and for visitors who ask for less transparency. */
+@layer components {
+  .eyebrow {
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  /* Spacing pulls Tamil letters apart from their vowel signs, and Tamil has no capitals. */
+  .eyebrow:lang(ta) {
+    letter-spacing: normal;
+  }
+
+  .glass-header,
+  .glass-card {
+    background: var(--color-sandalwood);
+  }
+
+  .glass-header {
+    border-bottom: 1px solid var(--color-glass-edge);
+  }
+
+  .glass-card {
+    border: 1px solid var(--color-glass-card-edge);
+    border-radius: 28px;
+    box-shadow: 0 24px 60px -28px color-mix(in srgb, var(--color-ink) 35%, transparent);
+  }
+
+  @supports (backdrop-filter: blur(1px)) {
+    .glass-header {
+      background: var(--color-glass);
+      backdrop-filter: blur(16px) saturate(150%);
+    }
+
+    .glass-card {
+      background: var(--color-glass-card);
+      backdrop-filter: blur(22px) saturate(140%);
+    }
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    .glass-header,
+    .glass-card {
+      background: var(--color-sandalwood);
+      backdrop-filter: none;
+    }
+  }
+
+  .hero {
+    background:
+      radial-gradient(
+        circle at 100% 0%,
+        color-mix(in srgb, var(--color-kaveri) 28%, transparent),
+        transparent 55%
+      ),
+      radial-gradient(
+        circle at 100% 100%,
+        color-mix(in srgb, var(--color-turmeric) 22%, transparent),
+        transparent 50%
+      ),
+      radial-gradient(
+        circle at 0% 0%,
+        color-mix(in srgb, var(--color-temple) 10%, transparent),
+        transparent 45%
+      ),
+      var(--color-sandalwood);
+  }
+}
