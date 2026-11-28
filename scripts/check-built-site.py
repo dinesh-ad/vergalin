@@ -1,0 +1,75 @@
+#!/usr/bin/env python3
+"""Check the built site: no script and no inline style anywhere, and every page names its language.
+
+The content security policy allows only the site's own stylesheet, images and fonts and no
+script, so a built page must hold no <script>, <style>, style attribute or on* event attribute,
+and the build must write no JavaScript file. Every page sets <html lang> to "en" or "ta", and
+every image has an alt attribute. Usage: check-built-site.py <the built folder, site/dist>
+"""
+
+import sys
+from html.parser import HTMLParser
+from pathlib import Path
+from typing import Final, override
+
+LANGS: Final = frozenset({"en", "ta"})
+SCRIPT_SUFFIXES: Final = frozenset({".js", ".mjs", ".cjs"})
+
+
+class Page(HTMLParser):
+    """Collect what the policy would refuse, and the page's language."""
+
+    def __init__(self) -> None:
+        """Start with nothing found."""
+        super().__init__()
+        self.problems: list[str] = []
+        self.lang: str | None = None
+
+    @override
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        names = {name for name, _ in attrs}
+        if tag in {"script", "style"}:
+            self.problems.append(f"line {self.getpos()[0]}: a <{tag}> element")
+        if "style" in names:
+            self.problems.append(f"line {self.getpos()[0]}: a style attribute on <{tag}>")
+        handlers = sorted(name for name in names if name.startswith("on"))
+        if handlers:
+            self.problems.append(f"line {self.getpos()[0]}: {', '.join(handlers)} on <{tag}>")
+        if tag == "img" and "alt" not in names:
+            self.problems.append(f"line {self.getpos()[0]}: an <img> without alt")
+        if tag == "html":
+            self.lang = dict(attrs).get("lang")
+
+
+def problems(built: Path) -> list[str]:
+    """Return every rule the built folder breaks, one line each."""
+    found = []
+    for path in sorted(p for p in built.rglob("*") if p.is_file()):
+        name = path.relative_to(built)
+        if path.suffix in SCRIPT_SUFFIXES:
+            found.append(f"{name}: a script file")
+        elif path.suffix == ".html":
+            page = Page()
+            page.feed(path.read_text(encoding="utf-8"))
+            found += [f"{name}: {problem}" for problem in page.problems]
+            if page.lang not in LANGS:
+                found.append(f"{name}: <html lang> is {page.lang!r}, not en or ta")
+    return found
+
+
+def main(argv: list[str]) -> int:
+    """Check the given built folder."""
+    if len(argv) != 1 or not Path(argv[0]).is_dir():
+        print("usage: check-built-site.py <the built folder, site/dist>", file=sys.stderr)
+        return 2
+    found = problems(Path(argv[0]))
+    for line in found:
+        print(line, file=sys.stderr)
+    if found:
+        return 1
+    print(f"{argv[0]}: no script, no inline style, and every page names its language")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
