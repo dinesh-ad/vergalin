@@ -40,8 +40,8 @@ as it is: no script, no inline style, only the site's own files.
   - a Lora 700 title with a soft emboss, sized per language so it stays on one line and never overflows: 46 to 96 px
     in English, 44 to 84 px in Tamil;
   - a red gradient button with an inner highlight, a glow and an arrow, and a light pill button in green;
-  - the large glass card holding `logo.svg`, with the place tag on its lower-right corner. The tag reads "Mettur ·
-    Tamil Nadu" (the maintainer, 2026-11-28).
+  - the large glass card holding `logo.svg`, with the place tag on its lower-right corner. The tag reads "Tamil Nadu"
+    (the maintainer, 2026-11-28).
 
   The reference's red tops (`#B85A3C`, `#B9583B`) give their light text 4.31 and 4.35:1. The site starts both reds
   at `#A84A30` (5.33:1).
@@ -95,7 +95,7 @@ as it is: no script, no inline style, only the site's own files.
   | Header links, other language, wordmark (Ink) | the glass, over the light and the dark band | 7.54, 10.81, 9.31 |
   | Header's Tamil line (`#4A3C32`) | the glass | 6.08 |
   | Current language (`#FFF6EE`) | its red pill | 5.78 |
-  | The place tag (Ink) | the glass | 14.61 |
+  | The place tag (Ink) | the glass | 14.71 |
   | Hero eyebrow (Kaveri), title (Ink), paragraph (`#4A3C32`) | the light | 5.01, 11.45, 6.53 |
   | Red button (`#FFF6EE`), light button (Kaveri) | the buttons | 5.91, 5.07 |
   | Band eyebrow (`#E8D9B5`), heading and text (Sandalwood) | the dark green band | 7.65, 7.22, 7.13 |
