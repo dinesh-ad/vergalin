@@ -96,8 +96,8 @@ def test_the_same_built_directory_is_checked_attested_and_uploaded() -> None:
         downloads = re.findall(r"name: site\n {10}path: (\S+)", jobs[job])
         assert downloads == [BUILT], f"{job} downloads the site to {downloads}"
     assert re.findall(r'subject-path: "([^"]+)"', jobs["attest"]) == [f"{BUILT}/**"] * 2
-    wrangler = (ROOT / "wrangler.jsonc").read_text()
-    assert f'"directory": "./{BUILT}"' in wrangler
+    (settings,) = ROOT.glob("*.jsonc")  # the host's settings, the one .jsonc file at the root
+    assert f'"directory": "./{BUILT}"' in settings.read_text()
 
 
 def test_the_job_that_holds_the_token_never_builds_the_site() -> None:
