@@ -1,0 +1,105 @@
+---
+// The home page, in either language.
+import { home } from "../content/home";
+import { type Lang, layout, other, url } from "../i18n";
+import Page from "../layouts/Page.astro";
+import TreePreview from "./TreePreview.astro";
+import { buttonVariants } from "./ui/button";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const s = home[lang];
+const button = "h-auto rounded-full px-6 py-3 text-base no-underline";
+---
+
+<Page lang={lang} page="/" title={s.title} description={s.description}>
+  <section class="hero" aria-labelledby="hero">
+    <!-- The coloured light the glass shows: blurred circles under the content, clipped by the hero. -->
+    <!-- Smaller and further off the edges below 1024 px, so the hero's text keeps AA over the light on phones. -->
+    <span class="light -top-52 -right-52 size-[280px] bg-kaveri opacity-55 lg:-top-40 lg:-right-40 lg:size-[520px]" aria-hidden="true"></span>
+    <span class="light -bottom-32 -left-32 size-[240px] bg-turmeric opacity-45 lg:-bottom-36 lg:-left-36 lg:size-[420px]" aria-hidden="true"></span>
+    <span class="light top-1/2 left-1/2 size-[180px] -translate-1/2 bg-temple opacity-22 lg:size-[300px]" aria-hidden="true"></span>
+    <div class="mx-auto grid max-w-6xl items-center gap-12 px-5 py-16 md:grid-cols-[1.2fr_1fr] md:py-24">
+      <div>
+        <p class="eyebrow text-kaveri">{s.eyebrow}</p>
+        <h1 id="hero" class="mt-4 text-[clamp(48px,5vw+1.5rem,84px)] leading-[1.02] tracking-[-0.01em]">{s.hero}</h1>
+        <p class="mt-6 max-w-xl text-[21px] leading-relaxed text-lead">{s.lead}</p>
+        <p class="mt-4 text-[22px] text-temple" lang={other(lang)}>{s.heroOther}</p>
+        <div class="mt-8 flex flex-wrap gap-3">
+          <a href={url(lang, "/family-tree")} class={buttonVariants({ class: button })}>{s.seeTree}</a>
+          <a
+            href={url(lang, "/", "place")}
+            class={buttonVariants({
+              variant: "outline",
+              class: `${button} border-[1.5px] border-kaveri bg-card/40 text-kaveri shadow-none`,
+            })}>{s.seePlace}</a
+          >
+        </div>
+      </div>
+      <div class="glass mx-auto grid aspect-square w-full max-w-md place-items-center rounded-[32px]">
+        <img src="/logo.svg" width="320" height="320" alt={layout[lang].logoAlt} class="w-[72%]" />
+      </div>
+    </div>
+    <p class="glass absolute right-6 bottom-6 hidden rounded-[14px] px-4 py-2 text-sm sm:block">{s.placeTag}</p>
+  </section>
+
+  <section id="name" class="bg-kaveri text-sandalwood" aria-labelledby="name-heading">
+    <div class="mx-auto grid max-w-6xl gap-8 px-5 py-20 md:grid-cols-2 md:items-end">
+      <div>
+        <p class="eyebrow text-straw">{s.nameEyebrow}</p>
+        <h2 id="name-heading" class="mt-4 text-[clamp(32px,8vw,44px)] wrap-break-word">{s.nameHeading}</h2>
+      </div>
+      <p class="text-[19px] leading-relaxed">{s.nameText}</p>
+    </div>
+  </section>
+
+  <section id="place" class="mx-auto grid max-w-6xl gap-10 px-5 py-20 md:grid-cols-2" aria-labelledby="place-heading">
+    <div>
+      <p class="eyebrow text-kaveri">{s.placeEyebrow}</p>
+      <h2 id="place-heading" class="mt-4 text-[clamp(32px,8vw,44px)] wrap-break-word">{s.placeHeading}</h2>
+      <p class="mt-6 text-lg leading-relaxed text-muted">{s.placeText}</p>
+    </div>
+    <ul class="divide-y divide-border border-y">
+      {
+        s.places.map(([place, note, otherName]) => (
+          <li class="flex items-baseline justify-between gap-4 py-4">
+            <span>
+              <span class="block font-heading text-[22px] font-semibold">{place}</span>
+              <span class="block text-[15px] text-muted">{note}</span>
+            </span>
+            <span class="text-temple" lang={other(lang)}>{otherName}</span>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section id="tree" class="bg-sand" aria-labelledby="tree-heading">
+    <div class="mx-auto max-w-6xl px-5 py-20">
+      <div class="flex flex-wrap items-end justify-between gap-6">
+        <div>
+          <p class="eyebrow text-kaveri">{s.treeEyebrow}</p>
+          <h2 id="tree-heading" class="mt-4 text-[clamp(32px,8vw,44px)] wrap-break-word">{s.treeHeading}</h2>
+        </div>
+        <p class="max-w-sm text-muted">{s.treeNote}</p>
+      </div>
+      <div class="mt-12">
+        <TreePreview lang={lang} />
+      </div>
+      <p class="mt-12 text-center">
+        <a href={url(lang, "/family-tree")} class={buttonVariants({ class: `${button} bg-kaveri text-sandalwood hover:bg-kaveri/90` })}
+          >{s.openTree}</a
+        >
+      </p>
+    </div>
+  </section>
+
+  <section id="backup" class="mx-auto w-full max-w-3xl px-5 py-16" aria-labelledby="backup-heading">
+    <h2 id="backup-heading" class="text-2xl" lang="en">Vergalin Backup</h2>
+    <p class="mt-3 text-muted">{s.backupText}</p>
+    <p class="mt-3"><a href={url(lang, "/privacy")}>{s.backupLink}</a></p>
+  </section>
+</Page>
