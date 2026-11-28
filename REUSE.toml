@@ -23,3 +23,9 @@ SPDX-License-Identifier = "MIT"
 path = "public/fonts/**"
 SPDX-FileCopyrightText = "2022 The Noto Project Authors"
 SPDX-License-Identifier = "OFL-1.1"
+
+# shadcn/ui's Card and buttonVariants, ported without React with their classes unchanged.
+[[annotations]]
+path = ["site/src/components/ui/Card.astro", "site/src/components/ui/button.ts"]
+SPDX-FileCopyrightText = "2023 shadcn"
+SPDX-License-Identifier = "MIT"

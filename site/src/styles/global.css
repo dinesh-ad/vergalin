@@ -1,0 +1,161 @@
+@import "tailwindcss";
+
+/* Every colour of the site, in this one place (docs/decisions/2026-11-28-the-site-design.md has the contrast of
+   each text pair). Turmeric is for lines and the logo only, never text. */
+@theme {
+  --color-*: initial;
+  --color-sandalwood: #f7f2e9;
+  --color-card: #fffcf6;
+  --color-sand: #efe6d6;
+  --color-border: #d9cdb8;
+  --color-ink: #231a15;
+  --color-muted: #5a4a3e;
+  --color-lead: #4a3c32; /* the hero's paragraph, darker so it keeps AA over the coloured light */
+  --color-temple: #8a2b1e;
+  --color-kaveri: #1e5a57;
+  --color-turmeric: #b5791c;
+  --color-straw: #e8d9b5;
+  --color-man: #e3eeec;
+  --color-woman: #f6e6e2;
+  --color-living: #a8977a;
+  --color-glass: rgb(255 252 246 / 0.52);
+  --color-glass-edge: rgb(255 255 255 / 0.65);
+  --color-glass-shine: rgb(255 255 255 / 0.9);
+  /* The names shadcn's components use. */
+  --color-background: var(--color-sandalwood);
+  --color-card-foreground: var(--color-ink);
+  --color-muted-foreground: var(--color-muted);
+  --color-primary: var(--color-temple);
+  --color-primary-foreground: var(--color-sandalwood);
+  --color-accent: var(--color-sand);
+  --color-accent-foreground: var(--color-ink);
+  --color-ring: var(--color-kaveri);
+  --font-heading: "Vergalin Heading", "Noto Serif Tamil", serif;
+  --font-body: "Vergalin Text", "Noto Serif Tamil", sans-serif;
+}
+
+/* Self-hosted subsets (scripts/make-fonts.py); each unicode-range is the subset the script keeps, so a page downloads
+   only the fonts its characters need. Never local(), which lets a page probe the visitor's installed fonts. */
+@font-face {
+  font-family: "Vergalin Heading";
+  src: url("/fonts/vergalin-heading-3.021-latin.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+  unicode-range:
+    U+0000-00FF, U+0113, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+1E37,
+    U+2000-206F, U+20AC, U+2122, U+2212;
+}
+
+@font-face {
+  font-family: "Vergalin Text";
+  src: url("/fonts/vergalin-text-3.052-latin.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+  unicode-range:
+    U+0000-00FF, U+0113, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+1E37,
+    U+2000-206F, U+20AC, U+2122, U+2212;
+}
+
+@font-face {
+  font-family: "Noto Serif Tamil";
+  src: url("/fonts/noto-serif-tamil-v2.004-tamil.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+  unicode-range: U+0B80-0BFF, U+200C-200D;
+}
+
+@layer base {
+  :root {
+    color-scheme: light;
+  }
+
+  *,
+  ::before,
+  ::after {
+    border-color: var(--color-border);
+  }
+
+  html {
+    scroll-padding-top: 7rem; /* an anchor's section starts below the floating header */
+  }
+
+  body {
+    background: var(--color-sandalwood);
+    color: var(--color-ink);
+    font-family: var(--font-body);
+    line-height: 1.6;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-heading);
+    font-weight: 600;
+    line-height: 1.15;
+  }
+
+  a {
+    color: var(--color-temple);
+    text-underline-offset: 0.2em;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-kaveri);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .eyebrow {
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  /* Spacing pulls Tamil letters apart from their vowel signs, and Tamil has no capitals. */
+  .eyebrow:lang(ta) {
+    letter-spacing: normal;
+  }
+
+  /* Glass on exactly three things: the floating header, the hero's logo card and its place tag. Solid card colour
+     where backdrop-filter is not supported, and for visitors who ask for less transparency. */
+  .glass {
+    background: var(--color-card);
+    border: 1px solid var(--color-glass-edge);
+    box-shadow:
+      inset 0 1px 0 var(--color-glass-shine),
+      0 18px 50px -18px color-mix(in srgb, var(--color-ink) 28%, transparent);
+  }
+
+  @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .glass {
+      background: var(--color-glass);
+      -webkit-backdrop-filter: blur(22px) saturate(160%);
+      backdrop-filter: blur(22px) saturate(160%);
+    }
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    .glass {
+      background: var(--color-card);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+  }
+
+  /* The coloured light behind the hero's glass: blurred circles under the content, clipped by the hero. */
+  .hero {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+  }
+
+  .light {
+    position: absolute;
+    z-index: -1;
+    border-radius: 50%;
+    filter: blur(60px);
+    pointer-events: none;
+  }
+}
