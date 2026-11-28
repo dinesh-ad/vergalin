@@ -1,0 +1,2 @@
+scripts/check-family-names.py: # noqa: S603  # git from shutil.which, no shell, fixed arguments
+scripts/check-photo-metadata.py: # noqa: S603  # exiftool from shutil.which, no shell, fixed options

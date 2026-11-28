@@ -30,8 +30,8 @@ jobs:
         with:
           version: "0.13.7"
           enable-cache: false
-      - name: Install libmagic, which reuse needs and the runner image does not list
-        run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends libmagic1t64
+      - name: Install libmagic, which reuse needs, and exiftool, which the photo check needs
+        run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends libmagic1t64 libimage-exiftool-perl
       # gitleaks scans staged changes, and CI has none; the Secret scan check scans the full history.
       - name: Run every hook
         env:
@@ -63,6 +63,8 @@ jobs:
         with:
           version: "0.13.7"
           enable-cache: false
+      - name: Install exiftool, which the photo check's tests run
+        run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends libimage-exiftool-perl
       # uv installs the Python that .python-version names.
       - name: Install
         run: uv sync --locked

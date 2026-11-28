@@ -19,14 +19,23 @@ From the repository root, unless the command starts with `cd deploy`.
 | Run one test | `uv run --locked pytest tests/test_check_headers.py::test_the_real_file_passes` |
 | Lint, format and types | `uv run --locked ruff check`, `uv run --locked ruff format --check`, `uv run --locked mypy` |
 | Check the headers | `uv run --locked python -B scripts/check-headers.py` |
+| Check the staged files for family names | `uv run --locked python -B scripts/check-family-names.py files` |
+| Strip a photo before adding it | `exiftool -all= -tagsFromFile @ -Orientation -overwrite_original <photo>` |
+| Check images for metadata | `uv run --locked python -B scripts/check-photo-metadata.py <image>...` |
 | Remake the Tamil font subset | `curl -fsSL -o /tmp/NotoSansTamil-v2.004.zip https://github.com/notofonts/tamil/releases/download/NotoSansTamil-v2.004/NotoSansTamil-v2.004.zip`, then `uv run --locked python -B scripts/make-tamil-font.py /tmp/NotoSansTamil-v2.004.zip` |
 | Check your commits | `BASE_SHA=$(git merge-base origin/main HEAD) HEAD_SHA=HEAD ALLOWED_COMMIT_IDENTITIES=<your noreply address> uv run --locked python -B .github/scripts/commit_policy.py` |
 | Install the preview tool | `cd deploy && corepack pnpm install --frozen-lockfile` |
 | Preview the site | `cd deploy && corepack pnpm run preview`, then open http://localhost:8787 |
 | Check the preview tool's ages | `cd deploy && corepack pnpm install --frozen-lockfile --lockfile-only` |
 
-The hooks need `uv`, `gitleaks` and `lychee` on PATH and libmagic for `reuse`; the preview needs Node 24 with
-corepack. Python is 3.14.10, as `.python-version` says; uv installs it on first use.
+The hooks need `uv`, `gitleaks`, `lychee` and `exiftool` on PATH and libmagic for `reuse`; the preview needs Node 24
+with corepack. Python is 3.14.10, as `.python-version` says; uv installs it on first use.
+
+The family-names hooks read two lists outside the repository, one name per line, which the maintainer creates:
+`~/.config/vergalin/family-names.txt`, every family name (it may be a link to a list kept for other records), and
+`~/.config/vergalin/approved-ancestor-names.txt`, the deceased ancestors approved for the site (it may be empty).
+Without them every commit is refused. They run only on a contributor's machine, at commit, at commit-msg and at
+push, because CI has no lists ([why](docs/decisions/2026-11-28-family-names-only-approved-ancestors.md)).
 
 CI runs on every pull request. The checks to pass are `Gate summary`, `Secret scan / Full history`, `Local links`,
 `dependency-age` and `Analyze (actions)`. The commit policy, inside `Repository checks`, reads the repository variable
@@ -59,6 +68,9 @@ done
 | `deploy/` | The tool that previews and uploads the site, pinned in `pnpm-lock.yaml`; the age and install-script rules in `pnpm-workspace.yaml` |
 | `.github/workflows/deploy.yml` | The deploy: checks and SBOM, attestations, upload from `production`; `tests/test_deploy_workflow.py` keeps its triggers, secrets and pins |
 | `scripts/check-headers.py` | The header check the `headers` hook runs |
+| `scripts/check-family-names.py` | The family-names hooks; reads only the two lists above and prints where, never a name |
+| `scripts/check-photo-metadata.py`, `tests/fixtures/photos/` | The photo check, and the stripped images its tests plant tags into |
+| `tests/conftest.py` | The throwaway-repository guard every test runs under, with fake names lists |
 | `scripts/make-tamil-font.py` | Makes `public/fonts/` from the Noto Sans Tamil release; `tests/test_tamil_font.py` pins the result |
 | `scripts/check-suppressions.sh`, `.github/scripts/` | Copies of other projects' files (see Boundaries) |
 | `tests/` | The tests of the checks, the gate and the copies |
@@ -72,7 +84,11 @@ done
   site's own files.
 - Never name the host's product or its tool outside the host's settings file, `deploy/` and the deploy workflow; write "the
   host" and "the preview tool".
-- Never write an email address, a phone number or a family member's name in any page, file or commit.
+- Never write an email address or a phone number in any page, file or commit, nor a family member's name unless it is
+  on the approved ancestors' list.
+- Never read, print or copy the names lists.
+- Never add a photo before stripping it with the command above: location, camera and author data must not be
+  published.
 - Never edit `.github/scripts/` or `scripts/check-suppressions.sh` by hand: copy the file again from its source and
   update its line in `tests/test_vendored.py`.
 - Never run pnpm other than as `corepack pnpm` in `deploy/`, and never `npx`.
