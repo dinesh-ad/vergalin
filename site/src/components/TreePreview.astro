@@ -1,0 +1,51 @@
+---
+// The home page's view of the tree: the second generation, a connector, and the third, with the name in
+// the page's language first and the other language's name in Temple red under it.
+import type { Lang } from "../i18n";
+import { generations, type Person } from "../lib/tree";
+import Card from "./ui/Card.astro";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const tree = await generations(lang, 192); // twice the largest ring, for sharp photos on dense screens
+// The second and third generations, as approved on the design canvas.
+const row = (number: number) => tree.find((generation) => generation.number === number)?.people ?? [];
+const rows: { people: Person[]; card: string; ring: string; letter: string }[] = [
+  { people: row(2), card: "max-w-[220px]", ring: "size-24", letter: "text-4xl" },
+  { people: row(3), card: "max-w-[200px]", ring: "size-[72px]", letter: "text-3xl" },
+];
+const edge = (person: Person) =>
+  person.gender === "man" ? "border-kaveri text-kaveri" : "border-temple text-temple";
+---
+
+{
+  rows.map(({ people, card, ring, letter }, index) => (
+    <>
+      {index > 0 && (
+        // The two cards of a row sit in two columns 40 px apart, so each card's centre is 10 px in from a quarter.
+        <div class="relative mx-auto h-12 w-full max-w-[480px] text-temple" aria-hidden="true">
+          <span class="absolute top-0 left-[calc(25%-10px)] h-5 border-l-2 border-current" />
+          <span class="absolute top-0 right-[calc(25%-10px)] h-5 border-r-2 border-current" />
+          <span class="absolute top-5 right-[calc(25%-10px)] left-[calc(25%-10px)] border-t-2 border-current" />
+          <span class="absolute top-5 bottom-0 left-1/2 border-l-2 border-current" />
+        </div>
+      )}
+      <div class="mx-auto grid w-full max-w-[480px] grid-cols-2 justify-items-center gap-10">
+        {people.map((person) => (
+          <Card class={`w-full items-center gap-1 rounded-2xl px-3 py-5 text-center ${card}`}>
+            <div class={`mb-2 grid place-items-center overflow-hidden rounded-full border-[3px] bg-card ${ring} ${edge(person)}`}>
+              {person.photo && <img {...person.photo} class="size-full object-cover" />}
+              {!person.photo && <span class={`font-heading ${letter}`} lang={lang} aria-hidden="true">{person.initial}</span>}
+            </div>
+            <p class="font-heading text-lg font-semibold" lang={lang}>{person.name}</p>
+            {person.otherName && <p class="text-temple" lang={lang === "en" ? "ta" : "en"}>{person.otherName}</p>}
+            <p class="text-sm text-muted">{person.years}</p>
+          </Card>
+        ))}
+      </div>
+    </>
+  ))
+}
