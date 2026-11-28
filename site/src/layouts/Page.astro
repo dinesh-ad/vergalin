@@ -1,0 +1,90 @@
+---
+// Every page: the head, the floating glass header with the language switch, and the footer.
+import "../styles/global.css";
+import { type Lang, layout, type Page, url } from "../i18n";
+
+interface Props {
+  lang: Lang;
+  page: Page | null; // null: the 404 page, which has no address of its own
+  title: string;
+  description: string;
+}
+
+const { lang, page, title, description } = Astro.props;
+const s = layout[lang];
+const site = "https://vergalin.com";
+const languages = [
+  { code: "en", label: "English" },
+  { code: "ta", label: "தமிழ்" },
+] as const;
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {page === null && <meta name="robots" content="noindex" />}
+    {page !== null && <link rel="canonical" href={site + url(lang, page)} />}
+    {page !== null && <link rel="alternate" hreflang="en" href={site + url("en", page)} />}
+    {page !== null && <link rel="alternate" hreflang="ta" href={site + url("ta", page)} />}
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  </head>
+  <body class="flex min-h-screen flex-col">
+    <header class="glass sticky top-3 z-20 mx-3 mt-3 rounded-[20px] sm:mx-6">
+      <div class="mx-auto flex max-w-6xl flex-wrap items-center gap-x-8 gap-y-3 px-5 py-3">
+        <a href={url(lang, "/")} class="flex items-center gap-3 text-ink no-underline">
+          <img src="/logo.svg" width="44" height="44" alt={s.logoAlt} />
+          <span class="flex flex-col">
+            <span class="font-heading text-[22px] leading-tight font-semibold" lang="en">Vergalin</span>
+            <span class="text-[13px] leading-tight text-muted" lang="ta">வேர்களின்</span>
+          </span>
+        </a>
+        <nav aria-label={s.nav} class="ms-auto flex flex-wrap items-center gap-x-6 gap-y-2 text-[15px]">
+          <a href={url(lang, "/", "name")} class="text-ink no-underline hover:underline">{s.name}</a>
+          <a href={url(lang, "/", "place")} class="text-ink no-underline hover:underline">{s.place}</a>
+          <a
+            href={url(lang, "/family-tree")}
+            class="text-ink no-underline hover:underline"
+            aria-current={page === "/family-tree" ? "page" : undefined}>{s.tree}</a
+          >
+          <span class="flex rounded-full border border-border p-0.5" role="group" aria-label={s.language}>
+            {
+              languages.map(({ code, label }) => (
+                <a
+                  href={url(code, page ?? "/")}
+                  lang={code}
+                  hreflang={code}
+                  aria-current={code === lang ? "true" : undefined}
+                  class={`rounded-full px-3 py-0.5 no-underline ${code === lang ? "bg-temple font-semibold text-sandalwood" : "text-ink"}`}
+                >
+                  {label}
+                </a>
+              ))
+            }
+          </span>
+        </nav>
+      </div>
+    </header>
+
+    <main class="flex-1">
+      <slot />
+    </main>
+
+    <footer class="mx-auto w-full max-w-6xl px-5 pt-10 pb-8 text-sm text-muted">
+      <p>{s.gather}</p>
+      <div class="mt-6 flex flex-wrap justify-between gap-x-6 gap-y-2 border-t pt-6">
+        <span>{s.copyright}</span>
+        <span class="flex gap-6">
+          <a href={url(lang, "/privacy")} aria-current={page === "/privacy" ? "page" : undefined}>{s.privacy}</a>
+          <a href={url(lang, "/", "backup")} lang="en">{s.backup}</a>
+        </span>
+      </div>
+    </footer>
+  </body>
+</html>
