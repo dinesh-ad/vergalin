@@ -8,7 +8,8 @@
   "scripts": {
     "build": "ASTRO_TELEMETRY_DISABLED=1 astro build",
     "check": "ASTRO_TELEMETRY_DISABLED=1 astro check && biome ci --error-on-warnings .",
-    "preview": "ASTRO_TELEMETRY_DISABLED=1 astro preview --host localhost --port 4321"
+    "preview": "ASTRO_TELEMETRY_DISABLED=1 astro preview --host localhost --port 4321",
+    "readme-images": "ASTRO_TELEMETRY_DISABLED=1 astro build && node scripts/readme-images.mjs"
   },
   "dependencies": {
     "@tailwindcss/vite": "4.3.5",
