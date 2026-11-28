@@ -6,7 +6,7 @@
 import { getImage } from "astro:assets";
 import type { ImageMetadata } from "astro";
 import data from "../data/family-tree.json";
-import { type Lang, other } from "../i18n";
+import type { Lang } from "../i18n";
 
 const ordinals = {
   en: [
@@ -83,7 +83,6 @@ export interface Photo {
 export interface Person {
   name: string; // in the page's language, or "Name unknown"
   initial: string; // the name's first letter, for the ring when there is no photo; empty with no name
-  otherName: string | null; // in the other language, when known
   role: string;
   years: string;
   gender: "man" | "woman";
@@ -146,7 +145,6 @@ export async function generations(lang: Lang, photoSize: number) {
           return {
             name: name ?? w.nameUnknown,
             initial: initial(name, lang),
-            otherName: entry[other(lang)],
             role: role[woman ? 1 : 0],
             years: years(entry, lang),
             gender: woman ? "woman" : "man",
