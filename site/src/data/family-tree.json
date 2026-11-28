@@ -1,0 +1,29 @@
+{
+  "generations": [
+    {
+      "people": [
+        {"id": "a01", "en": "Vahuran", "ta": "வகுரன்", "gender": "man", "role": "partner", "born": null, "died": null, "approx": false, "photo": null},
+        {"id": "a02", "en": null, "ta": null, "gender": "woman", "role": "partner", "born": null, "died": null, "approx": false, "photo": null}
+      ]
+    },
+    {
+      "people": [
+        {"id": "a03", "en": "Aandiyappan", "ta": "ஆண்டியப்பன்", "gender": "man", "role": "partner", "born": null, "died": null, "approx": false, "photo": null},
+        {"id": "a04", "en": "Valliyammal", "ta": "வள்ளியம்மாள்", "gender": "woman", "role": "partner", "born": null, "died": null, "approx": false, "photo": null}
+      ]
+    },
+    {
+      "people": [
+        {"id": "a05", "en": "Chinnathambi", "ta": "சின்னத்தம்பி", "gender": "man", "role": "partner", "born": null, "died": null, "approx": false, "photo": null},
+        {"id": "a06", "en": "Mallakkal", "ta": "மல்லக்காள்", "gender": "woman", "role": "partner", "born": null, "died": null, "approx": false, "photo": null}
+      ]
+    },
+    {
+      "people": [
+        {"id": "a07", "en": "Manmadhan", "ta": "மன்மதன்", "gender": "man", "role": "child", "born": 1950, "died": 1963, "approx": true, "photo": null},
+        {"id": "a08", "en": "Myili", "ta": "மயிலி", "gender": "woman", "role": "child", "born": 1953, "died": 1970, "approx": true, "photo": null}
+      ],
+      "living": 4
+    }
+  ]
+}
