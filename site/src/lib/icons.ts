@@ -1,19 +1,44 @@
-// The icons, drawn at build time from src/assets/icon.svg on an opaque Sandalwood ground.
+// The icons, drawn at build time: the favicon from src/assets/icon.svg, and the Apple touch icon from
+// public/logo-on-dark.svg centred on an opaque square of the logo's dark green.
 import sharp from "sharp";
+import logoOnDark from "../../public/logo-on-dark.svg?raw";
 import icon from "../assets/icon.svg?raw";
 
-const SANDALWOOD = "#f7f2e9";
-const VIEWBOX = 120; // icon.svg is drawn in a 120 by 120 box
+const FOREST = "#0e3326";
+const ICON_BOX = 64; // icon.svg is drawn in a 64 by 64 box
+const LOGO_BOX = { width: 390, height: 400 }; // logo-on-dark.svg's viewBox
 
-/** icon.svg as a size by size PNG, drawn at that size rather than scaled from another. */
+/** An SVG drawn at the given scale: sharp draws an SVG at 72 dpi by default. */
+function draw(svg: string, scale: number): ReturnType<typeof sharp> {
+  return sharp(new TextEncoder().encode(svg), { density: 72 * scale });
+}
+
+/** A copy on its own ArrayBuffer, as a Response body needs. */
+const bytes = (data: Uint8Array): Uint8Array<ArrayBuffer> => new Uint8Array(data);
+
+/** icon.svg as a size by size PNG, drawn at that size rather than scaled from another; its corners stay clear. */
 export async function iconPng(size: number): Promise<Uint8Array<ArrayBuffer>> {
-  const density = (72 * size) / VIEWBOX; // sharp draws an SVG at 72 dpi by default
-  const png = await sharp(new TextEncoder().encode(icon), { density })
-    .resize(size, size)
-    .flatten({ background: SANDALWOOD })
+  return bytes(
+    await draw(icon, size / ICON_BOX)
+      .resize(size, size)
+      .png()
+      .toBuffer(),
+  );
+}
+
+/** The Apple touch icon: logo-on-dark.svg, `logo` pixels tall, centred on an opaque size by size square. */
+export async function touchIconPng(size: number, logo: number): Promise<Uint8Array<ArrayBuffer>> {
+  const drawing = await draw(logoOnDark, logo / LOGO_BOX.height)
+    .resize({ height: logo, fit: "contain", background: { r: 0, g: 0, b: 0, alpha: 0 } })
     .png()
     .toBuffer();
-  return new Uint8Array(png); // a copy on its own ArrayBuffer, as a Response body needs
+  const square = sharp({ create: { width: size, height: size, channels: 3, background: FOREST } });
+  const png = await square
+    .composite([{ input: drawing, gravity: "centre" }])
+    .removeAlpha()
+    .png()
+    .toBuffer();
+  return bytes(png);
 }
 
 /** One PNG in an ICO container: a 6-byte header and one 16-byte directory entry before it. */

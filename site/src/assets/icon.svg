@@ -1,11 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
-<ellipse cx="60" cy="24" rx="14" ry="20" fill="#1E5A57"/>
-<ellipse cx="38" cy="40" rx="11" ry="16" transform="rotate(-50 38 40)" fill="#1E5A57"/>
-<ellipse cx="82" cy="40" rx="11" ry="16" transform="rotate(50 82 40)" fill="#1E5A57"/>
-<path d="M60 44 V66" stroke="#231A15" stroke-width="8" stroke-linecap="round"/>
-<path d="M14 66 q12 -6 23 0 t23 0 t23 0 t23 0" fill="none" stroke="#B5791C" stroke-width="6" stroke-linecap="round"/>
-<path d="M60 66 V100 M60 72 C54 82 44 88 32 92 M60 72 C66 82 76 88 88 92" fill="none" stroke="#8A2B1E" stroke-width="7" stroke-linecap="round"/>
-<circle cx="60" cy="104" r="7" fill="#8A2B1E"/>
-<circle cx="29" cy="93" r="7" fill="#8A2B1E"/>
-<circle cx="91" cy="93" r="7" fill="#8A2B1E"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="lf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B7D47A"/><stop offset="1" stop-color="#6FA24C"/></linearGradient><linearGradient id="gd" gradientUnits="userSpaceOnUse" x1="0" y1="20" x2="0" y2="58"><stop offset="0" stop-color="#E9CC7E"/><stop offset="1" stop-color="#C08A36"/></linearGradient></defs><rect width="64" height="64" rx="14" fill="#0E3326"/><path d="M32 38V22M32 31C28 29 24 27 20 23M32 31C36 29 40 27 44 23M32 35C27 34 22 33 16 31M32 35C37 34 42 33 48 31" stroke="url(#gd)" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M32.0 20.5C36.7 16.8 35.8 8.5 32.0 5.5C28.2 8.5 27.3 16.8 32.0 20.5Z" fill="url(#lf)"/><path d="M23.3 22.8C24.2 17.7 18.9 12.8 14.7 13.2C13.9 17.4 18.1 23.2 23.3 22.8Z" fill="url(#lf)"/><path d="M40.7 22.8C45.9 23.2 50.1 17.4 49.3 13.2C45.1 12.8 39.8 17.7 40.7 22.8Z" fill="url(#lf)"/><path d="M18.8 30.6C16.9 26.1 10.3 25.0 7.2 27.4C8.7 31.1 14.9 33.5 18.8 30.6Z" fill="url(#lf)"/><path d="M45.2 30.6C49.1 33.5 55.3 31.1 56.8 27.4C53.7 25.0 47.1 26.1 45.2 30.6Z" fill="url(#lf)"/><path d="M30 46C30.6 40 31 36 31.2 30L32.8 30C33 36 33.4 40 34 46Z" fill="url(#gd)"/><path d="M31 45C26 46 19 47 12 47M33 45C38 46 45 47 52 47M31.5 46C29 50 26 53 22 56M32.5 46C35 50 38 53 42 56M32 46V58" stroke="url(#gd)" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>

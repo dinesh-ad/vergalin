@@ -1,8 +1,8 @@
 // Remake docs/images/ from the built site: `corepack pnpm run readme-images` builds it, serves dist/ on a local port,
 // takes each picture with headless Chrome (CHROME, or google-chrome on PATH) and writes it as WebP with the site's
-// pinned sharp, which keeps no metadata. It also draws the README's logo on a light square for GitHub's dark theme.
+// pinned sharp, which keeps no metadata. The README shows the logo from site/public/ itself, one file per theme.
 import { execFile } from "node:child_process";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { extname, join } from "node:path";
@@ -78,15 +78,3 @@ try {
   server.close();
   rmSync(profile, { recursive: true, force: true });
 }
-
-// The logo on a Sandalwood rounded square, so it reads on GitHub's dark theme too: logo.svg's own opening tag with a
-// larger box, a 28-unit rounded square under the drawing, and the drawing moved 10 units in.
-const logo = readFileSync(join(site, "public", "logo.svg"), "utf8");
-const opening = logo.slice(0, logo.indexOf(">") + 1);
-if (!opening.includes('viewBox="0 0 120 120"')) throw new Error("logo.svg is no longer 120 by 120");
-const inner = logo.slice(opening.length, logo.lastIndexOf("</svg>")).trim();
-writeFileSync(
-  join(images, "readme-logo.svg"),
-  `${opening.replace('viewBox="0 0 120 120"', 'viewBox="0 0 140 140"')}\n<rect width="140" height="140" rx="28" fill="#F7F2E9"/>\n<g transform="translate(10 10)">\n${inner}\n</g>\n</svg>\n`,
-);
-process.stdout.write("docs/images/readme-logo.svg\n");

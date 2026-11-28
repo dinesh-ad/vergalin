@@ -1,5 +1,8 @@
 <p align="center">
-  <img src="docs/images/readme-logo.svg" alt="The Vergalin logo: a tree on the Kaveri whose reflection is its roots" width="96" height="96">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="site/public/logo-on-dark.svg">
+    <img src="site/public/logo.svg" alt="The Vergalin logo: a tree with green leaves and golden roots" width="94" height="96">
+  </picture>
 </p>
 
 <h1 align="center">Vergalin</h1>

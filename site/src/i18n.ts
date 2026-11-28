@@ -12,7 +12,7 @@ export function url(lang: Lang, page: Page, anchor = ""): string {
 
 export const layout = {
   en: {
-    logoAlt: "Vergalin logo: a tree on the Kaveri whose reflection is its roots",
+    logoAlt: "The Vergalin logo: a tree with green leaves and golden roots",
     nav: "Site",
     name: "Our name",
     place: "Where we come from",
@@ -25,7 +25,7 @@ export const layout = {
     backup: "Vergalin Backup",
   },
   ta: {
-    logoAlt: "Vergalin சின்னம்: காவிரிக் கரையில் ஒரு மரம், அதன் நீர்ப் பிம்பமே அதன் வேர்கள்",
+    logoAlt: "Vergalin சின்னம்: பச்சை இலைகளும் பொன்னிற வேர்களும் கொண்ட ஒரு மரம்",
     nav: "தள வழிசெலுத்தல்",
     name: "எங்கள் பெயர்",
     place: "நாங்கள் வந்த இடம்",
