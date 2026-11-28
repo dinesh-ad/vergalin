@@ -1,0 +1,56 @@
+---
+// The family tree page, in either language.
+import type { Lang } from "../i18n";
+import Page from "../layouts/Page.astro";
+import { generations, words } from "../lib/tree";
+import PersonCard from "./PersonCard.astro";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const w = words[lang];
+const tree = await generations(lang, 112); // twice the ring, for sharp photos on dense screens
+const key = [
+  { label: w.man, look: "border-l-kaveri bg-man" },
+  { label: w.woman, look: "border-l-temple bg-woman" },
+  { label: w.living, look: "border-dashed border-living bg-sand" },
+];
+---
+
+<Page lang={lang} page="/family-tree" title={w.title} description={w.description}>
+  <div class="mx-auto max-w-6xl px-5 py-12">
+    <div class="flex flex-wrap items-end justify-between gap-6">
+      <div>
+        <p class="eyebrow text-kaveri">{w.eyebrow}</p>
+        <h1 class="mt-2 text-5xl">{w.title}</h1>
+        <p class="mt-3 text-muted">{w.counted}</p>
+      </div>
+      <ul class="flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted" aria-label={w.keyLabel}>
+        {
+          key.map(({ label, look }) => (
+            <li class="flex items-center gap-2">
+              <span class={`size-4 rounded border border-l-4 ${look}`} aria-hidden="true" />
+              {label}
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+    {
+      tree.map(({ number, heading, people, living }) => (
+        <section class="mt-10" aria-labelledby={`generation-${number}`}>
+          <h2 id={`generation-${number}`} class="eyebrow font-body text-muted">
+            {heading}
+          </h2>
+          <div class="mt-4 flex flex-wrap gap-3.5">
+            {people.map((person) => <PersonCard person={person} lang={lang} living={w.living} />)}
+            {Array.from({ length: living }, () => <PersonCard person={null} lang={lang} living={w.living} />)}
+          </div>
+        </section>
+      ))
+    }
+    <p class="mt-12 text-muted">{w.note}</p>
+  </div>
+</Page>

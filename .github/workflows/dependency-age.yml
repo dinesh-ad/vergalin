@@ -1,8 +1,8 @@
 name: dependency-age
 
 # Fails when a pull request locks a package version younger than 7 days: the Python lockfile against pyproject.toml's
-# exclude-newer = "7 days", and every entry of deploy/pnpm-lock.yaml against deploy/pnpm-workspace.yaml's
-# minimumReleaseAge. GitHub Actions pins are covered by Dependabot's cooldown.
+# exclude-newer = "7 days", and every entry of deploy/pnpm-lock.yaml and site/pnpm-lock.yaml against the
+# minimumReleaseAge of the pnpm-workspace.yaml beside it. GitHub Actions pins are covered by Dependabot's cooldown.
 on:
   pull_request:
 
@@ -32,6 +32,11 @@ jobs:
       # transitive ones included, without installing.
       - name: The deploy lockfile holds only versions at least 7 days old
         working-directory: deploy
+        env:
+          COREPACK_ENABLE_DOWNLOAD_PROMPT: "0"
+        run: corepack pnpm install --frozen-lockfile --lockfile-only
+      - name: The site lockfile holds only versions at least 7 days old
+        working-directory: site
         env:
           COREPACK_ENABLE_DOWNLOAD_PROMPT: "0"
         run: corepack pnpm install --frozen-lockfile --lockfile-only

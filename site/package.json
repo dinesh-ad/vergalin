@@ -1,0 +1,27 @@
+{
+  "name": "vergalin-site",
+  "private": true,
+  "license": "UNLICENSED",
+  "type": "module",
+  "description": "The vergalin.com site, built by Astro into static files; nothing here is published.",
+  "packageManager": "pnpm@11.28.13+sha512.d5caa9cdcd6067ac2902f9f44daa00b1288a73babf1e98f4f375b3a7583b1894b4d49f7527da8f5e1530198bb10e03adba321a1f015429dc2946ce8a7a9a8c65",
+  "scripts": {
+    "build": "ASTRO_TELEMETRY_DISABLED=1 astro build",
+    "check": "ASTRO_TELEMETRY_DISABLED=1 astro check && biome ci --error-on-warnings .",
+    "preview": "ASTRO_TELEMETRY_DISABLED=1 astro preview --host localhost --port 4321",
+    "readme-images": "ASTRO_TELEMETRY_DISABLED=1 astro build && node scripts/readme-images.mjs"
+  },
+  "dependencies": {
+    "@tailwindcss/vite": "4.3.5",
+    "astro": "7.4.13",
+    "class-variance-authority": "0.7.1",
+    "cn": "0.5.2",
+    "sharp": "0.35.5",
+    "tailwindcss": "4.3.5"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.12",
+    "@biomejs/biome": "2.6.8",
+    "typescript": "6.0.3"
+  }
+}

@@ -1,0 +1,19 @@
+---
+// The host serves this page, with status 404, for every address that has no page; in both languages.
+import Page from "../layouts/Page.astro";
+---
+
+<Page lang="en" page={null} title="Page not found · Vergalin" description="There is no page at this address on vergalin.com.">
+  <div class="mx-auto grid max-w-4xl gap-10 px-5 py-20 sm:grid-cols-2">
+    <section aria-labelledby="en">
+      <h1 id="en" class="text-5xl">Page not found</h1>
+      <p class="mt-4 text-muted">There is no page at this address.</p>
+      <p class="mt-4"><a href="/">Go to the home page</a></p>
+    </section>
+    <section aria-labelledby="ta" lang="ta">
+      <h2 id="ta" class="text-5xl">பக்கம் கிடைக்கவில்லை</h2>
+      <p class="mt-4 text-muted">இந்த முகவரியில் பக்கம் இல்லை.</p>
+      <p class="mt-4"><a href="/ta">முகப்புப் பக்கத்துக்குச் செல்ல</a></p>
+    </section>
+  </div>
+</Page>

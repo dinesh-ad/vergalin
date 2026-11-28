@@ -77,13 +77,52 @@ jobs:
       - name: Tests
         run: uv run --locked pytest
 
+  # The new site in site/: types, lint and the build, then the checks of the built files.
+  site:
+    name: Site
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    env:
+      COREPACK_ENABLE_DOWNLOAD_PROMPT: "0"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          version: "0.13.7"
+          enable-cache: false
+      - name: Install exiftool, which the photo check needs
+        run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends libimage-exiftool-perl
+      # corepack runs the pnpm that site/package.json names and checks its sha512.
+      - name: Install
+        working-directory: site
+        run: corepack pnpm install --frozen-lockfile
+      - name: Types and lint
+        working-directory: site
+        run: corepack pnpm run check
+      - name: Build
+        working-directory: site
+        run: corepack pnpm run build
+      - name: The built site holds no script, no inline style and no image metadata
+        run: |
+          uv run --locked python -B scripts/check-built-site.py site/dist
+          find site/dist -type f \( -iname '*.jpg' -o -iname '*.png' -o -iname '*.webp' \) -print0 |
+            xargs -0 uv run --locked python -B scripts/check-photo-metadata.py
+
   # The one CI check that decides for this file. `if: always()` so a failed job cannot skip it; it fails unless every
   # job it needs passed or was skipped. tests/test_gate_summary.py fails when a job in this file is missing from
   # `needs`, when the verdict accepts a failure, or when another job gets an `if:`.
   gate-summary:
     name: Gate summary
     if: always()
-    needs: [repository-checks, python]
+    needs: [repository-checks, python, site]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions: {}

@@ -1,0 +1,21 @@
+---
+// shadcn/ui's Card (registry style new-york-v4), as an Astro component with its classes unchanged, so the site
+// needs no UI framework and ships no script.
+import { cn } from "@/lib/utils";
+
+interface Props {
+  class?: string | undefined;
+}
+
+const { class: className } = Astro.props;
+---
+
+<div
+  data-slot="card"
+  class={cn(
+    "flex flex-col gap-6 rounded-xl border bg-card py-6 text-card-foreground shadow-sm",
+    className,
+  )}
+>
+  <slot />
+</div>

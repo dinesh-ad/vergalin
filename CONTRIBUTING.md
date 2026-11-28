@@ -6,7 +6,7 @@ what is specific here. Pull requests come from collaborators only; issues are we
 
 ## Commands
 
-From the repository root, unless the command starts with `cd deploy`.
+From the repository root, unless the command starts with `cd deploy` or `cd site`.
 
 | To | Run |
 |---|---|
@@ -27,6 +27,15 @@ From the repository root, unless the command starts with `cd deploy`.
 | Install the preview tool | `cd deploy && corepack pnpm install --frozen-lockfile` |
 | Preview the site | `cd deploy && corepack pnpm run preview`, then open http://localhost:8787 |
 | Check the preview tool's ages | `cd deploy && corepack pnpm install --frozen-lockfile --lockfile-only` |
+| Install the new site's tools | `cd site && corepack pnpm install --frozen-lockfile` |
+| Check the new site's types and lint | `cd site && corepack pnpm run check` |
+| Build the new site | `cd site && corepack pnpm run build`, into `site/dist/` |
+| Check the built site | `uv run --locked python -B scripts/check-built-site.py site/dist` |
+| Preview the new site, without the host's headers | `cd site && corepack pnpm run preview`, then open http://localhost:4321 |
+| Remake the README's pictures in `docs/images/` | `cd site && corepack pnpm run readme-images` (needs Chrome; `CHROME` names another) |
+| Check the new site's lockfile ages | `cd site && corepack pnpm install --frozen-lockfile --lockfile-only` |
+| Remake the new site's fonts | download the three releases that `scripts/make-fonts.py` names, then `uv run --locked python -B scripts/make-fonts.py <Lora zip> <Source Sans 3 VF zip> <Noto Serif Tamil zip>` |
+| Show a person's photo on the family tree | strip it as above, save it as `site/src/assets/photos/<id>.jpg` with the person's id from `site/src/data/family-tree.json`, and set that person's `"photo"` from `null` to `"<id>.jpg"`; photos kept private stay in the family's private records, not in this repository |
 
 The hooks need `uv`, `gitleaks`, `lychee` and `exiftool` on PATH and libmagic for `reuse`; the preview needs Node 24
 with corepack. Python is 3.14.10, as `.python-version` says; uv installs it on first use.
@@ -63,6 +72,10 @@ done
 
 | Path | Holds |
 |---|---|
+| `site/` | The new site: Astro pages, components and styles in `src/`, built into `site/dist/`; not deployed until the deploy switch |
+| `site/src/data/family-tree.json` | The public family tree: deceased ancestors only, and for the living only a count |
+| `site/scripts/readme-images.mjs`, `docs/images/` | Remakes the README's pictures from the built site; the pictures |
+| `scripts/make-fonts.py`, `scripts/check-built-site.py` | Make the new site's font subsets; check the built files |
 | `public/` | The pages, `style.css`, the icon, the Tamil font subset in `fonts/` and `_headers`, served as they are |
 | the `.jsonc` file at the root | The host's settings: files only, no script, the 404 page |
 | `deploy/` | The tool that previews and uploads the site, pinned in `pnpm-lock.yaml`; the age and install-script rules in `pnpm-workspace.yaml` |
@@ -91,7 +104,12 @@ done
   published.
 - Never edit `.github/scripts/` or `scripts/check-suppressions.sh` by hand: copy the file again from its source and
   update its line in `tests/test_vendored.py`.
-- Never run pnpm other than as `corepack pnpm` in `deploy/`, and never `npx`.
+- Never run pnpm other than as `corepack pnpm` in `deploy/` or `site/`, and never `npx`.
+- Never change how the site looks without remaking `docs/images/` in the same pull request (the command above).
+- Never give a component in `site/` a `client:` directive, and never add a UI framework integration: the build then
+  writes JavaScript, and the policy allows none.
+- Never add a living person, their name, years or photo, to `site/src/data/family-tree.json`; the living are only a
+  count, and only deceased ancestors get photos.
 - Never add a pull-request trigger, or a secret outside the deploy job, to `.github/workflows/deploy.yml`
   (`tests/test_deploy_workflow.py`); never deploy by hand.
 - A new outside link needs its host added to the last allowlist of `.gitleaks.toml` after review.
