@@ -3,7 +3,8 @@
 A deploy holds the host's token, so each property that keeps it safe has a test: no trigger a pull
 request can reach, every secret only in the deploy job and only there the protected environment,
 the right to sign only in the attest job, every job on main only, a running deploy never
-cancelled, and every action pinned by a full commit SHA.
+cancelled, every action pinned by a full commit SHA, the same built directory checked, attested and
+uploaded, and no build in the job that holds the token.
 
 There is no YAML library here, so deploy.yml is read as text, as the gate test reads ci.yml.
 """
@@ -11,7 +12,9 @@ There is no YAML library here, so deploy.yml is read as text, as the gate test r
 import re
 from pathlib import Path
 
-WORKFLOW = Path(__file__).resolve().parent.parent / ".github" / "workflows" / "deploy.yml"
+ROOT = Path(__file__).resolve().parent.parent
+WORKFLOW = ROOT / ".github" / "workflows" / "deploy.yml"
+BUILT = "site/dist"
 JOB = re.compile(r"^  ([a-z][a-z0-9_-]*):\n", re.MULTILINE)
 TOP_KEY = re.compile(r"^([a-z_-]+):", re.MULTILINE)
 
@@ -81,3 +84,24 @@ def test_every_action_is_pinned_by_a_full_commit_sha() -> None:
     assert uses, "deploy.yml uses no action"
     unpinned = [use for use in uses if not re.fullmatch(r"[\w.-]+/[\w./-]+@[0-9a-f]{40}", use)]
     assert not unpinned, f"not pinned by SHA: {unpinned}"
+
+
+def test_the_same_built_directory_is_checked_attested_and_uploaded() -> None:
+    jobs = _jobs()
+    assert f"scripts/check-built-site.py {BUILT}" in jobs["build"]
+    assert f"scripts/check-headers.py {BUILT}/_headers" in jobs["build"]
+    assert f"scan dir:{BUILT} " in jobs["build"]
+    assert re.findall(r"^ {10}path: (\S+)$", jobs["build"], re.MULTILINE)[0] == f"{BUILT}/"
+    for job in ("attest", "deploy"):
+        downloads = re.findall(r"name: site\n {10}path: (\S+)", jobs[job])
+        assert downloads == [BUILT], f"{job} downloads the site to {downloads}"
+    assert re.findall(r'subject-path: "([^"]+)"', jobs["attest"]) == [f"{BUILT}/**"] * 2
+    wrangler = (ROOT / "wrangler.jsonc").read_text()
+    assert f'"directory": "./{BUILT}"' in wrangler
+
+
+def test_the_job_that_holds_the_token_never_builds_the_site() -> None:
+    deploy = _jobs()["deploy"]
+    assert "working-directory: site" not in deploy
+    assert "pnpm run build" not in deploy
+    assert "astro" not in deploy

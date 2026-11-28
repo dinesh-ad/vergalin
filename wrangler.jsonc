@@ -9,8 +9,8 @@
   // No request logs, matching the privacy page: logging is on by default for a new Worker.
   "observability": { "enabled": false },
   "assets": {
-    "directory": "./public",
-    // An unknown path gets public/404.html with status 404.
+    "directory": "./site/dist",
+    // An unknown path gets the nearest 404.html in site/dist with status 404.
     "not_found_handling": "404-page"
   }
 }
