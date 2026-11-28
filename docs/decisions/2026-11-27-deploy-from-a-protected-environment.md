@@ -1,7 +1,8 @@
 # Deploy from a protected environment, with provenance and an SBOM on every file
 
 Date: 2026-11-27
-Status: accepted
+Status: accepted; its lines that upload `public/` unbuilt are superseded by
+[Build the site before it is deployed](2026-11-29-build-the-site-before-deploy.md)
 
 ## Context
 

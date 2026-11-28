@@ -1,6 +1,6 @@
 # Contributing to vergalin
 
-The vergalin.com site: plain HTML and one stylesheet, served as static files. The rules for every repository are in
+The vergalin.com site: Astro pages in `site/`, built into plain files and served as static files. The rules for every repository are in
 [engineering-practices](https://github.com/Vercroft/engineering-practices/blob/main/STANDARD.md); this file adds only
 what is specific here. Pull requests come from collaborators only; issues are welcome.
 
@@ -22,19 +22,18 @@ From the repository root, unless the command starts with `cd deploy` or `cd site
 | Check the staged files for family names | `uv run --locked python -B scripts/check-family-names.py files` |
 | Strip a photo before adding it | `exiftool -all= -tagsFromFile @ -Orientation -overwrite_original <photo>` |
 | Check images for metadata | `uv run --locked python -B scripts/check-photo-metadata.py <image>...` |
-| Remake the Tamil font subset | `curl -fsSL -o /tmp/NotoSansTamil-v2.004.zip https://github.com/notofonts/tamil/releases/download/NotoSansTamil-v2.004/NotoSansTamil-v2.004.zip`, then `uv run --locked python -B scripts/make-tamil-font.py /tmp/NotoSansTamil-v2.004.zip` |
 | Check your commits | `BASE_SHA=$(git merge-base origin/main HEAD) HEAD_SHA=HEAD ALLOWED_COMMIT_IDENTITIES=<your noreply address> uv run --locked python -B .github/scripts/commit_policy.py` |
 | Install the preview tool | `cd deploy && corepack pnpm install --frozen-lockfile` |
-| Preview the site | `cd deploy && corepack pnpm run preview`, then open http://localhost:8787 |
+| Preview the built site with the host's routing, 404 page and headers | build it, then `cd deploy && corepack pnpm run preview`, and open http://localhost:8787 |
 | Check the preview tool's ages | `cd deploy && corepack pnpm install --frozen-lockfile --lockfile-only` |
-| Install the new site's tools | `cd site && corepack pnpm install --frozen-lockfile` |
-| Check the new site's types and lint | `cd site && corepack pnpm run check` |
-| Build the new site | `cd site && corepack pnpm run build`, into `site/dist/` |
+| Install the site's tools | `cd site && corepack pnpm install --frozen-lockfile` |
+| Check the site's types and lint | `cd site && corepack pnpm run check` |
+| Build the site | `cd site && corepack pnpm run build`, into `site/dist/` |
 | Check the built site | `uv run --locked python -B scripts/check-built-site.py site/dist` |
-| Preview the new site, without the host's headers | `cd site && corepack pnpm run preview`, then open http://localhost:4321 |
+| Preview the site without the host's headers | `cd site && corepack pnpm run preview`, then open http://localhost:4321 |
 | Remake the README's pictures in `docs/images/` | `cd site && corepack pnpm run readme-images` (needs Chrome; `CHROME` names another) |
-| Check the new site's lockfile ages | `cd site && corepack pnpm install --frozen-lockfile --lockfile-only` |
-| Remake the new site's fonts | download the three releases that `scripts/make-fonts.py` names, then `uv run --locked python -B scripts/make-fonts.py <Lora zip> <Source Sans 3 VF zip> <Noto Serif Tamil zip>` |
+| Check the site's lockfile ages | `cd site && corepack pnpm install --frozen-lockfile --lockfile-only` |
+| Remake the site's fonts | download the three releases that `scripts/make-fonts.py` names, then `uv run --locked python -B scripts/make-fonts.py <Lora zip> <Source Sans 3 VF zip> <Noto Serif Tamil zip>` |
 | Show a person's photo on the family tree | strip it as above, save it as `site/src/assets/photos/<id>.jpg` with the person's id from `site/src/data/family-tree.json`, and set that person's `"photo"` from `null` to `"<id>.jpg"`; photos kept private stay in the family's private records, not in this repository |
 
 The hooks need `uv`, `gitleaks`, `lychee` and `exiftool` on PATH and libmagic for `reuse`; the preview needs Node 24
@@ -50,7 +49,7 @@ CI runs on every pull request. The checks to pass are `Gate summary`, `Secret sc
 `dependency-age` and `Analyze (actions)`. The commit policy, inside `Repository checks`, reads the repository variable
 `ALLOWED_COMMIT_IDENTITIES`.
 
-A merge to main deploys `public/` through the Deploy workflow and the protected `production` environment; nothing is
+A merge to main builds `site/` and deploys `site/dist/` through the Deploy workflow and the protected `production` environment; nothing is
 deployed by hand. Every deployed file carries build provenance and an SBOM attestation. To check a live file, with gh
 and cosign 2.4 or newer:
 
@@ -72,11 +71,10 @@ done
 
 | Path | Holds |
 |---|---|
-| `site/` | The new site: Astro pages, components and styles in `src/`, built into `site/dist/`; not deployed until the deploy switch |
+| `site/` | The site: Astro pages, components and styles in `src/`, `_headers` and the fonts in `public/`, built into `site/dist/` |
 | `site/src/data/family-tree.json` | The public family tree: deceased ancestors only, and for the living only a count |
 | `site/scripts/readme-images.mjs`, `docs/images/` | Remakes the README's pictures from the built site; the pictures |
-| `scripts/make-fonts.py`, `scripts/check-built-site.py` | Make the new site's font subsets; check the built files |
-| `public/` | The pages, `style.css`, the icon, the Tamil font subset in `fonts/` and `_headers`, served as they are |
+| `scripts/make-fonts.py`, `scripts/check-built-site.py` | Make the site's font subsets; check the built files |
 | the `.jsonc` file at the root | The host's settings: files only, no script, the 404 page |
 | `deploy/` | The tool that previews and uploads the site, pinned in `pnpm-lock.yaml`; the age and install-script rules in `pnpm-workspace.yaml` |
 | `.github/workflows/deploy.yml` | The deploy: checks and SBOM, attestations, upload from `production`; `tests/test_deploy_workflow.py` keeps its triggers, secrets and pins |
@@ -84,7 +82,6 @@ done
 | `scripts/check-family-names.py` | The family-names hooks; reads only the two lists above and prints where, never a name |
 | `scripts/check-photo-metadata.py`, `tests/fixtures/photos/` | The photo check, and the stripped images its tests plant tags into |
 | `tests/conftest.py` | The throwaway-repository guard every test runs under, with fake names lists |
-| `scripts/make-tamil-font.py` | Makes `public/fonts/` from the Noto Sans Tamil release; `tests/test_tamil_font.py` pins the result |
 | `scripts/check-suppressions.sh`, `.github/scripts/` | Copies of other projects' files (see Boundaries) |
 | `tests/` | The tests of the checks, the gate and the copies |
 | `.gitleaks.toml` | The leak rules; its last link allowlist holds the hosts this site links to |
@@ -93,8 +90,8 @@ done
 
 ## Boundaries
 
-- Never add a script, another web font, analytics, a cookie or a request to another site: `public/_headers` allows only the
-  site's own files.
+- Never add a script, another web font, analytics, a cookie or a request to another site: `site/public/_headers` allows
+  only the site's own files.
 - Never name the host's product or its tool outside the host's settings file, `deploy/` and the deploy workflow; write "the
   host" and "the preview tool".
 - Never write an email address or a phone number in any page, file or commit, nor a family member's name unless it is

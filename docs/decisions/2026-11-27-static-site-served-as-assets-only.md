@@ -1,7 +1,8 @@
 # A static site served as files only
 
 Date: 2026-11-27
-Status: accepted; its font line is superseded by [Ship a Tamil font subset](2026-11-27-ship-a-tamil-font-subset.md)
+Status: accepted; its font line is superseded by [Ship a Tamil font subset](2026-11-27-ship-a-tamil-font-subset.md),
+and its build-step line by [Build the site before it is deployed](2026-11-29-build-the-site-before-deploy.md)
 
 ## Context
 
