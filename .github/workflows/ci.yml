@@ -110,9 +110,10 @@ jobs:
       - name: Build
         working-directory: site
         run: corepack pnpm run build
-      - name: The built site holds no script, no inline style and no image metadata
+      - name: The built site holds no script, no inline style and no image metadata, and its headers are checked
         run: |
           uv run --locked python -B scripts/check-built-site.py site/dist
+          uv run --locked python -B scripts/check-headers.py site/dist/_headers
           find site/dist -type f \( -iname '*.jpg' -o -iname '*.png' -o -iname '*.webp' \) -print0 |
             xargs -0 uv run --locked python -B scripts/check-photo-metadata.py
 

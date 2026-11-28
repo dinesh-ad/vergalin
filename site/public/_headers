@@ -11,3 +11,6 @@
 # The font's file name carries its release version, so a new font gets a new address and this copy never changes.
 /fonts/*
   Cache-Control: public, max-age=31536000, immutable
+# Astro's built files carry a hash of their content in their names, so a changed file gets a new address.
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable

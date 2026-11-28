@@ -8,4 +8,4 @@ vulnerability**, and describe the problem
 Do not open a public issue for a vulnerability.
 
 This is a static website with no server code, no scripts, no accounts and no stored data. The most relevant reports
-are problems in the workflows or in the site's security headers (`public/_headers`).
+are problems in the workflows or in the site's security headers (`site/public/_headers`).

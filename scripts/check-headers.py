@@ -1,14 +1,16 @@
 #!/usr/bin/env python3
-"""Check public/_headers: its syntax, the seven headers on every path, the policy and the font.
+"""Check the site's _headers: its syntax, the seven headers on every path, the policy and caching.
 
 The host rejects the whole file when one line is malformed, so every non-empty line that does not
 start with "#" must be a path at column 0 (starting with "/" or "https://") or an indented
 "Name: value". The "/*" block must set each of the seven headers; its Content-Security-Policy
 must be exactly the expected policy, which starts from default-src 'none' and allows only the
-site's own stylesheet, icon and font. No line may allow 'unsafe-inline'. The "/fonts/*" block
-must let browsers keep the versioned font file for a year.
+site's own stylesheet, icon and font. No line may allow 'unsafe-inline'. The "/fonts/*" and
+"/_astro/*" blocks must let browsers keep those files, whose names change with their content, for a
+year. It checks site/public/_headers by default; the build copies it to site/dist/_headers, which
+the CI and the deploy check too, so the deployed copy is the checked copy.
 
-Usage: check-headers.py [path]   (default: public/_headers)
+Usage: check-headers.py [path]   (default: site/public/_headers)
 """
 
 import re
@@ -16,9 +18,10 @@ import sys
 from pathlib import Path
 from typing import Final
 
-DEFAULT_FILE: Final = "public/_headers"
+DEFAULT_FILE: Final = "site/public/_headers"
 EVERY_PATH: Final = "/*"
 FONTS: Final = "/fonts/*"
+ASTRO: Final = "/_astro/*"
 REQUIRED: Final = (
     "X-Content-Type-Options",
     "X-Frame-Options",
@@ -37,7 +40,7 @@ POLICY: Final = {
     "form-action": "'none'",
     "frame-ancestors": "'none'",
 }
-FONT_CACHE: Final = "public, max-age=31536000, immutable"
+IMMUTABLE: Final = "public, max-age=31536000, immutable"
 PATH_RULE: Final = re.compile(r"^(/|https?://)\S*$")
 HEADER_RULE: Final = re.compile(r"^[ \t]+([!#$%&'*+.^_`|~0-9A-Za-z-]+):(.*\S)")
 
@@ -93,14 +96,14 @@ def problems(text: str, name: str) -> list[str]:
         ]
         if "content-security-policy" in every:
             found += policy_problems(every["content-security-policy"], name)
-    cache = blocks.get(FONTS, {}).get("cache-control")
-    if cache != FONT_CACHE:
-        found.append(f"{name}: {FONTS} must set Cache-Control: {FONT_CACHE}")
+    for path in (FONTS, ASTRO):
+        if blocks.get(path, {}).get("cache-control") != IMMUTABLE:
+            found.append(f"{name}: {path} must set Cache-Control: {IMMUTABLE}")
     return found
 
 
 def main(argv: list[str]) -> int:
-    """Check the given file, or public/_headers."""
+    """Check the given file, or site/public/_headers."""
     path = Path(argv[0] if argv else DEFAULT_FILE)
     found = problems(path.read_text(encoding="utf-8"), str(path))
     for line in found:
@@ -109,7 +112,7 @@ def main(argv: list[str]) -> int:
         return 1
     print(
         f"{path}: every line is valid, {EVERY_PATH} sets the {len(REQUIRED)} headers and the"
-        f" expected policy, and {FONTS} is cached for a year"
+        f" expected policy, and {FONTS} and {ASTRO} are cached for a year"
     )
     return 0
 
