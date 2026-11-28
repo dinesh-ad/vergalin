@@ -72,6 +72,7 @@ done
 | Path | Holds |
 |---|---|
 | `site/` | The site: Astro pages, components and styles in `src/`, `_headers` and the fonts in `public/`, built into `site/dist/` |
+| `site/public/logo.svg`, `site/public/logo-on-dark.svg`, `site/src/assets/icon.svg` | The maintainer's logo, traced from the family's own artwork: for light grounds, for dark grounds, and the browser tab; the favicon and the Apple touch icon are drawn from them at build time |
 | `site/src/data/family-tree.json` | The public family tree: deceased ancestors only, and for the living only a count |
 | `site/scripts/readme-images.mjs`, `docs/images/` | Remakes the README's pictures from the built site; the pictures |
 | `scripts/make-fonts.py`, `scripts/check-built-site.py` | Make the site's font subsets; check the built files |
@@ -103,6 +104,10 @@ done
   update its line in `tests/test_vendored.py`.
 - Never run pnpm other than as `corepack pnpm` in `deploy/` or `site/`, and never `npx`.
 - Never change how the site looks without remaking `docs/images/` in the same pull request (the command above).
+- Never redraw or edit the logo files: a new logo comes from the maintainer as new files.
+- Never add glass (the class `glass` or any `backdrop-filter`) beyond the header, the hero's logo card and its place
+  tag, or put more than a short label on it: the glass rules are in
+  [docs/decisions/2026-11-29-the-rich-hero-and-glass.md](docs/decisions/2026-11-29-the-rich-hero-and-glass.md).
 - Never give a component in `site/` a `client:` directive, and never add a UI framework integration: the build then
   writes JavaScript, and the policy allows none.
 - Never add a living person, their name, years or photo, to `site/src/data/family-tree.json`; the living are only a
