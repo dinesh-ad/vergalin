@@ -42,6 +42,16 @@ corepack pnpm run preview   # http://localhost:8787
 
 The site is the `public/` folder: any static host can serve it as it is, without these tools.
 
+The new design is being built in `site/`: Astro renders every page to static HTML and CSS, with no JavaScript, in
+English and Tamil. Until the deploy switches to it, the live site is still `public/`.
+
+```sh
+cd site
+corepack pnpm install --frozen-lockfile
+corepack pnpm run build     # into site/dist/
+corepack pnpm run preview   # http://localhost:4321, without the host's headers
+```
+
 ## Links
 
 [Contributing](CONTRIBUTING.md) · [Reporting a vulnerability](SECURITY.md) · [Decisions](docs/decisions/)
