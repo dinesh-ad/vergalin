@@ -17,44 +17,65 @@ const button = "h-auto rounded-full px-6 py-3 text-base no-underline";
 
 <Page lang={lang} page="/" title={s.title} description={s.description}>
   <section class="hero" aria-labelledby="hero">
-    <!-- The coloured light the glass shows: blurred circles under the content, clipped by the hero. -->
-    <!-- Smaller and further off the edges below 1024 px, so the hero's text keeps AA over the light on phones. -->
-    <span class="light -top-52 -right-52 size-[280px] bg-kaveri opacity-55 lg:-top-40 lg:-right-40 lg:size-[520px]" aria-hidden="true"></span>
-    <span class="light -bottom-32 -left-32 size-[240px] bg-turmeric opacity-45 lg:-bottom-36 lg:-left-36 lg:size-[420px]" aria-hidden="true"></span>
-    <span class="light top-1/2 left-1/2 size-[180px] -translate-1/2 bg-temple opacity-22 lg:size-[300px]" aria-hidden="true"></span>
-    <div class="mx-auto grid max-w-6xl items-center gap-12 px-5 py-16 md:grid-cols-[1.2fr_1fr] md:py-24">
+    <!-- Decoration only: the layered light, the clay sphere, thin white curves and soft spots. -->
+    <span class="hero-sky" aria-hidden="true"></span>
+    <span class="hero-sphere -bottom-[200px] -left-[150px] size-[340px] lg:-bottom-[480px] lg:-left-[230px] lg:size-[620px]" aria-hidden="true"></span>
+    <svg class="absolute inset-0 -z-1 size-full" viewBox="0 0 1680 945" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+      <g fill="none" stroke="#fff" stroke-width="2">
+        <path d="M-40 760C260 640 520 640 760 720S1300 900 1720 700" stroke-opacity=".55" vector-effect="non-scaling-stroke" />
+        <path d="M300 990C520 820 860 800 1120 860S1560 960 1760 860" fill="#fff" fill-opacity=".35" stroke-opacity=".7" vector-effect="non-scaling-stroke" />
+        <path d="M1260 -20C1380 160 1560 230 1740 220" stroke-opacity=".45" vector-effect="non-scaling-stroke" />
+        <path d="M1380 380C1480 300 1600 270 1720 280" stroke-opacity=".35" vector-effect="non-scaling-stroke" />
+        <path d="M-40 520C80 560 160 640 210 760" stroke-opacity=".4" vector-effect="non-scaling-stroke" />
+      </g>
+    </svg>
+    <span class="hero-spot top-[10%] left-[70%] size-[70px]" aria-hidden="true"></span>
+    <span class="hero-spot top-[55%] right-[2%] hidden size-[110px] md:block" aria-hidden="true"></span>
+    <span class="hero-spot top-[8%] left-[38%] hidden size-[60px] md:block" aria-hidden="true"></span>
+    <div class="mx-auto grid max-w-6xl items-center gap-14 px-5 pt-14 pb-20 md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] md:pt-20 md:pb-28">
       <div>
-        <p class="eyebrow text-kaveri">{s.eyebrow}</p>
-        <h1 id="hero" class="mt-4 text-[clamp(48px,5vw+1.5rem,84px)] leading-[1.02] tracking-[-0.01em]">{s.hero}</h1>
-        <p class="mt-6 max-w-xl text-[21px] leading-relaxed text-lead">{s.lead}</p>
-        <div class="mt-8 flex flex-wrap gap-3">
-          <a href={url(lang, "/family-tree")} class={buttonVariants({ class: button })}>{s.seeTree}</a>
-          <a
-            href={url(lang, "/", "place")}
-            class={buttonVariants({
-              variant: "outline",
-              class: `${button} border-[1.5px] border-kaveri bg-card/40 text-kaveri shadow-none`,
-            })}>{s.seePlace}</a
-          >
+        <p class="eyebrow text-[14px] tracking-[0.2em] text-kaveri md:text-[15px] [&:lang(ta)]:tracking-normal">{s.eyebrow}</p>
+        <h1 id="hero" class="hero-title mt-5 text-[clamp(46px,5.2vw+1.25rem,96px)] leading-[1.02] tracking-[-0.02em] [&:lang(ta)]:text-[clamp(44px,4vw+1.25rem,84px)]">{s.hero}</h1>
+        <p class="mt-7 max-w-xl text-[19px] leading-[1.55] text-lead md:text-[22px]">{s.lead}</p>
+        <div class="mt-9 flex flex-wrap gap-4">
+          <a href={url(lang, "/family-tree")} class="btn-red inline-flex items-center gap-3 rounded-full px-7 py-3.5 text-[17px] font-medium no-underline">
+            {s.seeTree}
+            <svg width="22" height="17" viewBox="0 0 26 20" aria-hidden="true" focusable="false">
+              <path d="M2 10H23M15 2l8 8-8 8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </a>
+          <a href={url(lang, "/", "place")} class="btn-light inline-flex items-center rounded-full px-7 py-3.5 text-[17px] font-medium no-underline">{s.seePlace}</a>
         </div>
       </div>
-      <div class="relative mx-auto w-full max-w-md">
-        <div class="glass grid aspect-square w-full place-items-center rounded-[32px]">
-          <img src="/logo.svg" width="320" height="320" alt={layout[lang].logoAlt} class="w-[72%]" />
+      <div class="relative mx-auto w-full max-w-[520px]">
+        <span class="hero-glow -inset-10" aria-hidden="true"></span>
+        <div class="glass hero-card relative grid aspect-[1.04] w-full place-items-center rounded-[40px] md:rounded-[64px]">
+          <img src="/logo.svg" width="390" height="400" alt={layout[lang].logoAlt} class="hero-logo w-[68%]" />
         </div>
-        <!-- The place tag belongs to the logo card: it sits over the card's bottom-right corner. -->
-        <p class="glass absolute -right-4 -bottom-4 hidden rounded-[14px] px-4 py-2 text-sm sm:block">{s.placeTag}</p>
+        <!-- The place tag belongs to the logo card: it sits over the card's lower-right corner. -->
+        <p class="glass absolute -right-2 -bottom-5 rounded-full px-5 py-2 text-[15px] md:-right-6 md:text-base">{s.placeTag}</p>
       </div>
     </div>
   </section>
 
-  <section id="name" class="bg-kaveri text-sandalwood" aria-labelledby="name-heading">
-    <div class="mx-auto grid max-w-6xl gap-8 px-5 py-20 md:grid-cols-2 md:items-end">
+  <section id="name" class="name-band text-sandalwood" aria-labelledby="name-heading">
+    <span class="leaf -top-10 left-[3%] h-[200px] w-[340px] rotate-30" aria-hidden="true"></span>
+    <span class="leaf right-[2%] bottom-[18%] h-[150px] w-[300px] -rotate-25" aria-hidden="true"></span>
+    <span class="leaf right-[12%] -bottom-10 h-[130px] w-[260px] -rotate-15" aria-hidden="true"></span>
+    <div class="mx-auto grid max-w-6xl items-center gap-12 px-5 py-20 lg:grid-cols-[auto_minmax(0,1fr)] lg:gap-20">
+      <!-- The full lockup: the logo for dark grounds, VERGALIN and OF THE ROOTS. -->
+      <div class="flex flex-col items-center" lang="en">
+        <img src="/logo-on-dark.svg" width="390" height="400" alt="" class="w-[190px] drop-shadow-[0_6px_10px_rgb(0_0_0/0.35)] lg:w-[250px]" />
+        <p class="wordmark lockup-word mt-1 text-[44px] leading-none lg:text-[58px]">Vergalin</p>
+        <p class="tagline mt-4 text-[13px] lg:text-[16px]">
+          <span class="tagline-rule" aria-hidden="true"></span><span>Of the roots</span><span class="tagline-rule" aria-hidden="true"></span>
+        </p>
+      </div>
       <div>
         <p class="eyebrow text-straw">{s.nameEyebrow}</p>
         <h2 id="name-heading" class="mt-4 text-[clamp(32px,8vw,44px)] wrap-break-word">{s.nameHeading}</h2>
+        <p class="mt-6 text-[19px] leading-relaxed">{s.nameText}</p>
       </div>
-      <p class="text-[19px] leading-relaxed">{s.nameText}</p>
     </div>
   </section>
 
