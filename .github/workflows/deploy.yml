@@ -9,7 +9,7 @@
 # download-artifact checks each artifact's digest itself and fails on a mismatch.
 # tests/test_deploy_workflow.py keeps the triggers, the secrets, the environment and the pins as they are here.
 #
-# Settings of the "production" environment (the owner sets them in GitHub):
+# Settings of the "production" environment (a maintainer sets them in GitHub):
 # - secret CLOUDFLARE_API_TOKEN: a token with the Editor role on the one Worker vergalin, expiring within a year;
 # - secret CLOUDFLARE_ACCOUNT_ID: the account id (a secret so logs mask it);
 # - deployment branches: main only; administrators cannot bypass.
