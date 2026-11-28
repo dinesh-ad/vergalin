@@ -1,6 +1,6 @@
 ---
 // The home page's view of the tree: the second generation, a connector, and the third, with the name in
-// the page's language first and the other language's name in Temple red under it.
+// the page's language.
 import type { Lang } from "../i18n";
 import { generations, type Person } from "../lib/tree";
 import Card from "./ui/Card.astro";
@@ -41,7 +41,6 @@ const edge = (person: Person) =>
               {!person.photo && <span class={`font-heading font-semibold ${letter}`} lang={lang} aria-hidden="true">{person.initial}</span>}
             </div>
             <p class="font-heading text-lg font-semibold" lang={lang}>{person.name}</p>
-            {person.otherName && <p class="text-temple" lang={lang === "en" ? "ta" : "en"}>{person.otherName}</p>}
             <p class="text-sm text-muted">{person.years}</p>
           </Card>
         ))}
