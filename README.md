@@ -5,8 +5,7 @@
 <h1 align="center">Vergalin</h1>
 
 <p align="center">
-  Of the roots. The family's home on the web, in English and Tamil.<br>
-  வேர்களின்
+  Of the roots. The family's home on the web, in English and Tamil.
 </p>
 
 <p align="center">

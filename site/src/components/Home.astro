@@ -1,7 +1,7 @@
 ---
 // The home page, in either language.
 import { home } from "../content/home";
-import { type Lang, layout, other, url } from "../i18n";
+import { type Lang, layout, url } from "../i18n";
 import Page from "../layouts/Page.astro";
 import TreePreview from "./TreePreview.astro";
 import { buttonVariants } from "./ui/button";
@@ -27,7 +27,6 @@ const button = "h-auto rounded-full px-6 py-3 text-base no-underline";
         <p class="eyebrow text-kaveri">{s.eyebrow}</p>
         <h1 id="hero" class="mt-4 text-[clamp(48px,5vw+1.5rem,84px)] leading-[1.02] tracking-[-0.01em]">{s.hero}</h1>
         <p class="mt-6 max-w-xl text-[21px] leading-relaxed text-lead">{s.lead}</p>
-        <p class="mt-4 text-[22px] text-temple" lang={other(lang)}>{s.heroOther}</p>
         <div class="mt-8 flex flex-wrap gap-3">
           <a href={url(lang, "/family-tree")} class={buttonVariants({ class: button })}>{s.seeTree}</a>
           <a
@@ -39,11 +38,14 @@ const button = "h-auto rounded-full px-6 py-3 text-base no-underline";
           >
         </div>
       </div>
-      <div class="glass mx-auto grid aspect-square w-full max-w-md place-items-center rounded-[32px]">
-        <img src="/logo.svg" width="320" height="320" alt={layout[lang].logoAlt} class="w-[72%]" />
+      <div class="relative mx-auto w-full max-w-md">
+        <div class="glass grid aspect-square w-full place-items-center rounded-[32px]">
+          <img src="/logo.svg" width="320" height="320" alt={layout[lang].logoAlt} class="w-[72%]" />
+        </div>
+        <!-- The place tag belongs to the logo card: it sits over the card's bottom-right corner. -->
+        <p class="glass absolute -right-4 -bottom-4 hidden rounded-[14px] px-4 py-2 text-sm sm:block">{s.placeTag}</p>
       </div>
     </div>
-    <p class="glass absolute right-6 bottom-6 hidden rounded-[14px] px-4 py-2 text-sm sm:block">{s.placeTag}</p>
   </section>
 
   <section id="name" class="bg-kaveri text-sandalwood" aria-labelledby="name-heading">
@@ -64,13 +66,10 @@ const button = "h-auto rounded-full px-6 py-3 text-base no-underline";
     </div>
     <ul class="divide-y divide-border border-y">
       {
-        s.places.map(([place, note, otherName]) => (
-          <li class="flex items-baseline justify-between gap-4 py-4">
-            <span>
-              <span class="block font-heading text-[22px] font-semibold">{place}</span>
-              <span class="block text-[15px] text-muted">{note}</span>
-            </span>
-            <span class="text-temple" lang={other(lang)}>{otherName}</span>
+        s.places.map(([place, note]) => (
+          <li class="py-4">
+            <span class="block font-heading text-[22px] font-semibold">{place}</span>
+            <span class="block text-[15px] text-muted">{note}</span>
           </li>
         ))
       }

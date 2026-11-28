@@ -42,7 +42,7 @@ const languages = [
           <img src="/logo.svg" width="44" height="44" alt={s.logoAlt} />
           <span class="flex flex-col">
             <span class="font-heading text-[22px] leading-tight font-semibold" lang="en">Vergalin</span>
-            <span class="text-[13px] leading-tight text-muted" lang="ta">வேர்களின்</span>
+            {lang === "ta" && <span class="text-[13px] leading-tight text-muted">வேர்களின்</span>}
           </span>
         </a>
         <nav aria-label={s.nav} class="ms-auto flex flex-wrap items-center gap-x-6 gap-y-2 text-[15px]">

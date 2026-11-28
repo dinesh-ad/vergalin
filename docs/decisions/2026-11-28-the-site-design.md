@@ -47,8 +47,8 @@ today's content security policy, which allows no script and no inline style and 
   (their Reserved Font Names), so the subsets are renamed "Vergalin Heading" and "Vergalin Text". The Latin subsets add
   the ē and ḷ of the name's transliteration; Lora has no ḷ, which the site writes only in body text.
 - **Glass**, one class on exactly three things: the floating header (12 px from the top, 24 px from the sides on wide
-  screens and 12 px on phones, 20 px radius), the hero's logo card (32 px radius) and a place tag at the hero's bottom
-  right (14 px radius, hidden below 640 px). It is `rgb(255 252 246 / 0.52)` with `blur(22px) saturate(160%)`,
+  screens and 12 px on phones, 20 px radius), the hero's logo card (32 px radius) and a place tag over that card's
+  bottom-right corner (14 px radius, hidden below 640 px). It is `rgb(255 252 246 / 0.52)` with `blur(22px) saturate(160%)`,
   prefixed for Safari before 18, a white edge and a soft shadow; it is solid card colour where `backdrop-filter` is not
   supported and under `prefers-reduced-transparency: reduce`. No body text sits on glass except the header and the tag.
 - **The light** the glass needs is three blurred circles of the palette behind the hero, clipped by it: Kaveri green
