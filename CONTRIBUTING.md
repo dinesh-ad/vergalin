@@ -33,7 +33,7 @@ From the repository root, unless the command starts with `cd deploy` or `cd site
 | Preview the site without the host's headers | `cd site && corepack pnpm run preview`, then open http://localhost:4321 |
 | Remake the README's pictures in `docs/images/` | `cd site && corepack pnpm run readme-images` (needs Chrome; `CHROME` names another) |
 | Check the site's lockfile ages | `cd site && corepack pnpm install --frozen-lockfile --lockfile-only` |
-| Remake the site's fonts | download the three releases that `scripts/make-fonts.py` names, then `uv run --locked python -B scripts/make-fonts.py <Lora zip> <Source Sans 3 VF zip> <Noto Serif Tamil zip>` |
+| Remake the site's fonts | download the three releases and the Cinzel font that `scripts/make-fonts.py` names, then `uv run --locked python -B scripts/make-fonts.py <Lora zip> <Source Sans 3 VF zip> <Noto Serif Tamil zip> <Cinzel-Regular.ttf>` |
 | Show a person's photo on the family tree | strip it as above, save it as `site/src/assets/photos/<id>.jpg` with the person's id from `site/src/data/family-tree.json`, and set that person's `"photo"` from `null` to `"<id>.jpg"`; photos kept private stay in the family's private records, not in this repository |
 
 The hooks need `uv`, `gitleaks`, `lychee` and `exiftool` on PATH and libmagic for `reuse`; the preview needs Node 24

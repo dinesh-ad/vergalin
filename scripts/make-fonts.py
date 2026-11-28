@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
-"""Make the new site's three font subsets from their official releases, the same way every time.
+"""Make the site's four font subsets from their official sources, the same way every time.
 
-Each release zip and the source font inside it are checked against their sha256. The variable
-fonts are limited to weights 400 to 700, subset to the script each one serves with every OpenType
-layout feature kept, and written as WOFF2 into site/public/fonts/. Lora and Source Sans 3 reserve
-their names for unmodified versions (their OFL Reserved Font Names), so their subsets are renamed
-"Vergalin Heading" and "Vergalin Text". tests/test_site_fonts.py pins the results, and
+Each download, and the source font inside a release zip, is checked against its sha256. The
+variable fonts are limited to weights 400 to 700; every font is subset to what it serves with every
+OpenType layout feature kept, and written as WOFF2 into site/public/fonts/. Lora, Source Sans 3
+and Cinzel have OFL Reserved Font Names, so their subsets are renamed "Vergalin Heading",
+"Vergalin Text" and "Vergalin Wordmark". tests/test_site_fonts.py pins the results, and
 site/src/styles/global.css asks for each file only for its unicodes.
 
-Usage: make-fonts.py <Lora zip> <Source Sans 3 VF zip> <Noto Serif Tamil zip>
+Usage: make-fonts.py <Lora zip> <Source Sans 3 VF zip> <Noto Serif Tamil zip> <Cinzel-Regular.ttf>
 (the download commands are in CONTRIBUTING.md)
 """
 
@@ -31,19 +31,24 @@ LATIN: Final = (
     "U+20AC,U+2122,U+2212"
 )
 TAMIL: Final = "U+0B80-0BFF,U+200C-200D"
+# The capitals of the wordmark VERGALIN, the only text set in Cinzel.
+WORDMARK: Final = "U+0041,U+0045,U+0047,U+0049,U+004C,U+004E,U+0052,U+0056"
 OUT: Final = Path(__file__).resolve().parents[1] / "site/public/fonts"
 OPTIONS: Final = ("--layout-features=*", "--name-IDs=*", "--flavor=woff2")
 
 
 class Font(NamedTuple):
-    """One release, the font in it, and how it is cut."""
+    """One download, the font in it, and how it is cut."""
 
-    zip_sha256: str
-    member: str
+    zip_sha256: str  # the downloaded file: a release zip, or the font itself when member is None
+    member: str | None
     member_sha256: str
     unicodes: str
     output: str
     new_name: str | None  # the family name a Reserved Font Name requires, or None to keep it
+    variable: bool = (
+        True  # a variable font is cut to weights 400 to 700; a static one is kept whole
+    )
 
 
 FONTS: Final = (
@@ -71,6 +76,15 @@ FONTS: Final = (
         "noto-serif-tamil-v2.004-tamil.woff2",
         None,
     ),
+    Font(  # https://github.com/NDISCOVER/Cinzel/blob/dd598495b0fb2ad84270d5cc75d642d2f1e8eabf/fonts/ttf/Cinzel-Regular.ttf
+        "af0031129f27dc752e8629a80b793d27abea94027faa27cc660c3fc33f607a1f",
+        None,
+        "af0031129f27dc752e8629a80b793d27abea94027faa27cc660c3fc33f607a1f",
+        WORDMARK,
+        "vergalin-wordmark-2.000-caps.woff2",
+        "Vergalin Wordmark",
+        variable=False,
+    ),
 )
 
 
@@ -93,18 +107,21 @@ def rename(font: TTFont, new_name: str) -> None:
 
 
 def make(font: Font, archive: Path) -> Path:
-    """Check one release, cut its font and write the WOFF2."""
+    """Check one download, cut its font and write the WOFF2."""
     data = archive.read_bytes()
     if sha256(data) != font.zip_sha256:
         sys.exit(f"make-fonts: {archive} is not the recorded release")
-    with zipfile.ZipFile(archive) as release:  # one named member, never extracted whole
-        source = release.read(font.member)
+    if font.member is None:
+        source = data
+    else:
+        with zipfile.ZipFile(archive) as release:  # one named member, never extracted whole
+            source = release.read(font.member)
     if sha256(source) != font.member_sha256:
-        sys.exit(f"make-fonts: {font.member} is not the recorded source font")
-    # Every save keeps the release's own timestamp, so the same inputs give the same bytes.
-    cut = instancer.instantiateVariableFont(
-        TTFont(io.BytesIO(source), recalcTimestamp=False), {"wght": (400, 700)}
-    )
+        sys.exit(f"make-fonts: {font.member or archive} is not the recorded source font")
+    # Every save keeps the source's own timestamp, so the same inputs give the same bytes.
+    cut = TTFont(io.BytesIO(source), recalcTimestamp=False)
+    if font.variable:
+        cut = instancer.instantiateVariableFont(cut, {"wght": (400, 700)})
     cut.recalcTimestamp = False
     if font.new_name is not None:
         rename(cut, font.new_name)
@@ -120,7 +137,7 @@ def make(font: Font, archive: Path) -> Path:
 
 
 def main(argv: list[str]) -> int:
-    """Make the three subsets from the three release zips, in FONTS order."""
+    """Make the four subsets from the four downloads, in FONTS order."""
     if len(argv) != len(FONTS):
         print(__doc__, file=sys.stderr)
         return 2
