@@ -76,13 +76,15 @@ python_version = "3.14"  # the feature release of .python-version
 files = ["scripts", "tests"]  # .github/scripts is a byte for byte copy, checked where it is maintained
 strict = true
 warn_unreachable = true
+untyped_calls_exclude = ["fontTools"]  # see the fontTools override below
 enable_error_code = [
     "deprecated", "exhaustive-match", "explicit-override", "ignore-without-code",
     "mutable-override", "possibly-undefined", "redundant-expr", "truthy-bool",
     "truthy-iterable", "unimported-reveal", "unused-awaitable",
 ]
 
-# fontTools ships no type marker; mypy reads its code instead of treating every import as missing.
+# fontTools ships no type marker; mypy reads its code instead of treating every import as missing,
+# and its unannotated functions may be called from typed code (scripts/make-fonts.py).
 [[tool.mypy.overrides]]
 module = ["fontTools", "fontTools.*"]
 follow_untyped_imports = true
