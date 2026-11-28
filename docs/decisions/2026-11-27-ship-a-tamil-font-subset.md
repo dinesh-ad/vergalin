@@ -1,7 +1,8 @@
 # Ship a Tamil font subset
 
 Date: 2026-11-27
-Status: accepted
+Status: superseded by [Build the site before it is deployed](2026-11-29-build-the-site-before-deploy.md), which
+retires the subset with `public/`
 Supersedes: the font line of [A static site served as files only](2026-11-27-static-site-served-as-assets-only.md)
 
 ## Context

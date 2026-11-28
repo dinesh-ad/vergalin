@@ -10,7 +10,7 @@ dependencies = []
 
 [dependency-groups]
 dev = [
-    "brotli==1.2.1",  # the WOFF2 compression fontTools uses (scripts/make-tamil-font.py)
+    "brotli==1.2.1",  # the WOFF2 compression fontTools uses (scripts/make-fonts.py)
     "fonttools==4.68.0",
     "mypy==2.4.1",
     "pre-commit==4.7.0",

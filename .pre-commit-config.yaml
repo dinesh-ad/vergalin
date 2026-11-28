@@ -64,10 +64,10 @@ repos:
         pass_filenames: false
       # The seven security headers on every response, and a policy with no inline sources (tests/test_check_headers.py).
       - id: headers
-        name: public/_headers sets the seven security headers on every path
+        name: site/public/_headers sets the seven security headers on every path
         language: unsupported
         entry: uv run --locked python -B scripts/check-headers.py
-        files: ^(public/_headers|scripts/check-headers\.py)$
+        files: ^(site/public/_headers|scripts/check-headers\.py)$
         pass_filenames: false
       # Family names, from the maintainer's two lists outside the repository (CONTRIBUTING.md): the staged files and
       # paths at commit, the message at commit-msg, the whole history at push. Never in the manual stage: CI has no

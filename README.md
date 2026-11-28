@@ -40,7 +40,7 @@
 
 Vergalin, வேர்களின், means "of the roots". This repository holds our family's website, vergalin.com: who we are, the
 land we come from, the ancestors who came before us, and the privacy policy of Vergalin Backup, the family's private
-backup tool. The new site is in `site/`; until the deploy switches to it, the live site is still `public/`.
+backup tool. The site is built from `site/`.
 
 ## What is on the site
 
@@ -70,7 +70,7 @@ site itself. Every deployed file carries build provenance and an SBOM attestatio
 flowchart LR
   PR[Pull request] --> CK["Checks: hooks, Python, site build,<br/>secret scan, links, dependency age, CodeQL"]
   CK --> OM[Maintainer approves and merges]
-  OM --> BD["Build: checks and SBOM"]
+  OM --> BD["Build: the site, its checks and SBOM"]
   BD --> AT["Attest: provenance and SBOM"]
   AT --> DP["Deploy from a protected<br/>environment"]
   DP --> SH[The host, files only]
@@ -98,8 +98,7 @@ The checks, the hooks and everything else are in [CONTRIBUTING.md](CONTRIBUTING.
 
 | Path | Holds |
 |---|---|
-| `site/` | The new site: Astro pages, components, styles, fonts and the public family tree data |
-| `public/` | Today's live site, until the deploy switches to `site/` |
+| `site/` | The site: Astro pages, components, styles, fonts and the public family tree data |
 | `deploy/` | The tool that previews and uploads the site |
 | `scripts/`, `tests/` | The repository's checks and their tests |
 | `docs/decisions/`, `docs/images/` | Why each decision was made; the pictures in this README |

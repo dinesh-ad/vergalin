@@ -9,7 +9,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
 CHECK = ROOT / "scripts" / "check-headers.py"
-HEADERS = ROOT / "public" / "_headers"
+HEADERS = ROOT / "site" / "public" / "_headers"
 REQUIRED = (
     "X-Content-Type-Options",
     "X-Frame-Options",
@@ -90,13 +90,19 @@ def test_the_policy_may_list_its_directives_in_another_order(tmp_path: Path) -> 
 @pytest.mark.parametrize(
     "cache", ["public, max-age=3600", "no-store", None], ids=["short", "no-store", "missing"]
 )
-def test_the_font_block_must_cache_for_a_year(tmp_path: Path, cache: str | None) -> None:
+@pytest.mark.parametrize("block", ["/fonts/*", "/_astro/*"])
+def test_each_cached_block_must_cache_for_a_year(
+    tmp_path: Path, cache: str | None, block: str
+) -> None:
     line = "  Cache-Control: public, max-age=31536000, immutable\n"
     text = HEADERS.read_text()
-    assert text.count(line) == 1
+    head, sep, rest = text.partition(f"\n{block}\n")
+    assert sep, f"no {block} block in the real file"
+    assert rest.startswith(line)
     replacement = "" if cache is None else f"  Cache-Control: {cache}\n"
-    code, output = check(variant(tmp_path, text.replace(line, replacement)))
-    assert (code, "/fonts/* must set Cache-Control" in output) == (1, True)
+    changed = head + sep + rest.replace(line, replacement, 1)
+    code, output = check(variant(tmp_path, changed))
+    assert (code, f"{block} must set Cache-Control" in output) == (1, True)
 
 
 @pytest.mark.parametrize("bad", ["*/", "X-Frame-Options: DENY", "  not a header"])
