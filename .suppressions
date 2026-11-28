@@ -1,0 +1,1 @@
+scripts/check-photo-metadata.py: # noqa: S603  # exiftool from shutil.which, no shell, fixed options

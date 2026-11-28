@@ -69,6 +69,13 @@ repos:
         entry: uv run --locked python -B scripts/check-headers.py
         files: ^(public/_headers|scripts/check-headers\.py)$
         pass_filenames: false
+      # Every image, at commit and in CI: no location, camera or other metadata, and nothing after the image; other
+      # image formats are refused. exiftool from PATH (CONTRIBUTING.md).
+      - id: photo-metadata
+        name: No location, camera or other metadata in an image
+        language: unsupported
+        entry: uv run --locked python -B scripts/check-photo-metadata.py
+        files: (?i)\.(jpe?g|png|webp|gif|tiff?|heic|heif|avif|bmp)$
       # The links between this repository's files, as CI's Local links check runs them; lychee from PATH. At commit
       # only: the CI runner has no lychee, and links.yml runs the action instead.
       - id: lychee
