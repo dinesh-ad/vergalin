@@ -2,7 +2,8 @@
 
 Each test runs in its own folder under the system temp folder, inside no repository, with
 GIT_CEILING_DIRECTORIES at its parent, the global and system git config kept out, and git's own
-variables (a hook exports GIT_INDEX_FILE and others) removed.
+variables (a hook exports GIT_INDEX_FILE and others) removed. Both names lists point at fake files
+in that folder, so no test reads the maintainer's lists.
 """
 
 import os
@@ -42,6 +43,8 @@ def throwaway(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     for who in ("AUTHOR", "COMMITTER"):
         monkeypatch.setenv(f"GIT_{who}_NAME", "Test")
         monkeypatch.setenv(f"GIT_{who}_EMAIL", "test@example.invalid")
+    monkeypatch.setenv("VERGALIN_FAMILY_NAMES", str(root / "family-names.txt"))
+    monkeypatch.setenv("VERGALIN_APPROVED_NAMES", str(root / "approved-names.txt"))
     return root
 
 

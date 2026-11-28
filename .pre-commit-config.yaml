@@ -69,6 +69,28 @@ repos:
         entry: uv run --locked python -B scripts/check-headers.py
         files: ^(public/_headers|scripts/check-headers\.py)$
         pass_filenames: false
+      # Family names, from the maintainer's two lists outside the repository (CONTRIBUTING.md): the staged files and
+      # paths at commit, the message at commit-msg, the whole history at push. Never in the manual stage: CI has no
+      # lists. It prints where, never a name.
+      - id: family-names
+        name: No family name unless it is an approved ancestor's
+        language: unsupported
+        entry: uv run --locked python -B scripts/check-family-names.py files
+        pass_filenames: false
+        always_run: true
+        stages: [pre-commit]
+      - id: family-names-message
+        name: No family name in the commit message unless it is an approved ancestor's
+        language: unsupported
+        entry: uv run --locked python -B scripts/check-family-names.py message
+        stages: [commit-msg]
+      - id: family-names-history
+        name: No family name in any commit unless it is an approved ancestor's
+        language: unsupported
+        entry: uv run --locked python -B scripts/check-family-names.py history
+        pass_filenames: false
+        always_run: true
+        stages: [pre-push]
       # Every image, at commit and in CI: no location, camera or other metadata, and nothing after the image; other
       # image formats are refused. exiftool from PATH (CONTRIBUTING.md).
       - id: photo-metadata
