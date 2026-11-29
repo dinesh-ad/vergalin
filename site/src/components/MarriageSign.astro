@@ -1,0 +1,27 @@
+---
+// The genealogical sign that joins a couple: two interlocking rings, the shape of Unicode U+26AD, drawn here so it
+// needs no font. It takes the text colour. Beside a couple it is decoration (aria-hidden): the list around the two
+// people says "Couple". Given a label, as in the page's footnote, it is an image with that name.
+interface Props {
+  label?: string;
+  class?: string;
+}
+
+const { label, class: className = "" } = Astro.props;
+---
+
+<svg
+  viewBox="0 0 26 16"
+  width="22"
+  height="14"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.8"
+  class={`shrink-0 ${className}`}
+  role={label ? "img" : undefined}
+  aria-label={label}
+  aria-hidden={label ? undefined : "true"}
+>
+  <circle cx="9" cy="8" r="6" />
+  <circle cx="17" cy="8" r="6" />
+</svg>

@@ -50,7 +50,6 @@ interface Family {
   title: string;
   note?: string;
   root?: Entry;
-  groups?: { label: string; count: number }[];
 }
 
 export interface Photo {
@@ -74,7 +73,7 @@ export type Card =
   | { kind: "living"; line: boolean; from: { href: string; title: string } | null }
   | { kind: "keeper"; name: string; initial: string };
 
-/** A child in a list, or a couple: one card, or two with "married" between them. */
+/** A child in a list, or a couple: one card, or two joined by the marriage sign. */
 export interface Member {
   id: string | null;
   card: Card;
@@ -94,7 +93,6 @@ export interface FamilyView {
   note: string | null;
   generations: Generation[];
   join: { text: string; href: string } | null;
-  groups: { label: string; count: number }[];
 }
 
 const tree = data.families as Family[];
@@ -237,7 +235,6 @@ export async function families(): Promise<FamilyView[]> {
         join: joins
           ? { text: `Joins ${joins.title} at Dinesh's parents`, href: `#${PARENTS}` }
           : null,
-        groups: family.groups ?? [],
       };
     }),
   );
