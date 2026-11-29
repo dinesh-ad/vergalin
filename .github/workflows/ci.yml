@@ -116,6 +116,9 @@ jobs:
           uv run --locked python -B scripts/check-headers.py site/dist/_headers
           find site/dist -type f \( -iname '*.jpg' -o -iname '*.png' -o -iname '*.webp' \) -print0 |
             xargs -0 uv run --locked python -B scripts/check-photo-metadata.py
+      # Two builds of the made-up tree in tests/fixtures/tree/, one per SITE_MODE (the default pytest run skips them).
+      - name: The build settings' tests
+        run: uv run --locked pytest -q -m build tests/test_build_settings.py
 
   # The one CI check that decides for this file. `if: always()` so a failed job cannot skip it; it fails unless every
   # job it needs passed or was skipped. tests/test_gate_summary.py fails when a job in this file is missing from

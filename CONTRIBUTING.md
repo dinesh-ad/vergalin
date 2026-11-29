@@ -113,6 +113,21 @@ number. On the private family site the person concerned decides: by default it s
 consent a former partner appears as "Former partner". For people who have passed away, a marriage that ended may be
 recorded as a plain fact if the family wants it.
 
+## Build settings
+
+The build reads two settings from the environment
+([docs/decisions/2026-11-29-tree-build-settings.md](docs/decisions/2026-11-29-tree-build-settings.md)):
+
+- `SITE_MODE`: `public`, the default and what this repository deploys, or `family`. Family mode shows living people's
+  names and birth years (`en` and `born`), keeps a person with `"unnamed": true` a private card, shows a former partner
+  (`"former": true`) only with `"consent": true`, and marks every page noindex. Any other value fails the build.
+- `TREE_DATA`: the tree file to build, as a path from the folder the build runs in; by default
+  `site/src/data/family-tree.json`. A missing file fails the build.
+
+The rules above and `tests/test_family_tree.py` apply to this repository's own tree file. `tests/test_build_settings.py`
+builds a made-up tree in both modes: `uv run --locked pytest -q -m build tests/test_build_settings.py` (CI's Site job
+runs it; the default pytest run leaves it out).
+
 ## Boundaries
 
 - Never add a script, another web font, analytics, a cookie or a request to another site: `site/public/_headers` allows

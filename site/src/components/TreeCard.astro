@@ -34,7 +34,16 @@ const man = card.kind === "deceased" && card.gender === "man";
     <div class={`${frame} bg-sand ${couple ? "" : card.line ? "border-[1.5px] border-tree-gold shadow-[0_0_0_3px_rgb(240_199_102/0.22)]" : "border-[1.5px] border-dashed border-living"} ${card.line ? "tree-ours" : ""}`}>
       <span class={`${ring} border-[1.5px] border-dashed border-[#b8a98e]`} aria-hidden="true" />
       <span class="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-1 text-sm leading-snug text-muted">
-        Living, kept private
+        {card.name ? (
+          <span class="flex flex-col">
+            <span class="font-heading text-[16.5px] leading-tight font-semibold text-ink">{card.name}</span>
+            {(card.former || card.born) && (
+              <span class="text-[12.5px]">{[card.former && "Former partner", card.born && `Born ${card.born}`].filter(Boolean).join(" · ")}</span>
+            )}
+          </span>
+        ) : (
+          "Living, kept private"
+        )}
         {card.line && (
           <span class="rounded-full border border-[#e1c98f] bg-[#fff4de] px-2 py-0.5 text-[10.5px] font-semibold tracking-widest whitespace-nowrap text-tree-tag uppercase">
             Dinesh's line

@@ -207,7 +207,8 @@ def check_history(names: Names) -> list[str]:
             f"commit {commit.strip()} message line {n}: a family name"
             for n in hit_lines(names, body.encode())
         ]
-    # Each commit's changed paths, so a path is seen even when its content was seen elsewhere.
+    # Each commit's changed paths, so a path is seen even when its content was seen in another
+    # commit.
     changed = run_git("log", "--format=", "--name-only", "-z", "--no-renames", "-m", "HEAD")
     paths = sorted({p for p in changed.decode("utf-8", errors="replace").split("\0") if p.strip()})
     found += [
