@@ -4,9 +4,12 @@ export type Page = "/" | "/family-tree" | "/privacy";
 
 export const other = (lang: Lang): Lang => (lang === "en" ? "ta" : "en");
 
-/** The page's address in that language, never with a trailing slash. */
+/** A page that has only an English copy: the family tree. /ta/family-tree redirects to it (public/_redirects). */
+export const englishOnly = (page: Page): boolean => page === "/family-tree";
+
+/** The page's address in that language, never with a trailing slash; an English-only page's own address. */
 export function url(lang: Lang, page: Page, anchor = ""): string {
-  const path = lang === "en" ? page : page === "/" ? "/ta" : `/ta${page}`;
+  const path = lang === "en" || englishOnly(page) ? page : page === "/" ? "/ta" : `/ta${page}`;
   return anchor ? `${path}#${anchor}` : path;
 }
 
@@ -14,6 +17,10 @@ export const layout = {
   en: {
     logoAlt: "The Vergalin logo: a tree with green leaves and golden roots",
     nav: "Site",
+    menu: "Menu",
+    pages: "All pages",
+    home: "Home",
+    top: "Back to top",
     name: "Our name",
     place: "Where we come from",
     tree: "Family tree",
@@ -27,6 +34,10 @@ export const layout = {
   ta: {
     logoAlt: "Vergalin சின்னம்: பச்சை இலைகளும் பொன்னிற வேர்களும் கொண்ட ஒரு மரம்",
     nav: "தள வழிசெலுத்தல்",
+    menu: "மெனு",
+    pages: "எல்லாப் பக்கங்களும்",
+    home: "முகப்பு",
+    top: "மேலே செல்ல",
     name: "எங்கள் பெயர்",
     place: "நாங்கள் வந்த இடம்",
     tree: "குடும்ப மரம்",

@@ -1,8 +1,8 @@
 ---
-// The home page's view of the tree: the second generation, a connector, and the third, with the name in
-// the page's language.
+// The home page's view of the tree: the second generation's couple, a connector, and the third's, with the
+// names in the page's language.
 import type { Lang } from "../i18n";
-import { generations, type Person } from "../lib/tree";
+import { type Person, preview } from "../lib/tree";
 import Card from "./ui/Card.astro";
 
 interface Props {
@@ -10,12 +10,11 @@ interface Props {
 }
 
 const { lang } = Astro.props;
-const tree = await generations(lang, 192); // twice the largest ring, for sharp photos on dense screens
-// The second and third generations, as approved on the design canvas.
-const row = (number: number) => tree.find((generation) => generation.number === number)?.people ?? [];
+// The second and third generations, as approved on the design canvas; photos at twice the largest ring.
+const [second = [], third = []] = await preview(lang, 192);
 const rows: { people: Person[]; card: string; ring: string; letter: string }[] = [
-  { people: row(2), card: "max-w-[220px]", ring: "size-24", letter: "text-4xl" },
-  { people: row(3), card: "max-w-[200px]", ring: "size-[72px]", letter: "text-3xl" },
+  { people: second, card: "max-w-[220px]", ring: "size-24", letter: "text-4xl" },
+  { people: third, card: "max-w-[200px]", ring: "size-[72px]", letter: "text-3xl" },
 ];
 const edge = (person: Person) =>
   person.gender === "man" ? "border-kaveri text-kaveri" : "border-temple text-temple";
@@ -25,23 +24,28 @@ const edge = (person: Person) =>
   rows.map(({ people, card, ring, letter }, index) => (
     <>
       {index > 0 && (
-        // The two cards of a row sit in two columns 40 px apart, so each card's centre is 10 px in from a quarter.
+        // The two cards of a row sit in two equal columns 16 px apart on phones and 40 px from 640 px, so each card's
+        // centre is a quarter of the gap in from a quarter of the row.
         <div class="relative mx-auto h-12 w-full max-w-[480px] text-temple" aria-hidden="true">
-          <span class="absolute top-0 left-[calc(25%-10px)] h-5 border-l-2 border-current" />
-          <span class="absolute top-0 right-[calc(25%-10px)] h-5 border-r-2 border-current" />
-          <span class="absolute top-5 right-[calc(25%-10px)] left-[calc(25%-10px)] border-t-2 border-current" />
+          <span class="absolute top-0 left-[calc(25%-4px)] h-5 border-l-2 border-current sm:left-[calc(25%-10px)]" />
+          <span class="absolute top-0 right-[calc(25%-4px)] h-5 border-r-2 border-current sm:right-[calc(25%-10px)]" />
+          <span class="absolute top-5 right-[calc(25%-4px)] left-[calc(25%-4px)] border-t-2 border-current sm:right-[calc(25%-10px)] sm:left-[calc(25%-10px)]" />
           <span class="absolute top-5 bottom-0 left-1/2 border-l-2 border-current" />
         </div>
       )}
-      <div class="mx-auto grid w-full max-w-[480px] grid-cols-2 justify-items-center gap-10">
+      <div class="mx-auto grid w-full max-w-[480px] grid-cols-2 justify-items-center gap-4 sm:gap-10">
         {people.map((person) => (
-          <Card class={`w-full items-center gap-1 rounded-2xl px-3 py-5 text-center ${card}`}>
+          <Card class={`@container w-full items-center gap-1 rounded-2xl px-2 py-5 text-center sm:px-3 ${card}`}>
             <div class={`mb-2 grid place-items-center overflow-hidden rounded-full border-[3px] bg-card ${ring} ${edge(person)}`}>
               {person.photo && <img {...person.photo} class="size-full object-cover" />}
               {!person.photo && <span class={`font-heading font-semibold ${letter}`} lang={lang} aria-hidden="true">{person.initial}</span>}
             </div>
-            <p class="font-heading text-lg font-semibold" lang={lang}>{person.name}</p>
-            <p class="text-sm text-muted">{person.years}</p>
+            {/* The longest names are 6.73 (English) and 8.94 (Tamil) times the font size wide: sized to the card, they fit. */}
+            <p class="font-heading text-[clamp(12px,14.4cqi,18px)] font-semibold [&:lang(ta)]:text-[clamp(12px,10.8cqi,18px)]" lang={lang}>
+              {person.name}
+            </p>
+            {/* தெரியவில்லை is 8.37 times the font size wide: at 11.5 % of the card it fits. */}
+            <p class="text-sm text-muted [&:lang(ta)]:text-[clamp(11px,11.5cqi,14px)]">{person.years}</p>
           </Card>
         ))}
       </div>

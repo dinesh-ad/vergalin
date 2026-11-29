@@ -15,7 +15,7 @@ const images = join(site, "..", "docs", "images");
 const shots = [
   { file: "home.webp", path: "/", width: 1440, height: 724 },
   { file: "family-tree.webp", path: "/family-tree", width: 1440, height: 1300 },
-  { file: "family-tree-ta-phone.webp", path: "/ta/family-tree", width: 390, height: 1180 },
+  { file: "family-tree-phone.webp", path: "/family-tree", width: 390, height: 1500 },
 ];
 const types = {
   ".html": "text/html",
