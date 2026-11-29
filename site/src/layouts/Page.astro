@@ -2,6 +2,7 @@
 // Every page: the head, the floating glass header with the language switch, and the footer with every page.
 // Below 640 px the header is one row: the logo, the wordmark, the language switch and a Menu link down to the
 // footer's list of pages (no details/summary: docs/decisions/2026-11-29-the-family-tree-on-phones.md).
+import { SITE_MODE } from "astro:env/server";
 import "../styles/global.css";
 import { englishOnly, type Lang, layout, type Page, url } from "../i18n";
 
@@ -35,7 +36,8 @@ const languages = [
     <meta name="color-scheme" content="light" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    {page === null && <meta name="robots" content="noindex" />}
+    {SITE_MODE === "family" && <meta name="robots" content="noindex, nofollow" />}
+    {SITE_MODE !== "family" && page === null && <meta name="robots" content="noindex" />}
     {page !== null && <link rel="canonical" href={site + url(lang, page)} />}
     {page !== null && <link rel="alternate" hreflang="en" href={site + url("en", page)} />}
     {page !== null && !englishOnly(page) && <link rel="alternate" hreflang="ta" href={site + url("ta", page)} />}

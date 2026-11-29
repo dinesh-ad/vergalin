@@ -1,6 +1,15 @@
 // Static files only: every page is HTML at build time, with no client script (no island has a client directive).
+import { existsSync } from "node:fs";
+import { resolve } from "node:path";
 import tailwindcss from "@tailwindcss/vite";
-import { defineConfig } from "astro/config";
+import { defineConfig, envField } from "astro/config";
+
+// The tree the build reads: TREE_DATA, a path from the folder the build runs in, or this repository's own file. The
+// config reads it through process.env, as config files must (docs/decisions/2026-11-29-tree-build-settings.md).
+const treeData = resolve(
+  process.env.TREE_DATA ?? new URL("src/data/family-tree.json", import.meta.url).pathname,
+);
+if (!existsSync(treeData)) throw new Error(`TREE_DATA: there is no tree file at ${treeData}`);
 
 export default defineConfig({
   site: "https://vergalin.com",
@@ -9,8 +18,21 @@ export default defineConfig({
   trailingSlash: "never",
   build: { format: "file", inlineStylesheets: "never" },
   devToolbar: { enabled: false },
+  // SITE_MODE: "public" (the default, what this repository deploys) or "family" (living people's names and birth
+  // years, and noindex on every page). Any other value fails the build.
+  env: {
+    schema: {
+      SITE_MODE: envField.enum({
+        context: "server",
+        access: "public",
+        values: ["public", "family"],
+        default: "public",
+      }),
+    },
+  },
   vite: {
     plugins: [tailwindcss()],
+    resolve: { alias: { "@tree-data": treeData } },
     // Tailwind 4's own browser floor, so the minifier keeps the -webkit-backdrop-filter that Safari before 18 needs.
     build: { cssTarget: ["chrome111", "edge111", "firefox128", "safari16.4"] },
   },

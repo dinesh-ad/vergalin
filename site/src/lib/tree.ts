@@ -5,8 +5,8 @@
 // place (husband or wife in a couple, son or daughter among children), never from anyone's point of view.
 
 import { getImage } from "astro:assets";
+import data from "@tree-data";
 import type { ImageMetadata } from "astro";
-import data from "../data/family-tree.json";
 import type { Lang } from "../i18n";
 
 const words = {

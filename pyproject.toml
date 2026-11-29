@@ -91,7 +91,9 @@ follow_untyped_imports = true
 
 [tool.pytest]
 testpaths = ["tests"]
-addopts = ["--import-mode=importlib"]
+# The build tests run Astro and take seconds each: CI's Site job runs them with -m build.
+addopts = ["--import-mode=importlib", "-m", "not build"]
+markers = ["build: builds the site with Astro (slow); run with -m build"]
 strict = true
 
 [tool.uv]
