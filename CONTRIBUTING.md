@@ -73,7 +73,7 @@ done
 |---|---|
 | `site/` | The site: Astro pages, components and styles in `src/`, `_headers` and the fonts in `public/`, built into `site/dist/` |
 | `site/public/logo.svg`, `site/public/logo-on-dark.svg`, `site/src/assets/icon.svg` | The maintainer's logo, traced from the family's own artwork: for light grounds, for dark grounds, and the browser tab; the favicon and the Apple touch icon are drawn from them at build time |
-| `site/src/data/family-tree.json` | The public family tree: deceased ancestors only, and for the living only a count |
+| `site/src/data/family-tree.json`, `site/src/lib/tree.ts` | The public family tree, as families (see Family tree data); what the tree page and the home preview read from it |
 | `site/scripts/readme-images.mjs`, `docs/images/` | Remakes the README's pictures from the built site; the pictures |
 | `scripts/make-fonts.py`, `scripts/check-built-site.py` | Make the site's font subsets; check the built files |
 | the `.jsonc` file at the root | The host's settings: files only, no script, the 404 page |
@@ -88,6 +88,20 @@ done
 | `.gitleaks.toml` | The leak rules; its last link allowlist holds the hosts this site links to |
 | `REUSE.toml`, `LICENSES/` | Each file's copyright and licence |
 | `docs/decisions/` | Why each decision was made |
+
+## Family tree data
+
+`site/src/data/family-tree.json` holds `families`, in the order the page shows them. A family has an `id` (its
+anchor), a `title`, an optional `note`, and a `root`: its earliest known person. Any person may have a `partner`
+and `children`, oldest first, so each generation nests under the one before; `"birthOrder": true` on a parent says
+the children's order is their birth order. A family by marriage has `groups` instead: a `label` and a `count`.
+
+- **A person who has died** has `id`, `en`, `ta`, `gender` (`man` or `woman`), `born`, `died`, `approx` (the years
+  are estimates, shown as "About") and `photo` (`null`, or `"<id>.jpg"`).
+- **A living person** is `{"living": true}` and may add only: `line` (on the line down to the keeper), `keeper`
+  (exactly one, who may also carry `en` and `ta`), `family` (the count of their own living family, shown as a fold),
+  `partner`, `children`, and `from` on a partner (the `id` of the family whose `line` child they are). The page
+  shows each as "Living, kept private". `tests/test_family_tree.py` refuses any other field.
 
 ## Boundaries
 
@@ -110,8 +124,9 @@ done
   [docs/decisions/2026-11-29-the-rich-hero-and-glass.md](docs/decisions/2026-11-29-the-rich-hero-and-glass.md).
 - Never give a component in `site/` a `client:` directive, and never add a UI framework integration: the build then
   writes JavaScript, and the policy allows none.
-- Never add a living person, their name, years or photo, to `site/src/data/family-tree.json`; the living are only a
-  count, and only deceased ancestors get photos.
+- Never give a living person in `site/src/data/family-tree.json` a name, Tamil name, years, gender or photo; the
+  keeper of the tree is the one living person with a name, and only deceased ancestors get photos
+  (`tests/test_family_tree.py` refuses the rest).
 - Never add a pull-request trigger, or a secret outside the deploy job, to `.github/workflows/deploy.yml`
   (`tests/test_deploy_workflow.py`); never deploy by hand.
 - A new outside link needs its host added to the last allowlist of `.gitleaks.toml` after review.
