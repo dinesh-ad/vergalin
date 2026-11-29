@@ -1,7 +1,7 @@
 ---
 // Every page: the head, the floating glass header with the language switch, and the footer.
 import "../styles/global.css";
-import { type Lang, layout, type Page, url } from "../i18n";
+import { englishOnly, type Lang, layout, type Page, url } from "../i18n";
 
 interface Props {
   lang: Lang;
@@ -13,6 +13,8 @@ interface Props {
 const { lang, page, title, description } = Astro.props;
 const s = layout[lang];
 const site = "https://vergalin.com";
+// On an English-only page the Tamil switch goes to the Tamil home page, since there is no Tamil copy.
+const switchTo = (code: Lang): Page => (page === null || (code === "ta" && englishOnly(page)) ? "/" : page);
 const languages = [
   { code: "en", label: "English" },
   { code: "ta", label: "தமிழ்" },
@@ -30,7 +32,7 @@ const languages = [
     {page === null && <meta name="robots" content="noindex" />}
     {page !== null && <link rel="canonical" href={site + url(lang, page)} />}
     {page !== null && <link rel="alternate" hreflang="en" href={site + url("en", page)} />}
-    {page !== null && <link rel="alternate" hreflang="ta" href={site + url("ta", page)} />}
+    {page !== null && !englishOnly(page) && <link rel="alternate" hreflang="ta" href={site + url("ta", page)} />}
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" href="/icon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -50,6 +52,7 @@ const languages = [
           <a href={url(lang, "/", "place")} class="text-ink no-underline hover:underline">{s.place}</a>
           <a
             href={url(lang, "/family-tree")}
+            hreflang={lang === "en" ? undefined : "en"}
             class="text-ink no-underline hover:underline"
             aria-current={page === "/family-tree" ? "page" : undefined}>{s.tree}</a
           >
@@ -57,7 +60,7 @@ const languages = [
             {
               languages.map(({ code, label }) => (
                 <a
-                  href={url(code, page ?? "/")}
+                  href={url(code, switchTo(code))}
                   lang={code}
                   hreflang={code}
                   aria-current={code === lang ? "true" : undefined}

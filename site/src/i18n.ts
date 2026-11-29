@@ -4,9 +4,12 @@ export type Page = "/" | "/family-tree" | "/privacy";
 
 export const other = (lang: Lang): Lang => (lang === "en" ? "ta" : "en");
 
-/** The page's address in that language, never with a trailing slash. */
+/** A page that has only an English copy: the family tree. /ta/family-tree redirects to it (public/_redirects). */
+export const englishOnly = (page: Page): boolean => page === "/family-tree";
+
+/** The page's address in that language, never with a trailing slash; an English-only page's own address. */
 export function url(lang: Lang, page: Page, anchor = ""): string {
-  const path = lang === "en" ? page : page === "/" ? "/ta" : `/ta${page}`;
+  const path = lang === "en" || englishOnly(page) ? page : page === "/" ? "/ta" : `/ta${page}`;
   return anchor ? `${path}#${anchor}` : path;
 }
 

@@ -38,7 +38,7 @@ const button = "h-auto rounded-full px-6 py-3 text-base no-underline";
         <h1 id="hero" class="hero-title mt-5 text-[clamp(46px,5.2vw+1.25rem,96px)] leading-[1.02] tracking-[-0.02em] [&:lang(ta)]:text-[clamp(44px,4vw+1.25rem,84px)]">{s.hero}</h1>
         <p class="mt-7 max-w-xl text-[19px] leading-[1.55] text-lead md:text-[22px]">{s.lead}</p>
         <div class="mt-9 flex flex-wrap gap-4">
-          <a href={url(lang, "/family-tree")} class="btn-red inline-flex items-center gap-3 rounded-full px-7 py-3.5 text-[17px] font-medium no-underline">
+          <a href={url(lang, "/family-tree")} hreflang={lang === "en" ? undefined : "en"} class="btn-red inline-flex items-center gap-3 rounded-full px-7 py-3.5 text-[17px] font-medium no-underline">
             {s.seeTree}
             <svg width="22" height="17" viewBox="0 0 26 20" aria-hidden="true" focusable="false">
               <path d="M2 10H23M15 2l8 8-8 8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
@@ -110,7 +110,7 @@ const button = "h-auto rounded-full px-6 py-3 text-base no-underline";
         <TreePreview lang={lang} />
       </div>
       <p class="mt-12 text-center">
-        <a href={url(lang, "/family-tree")} class={buttonVariants({ class: `${button} bg-kaveri text-sandalwood hover:bg-kaveri/90` })}
+        <a href={url(lang, "/family-tree")} hreflang={lang === "en" ? undefined : "en"} class={buttonVariants({ class: `${button} bg-kaveri text-sandalwood hover:bg-kaveri/90` })}
           >{s.openTree}</a
         >
       </p>
