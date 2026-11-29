@@ -1,7 +1,8 @@
 # The family tree on phones
 
 Date: 2026-11-29
-Status: accepted
+Status: accepted; its lines about how couples are joined and which families the page shows are superseded by
+[Partners on the public tree](2026-11-29-partners-on-the-public-tree.md)
 Supersedes: the family tree card and generation lines of [The site's design](2026-11-28-the-site-design.md)
 
 ## Context
@@ -13,11 +14,10 @@ private.
 
 ## Decision
 
-- **Families, each named after its earliest known ancestor.** The data holds families: Vahuran's family,
-  Chinnathambi's family, and the families by marriage. Each family's generations are counted from 1. A word
-  that counts from one person is true only for that person; a family's own count stays true for every relative who
-  reads it. The two families meet at Dinesh's parents: the mother's card links to her own family, and that family
-  links back.
+- **Families, each named after its earliest known ancestor.** The data holds families: Vahuran's family and
+  Chinnathambi's family. Each family's generations are counted from 1. A word that counts from one person is true
+  only for that person; a family's own count stays true for every relative who reads it. The two families meet at
+  Dinesh's parents: the mother's card links to her own family, and that family links back.
 - **One gold thread down the line.** Each family is a vertical list, one generation under the next. The thread follows
   the line down to Dinesh, who keeps the tree, and each brother and sister sits beside it. Phone family tree apps
   work the same way: they show one person's branch on a narrow screen and let the reader open more.
@@ -31,9 +31,8 @@ private.
     Its Pedigree View shows only the direct ancestors.
     ([Version 4 of the Ancestry.com.au app](https://blogs.ancestry.com.au/ancestry/2012/09/03/new-version-4-of-the-ancestry-com-au-app-for-iphone-ipad-and-ipod-touch/),
     read by the reviewer on 2026-11-29; from here it redirected, HTTP 301, to the blog's index).
-- **Couples and children.** Each couple is one card, with the word "married" between the two people in text, so
-  screen readers say it. Children are an ordered list in birth order, as a hand-drawn chart writes them: "Write
-  their names left to right in birth order"
+- **Couples and children.** Each couple is one card. Children are an ordered list in birth order, as a hand-drawn
+  chart writes them: "Write their names left to right in birth order"
   ([Fancy family trees](https://www.familytreemagazine.com/premium/fancy-family-trees/), read by the reviewer on
   2026-11-29; the full text is for subscribers). A living child whose own family's size is known shows it as a
   fold, "Their family · N living, kept private". The fold is a `details` element whose summary is plain text, never
@@ -72,14 +71,13 @@ private.
 
   Wider screens keep the header of [the rich hero record](2026-11-29-the-rich-hero-and-glass.md).
 - **Phones first, two columns from 1100 px.** The page is laid out for 320 to 430 px. From 1100 px the two families
-  sit side by side, with the families by marriage below. There is no glass on the page except the header.
+  sit side by side. There is no glass on the page except the header.
 - **Contrast**, measured in Chrome on the rendered page at 320, 390, 768 and 1440 px. All text is made transparent
   and each text line box is scored against its worst pixel. The header is measured at every 300 px of scroll on the
   home pages, the tree page and the 404. All 105 text pairs pass AA. The lowest:
 
   | Text | Ground | Lowest ratio |
   |---|---|---|
-  | "married" (`#8A5E1E`, 10.5 px) | the couple's card | 4.71 |
   | "Joins Vahuran's family at Dinesh's parents" (`#8A5E1E`) | the page | 5.09 |
   | "Dinesh's line" tag (`#8A5E1E`) | `#FFF4DE` | 5.20 |
   | Keeper badge, the bar's red segment, the current language (`#FFF6EE`) | the red gradient | 5.60, 5.63, 5.71 |

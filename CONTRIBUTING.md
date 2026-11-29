@@ -94,14 +94,24 @@ done
 `site/src/data/family-tree.json` holds `families`, in the order the page shows them. A family has an `id` (its
 anchor), a `title`, an optional `note`, and a `root`: its earliest known person. Any person may have a `partner`
 and `children`, oldest first, so each generation nests under the one before; `"birthOrder": true` on a parent says
-the children's order is their birth order. A family by marriage has `groups` instead: a `label` and a `count`.
+the children's order is their birth order.
 
 - **A person who has died** has `id`, `en`, `ta`, `gender` (`man` or `woman`), `born`, `died`, `approx` (the years
   are estimates, shown as "About") and `photo` (`null`, or `"<id>.jpg"`).
 - **A living person** is `{"living": true}` and may add only: `line` (on the line down to the keeper), `keeper`
-  (exactly one, who may also carry `en` and `ta`), `family` (the count of their own living family, shown as a fold),
-  `partner`, `children`, and `from` on a partner (the `id` of the family whose `line` child they are). The page
-  shows each as "Living, kept private". `tests/test_family_tree.py` refuses any other field.
+  (exactly one, who may also carry `en` and `ta`, and never `partner` or `children`), `family` (the count of their
+  own living family, shown as a fold), `partner`, `children`, and `from` on a partner (the `id` of the family whose
+  `line` child they are). The page shows each as "Living, kept private". `tests/test_family_tree.py` refuses any
+  other field, and any family that is not one of its blood families.
+
+### Partners
+
+On the public tree a living person's partner is shown only where leaving them out would invite a wrong guess, and then
+only as a private card. The keeper's own partner and in-laws are never in public data. A former partner of a living
+person, after a divorce or separation, is never recorded in public data; any children count in that person's own family
+number. On the private family site the person concerned decides: by default it shows their children only, and with their
+consent a former partner appears as "Former partner". For people who have passed away, a marriage that ended may be
+recorded as a plain fact if the family wants it.
 
 ## Boundaries
 
