@@ -124,6 +124,14 @@ The build reads two settings from the environment
 - `TREE_DATA`: the tree file to build, as a path from the folder the build runs in; by default
   `site/src/data/family-tree.json`. A missing file fails the build.
 
+Family mode also adds five sign-in pages under `/auth/` (sign in, not on the list, sign-in did not finish, sign out,
+signed out), a "Family" label beside the wordmark, and Sign out, last in the header and in the footer's list. Signing
+out is a form sent by POST from `/auth/sign-out`, the only form the built-site check allows. The host that serves a
+family build runs the sign-in itself: it serves those pages without a session, accepts the sign-out only by POST from
+the site's own origin, and sends the headers that
+[docs/decisions/2026-11-29-family-sign-in-pages.md](docs/decisions/2026-11-29-family-sign-in-pages.md) lists. Family
+mode markup in `Page.astro` uses only classes the site already uses, so the public build does not change.
+
 The rules above and `tests/test_family_tree.py` apply to this repository's own tree file. `tests/test_build_settings.py`
 builds a made-up tree in both modes: `uv run --locked pytest -q -m build tests/test_build_settings.py` (CI's Site job
 runs it; the default pytest run leaves it out).

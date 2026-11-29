@@ -51,7 +51,8 @@ as it is: no script, no inline style, only the site's own files.
   above the explanation below 1024 px.
 - **The glass rules.** Sources were read on 2026-11-28.
   1. **Floating layer only.** Glass is only on the floating layer: the header, the hero's card and its place tag,
-     never on a content section. Apple: "Liquid Glass forms a distinct functional layer for controls and navigation
+     and in family mode the one card of each sign-in page
+     ([Family mode's sign-in pages](2026-11-29-family-sign-in-pages.md)); never on a content section. Apple: "Liquid Glass forms a distinct functional layer for controls and navigation
      elements" and "Don’t use Liquid Glass in the content layer."
      ([Materials](https://developer.apple.com/design/human-interface-guidelines/materials)).
   2. **At most three glass elements** in any viewport. Apple: "Use Liquid Glass effects sparingly." NN/g:
