@@ -11,6 +11,20 @@ const treeData = resolve(
 );
 if (!existsSync(treeData)) throw new Error(`TREE_DATA: there is no tree file at ${treeData}`);
 
+// Family mode's five sign-in pages, in src/family/ and outside src/pages/, so a public build never has them
+// (docs/decisions/2026-11-29-family-sign-in-pages.md). The env schema below still checks the value.
+const signInPages = {
+  name: "family-sign-in-pages",
+  hooks: {
+    "astro:config:setup": ({ injectRoute }) => {
+      if (process.env.SITE_MODE !== "family") return;
+      for (const page of ["sign-in", "not-allowed", "sign-in-failed", "sign-out", "signed-out"]) {
+        injectRoute({ pattern: `/auth/${page}`, entrypoint: `./src/family/${page}.astro` });
+      }
+    },
+  },
+};
+
 export default defineConfig({
   site: "https://vergalin.com",
   output: "static",
@@ -18,6 +32,7 @@ export default defineConfig({
   trailingSlash: "never",
   build: { format: "file", inlineStylesheets: "never" },
   devToolbar: { enabled: false },
+  integrations: [signInPages],
   // SITE_MODE: "public" (the default, what this repository deploys) or "family" (living people's names and birth
   // years, and noindex on every page). Any other value fails the build.
   env: {

@@ -1,0 +1,4 @@
+The Google "G" mark is a trademark of Google LLC. This repository uses it, unchanged, only on Google's sign-in
+button, as Google's Sign in with Google Branding Guidelines allow:
+https://developers.google.com/identity/branding-guidelines
+It is not covered by this repository's licence.

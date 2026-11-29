@@ -50,3 +50,10 @@ SPDX-License-Identifier = "OFL-1.1"
 path = ["site/src/components/ui/Card.astro", "site/src/components/ui/button.ts"]
 SPDX-FileCopyrightText = "2023 shadcn"
 SPDX-License-Identifier = "MIT"
+
+# Google's "G" mark, from Google's sign-in assets, for family mode's Google button only
+# (docs/decisions/2026-11-29-family-sign-in-pages.md).
+[[annotations]]
+path = "site/src/family/google-mark.png"
+SPDX-FileCopyrightText = "Google LLC"
+SPDX-License-Identifier = "LicenseRef-Google-Brand"
