@@ -5,6 +5,7 @@
 // place (husband or wife in a couple, son or daughter among children), never from anyone's point of view.
 
 import { getImage } from "astro:assets";
+import { SITE_MODE } from "astro:env/server";
 import data from "@tree-data";
 import type { ImageMetadata } from "astro";
 import type { Lang } from "../i18n";
@@ -41,6 +42,9 @@ interface Entry {
   family?: number;
   from?: string;
   birthOrder?: boolean;
+  unnamed?: boolean;
+  former?: boolean;
+  consent?: boolean;
   partner?: Entry;
   children?: Entry[];
 }
@@ -70,7 +74,14 @@ export interface Person {
 /** One card on the tree page. */
 export type Card =
   | ({ kind: "deceased"; role: string } & Person)
-  | { kind: "living"; line: boolean; from: { href: string; title: string } | null }
+  | {
+      kind: "living";
+      line: boolean;
+      from: { href: string; title: string } | null;
+      name: string | null; // family mode only
+      born: number | null;
+      former: boolean;
+    }
   | { kind: "keeper"; name: string; initial: string };
 
 /** A child in a list, or a couple: one card, or two joined by the marriage sign. */
@@ -96,6 +107,8 @@ export interface FamilyView {
 }
 
 const tree = data.families as Family[];
+// Family mode shows a living person's name and birth year, unless they are "unnamed"; public mode never does.
+const FAMILY = SITE_MODE === "family";
 const PARENTS = "dinesh-parents"; // the anchor of the couple where the families meet
 
 // "photo": null keeps a person's photo private; "photo": "<id>.jpg" shows site/src/assets/photos/<id>.jpg.
@@ -174,22 +187,33 @@ async function card(entry: Entry, place: keyof typeof ROLES): Promise<Card> {
     const from = entry.from ?? null;
     const source = from === null ? null : tree.find((f) => f.id === from);
     if (from !== null) lineChild(from);
+    const named = FAMILY && !entry.unnamed && entry.en ? entry.en : null;
     return {
       kind: "living",
       line: entry.line === true || from !== null,
       from: source ? { href: `#${source.id}`, title: source.title } : null,
+      name: named,
+      born: named && entry.born ? entry.born : null,
+      former: entry.former === true,
     };
   }
   const shown = await person(entry, "en", 96); // twice the ring, for sharp photos on dense screens
-  return { kind: "deceased", role: ROLES[place][shown.gender === "woman" ? 1 : 0], ...shown };
+  const role = entry.former ? "Former partner" : ROLES[place][shown.gender === "woman" ? 1 : 0];
+  return { kind: "deceased", role, ...shown };
+}
+
+/** The partner shown: a former partner only in family mode and only with their consent. */
+function partnerOf(entry: Entry): Entry | null {
+  const partner = entry.partner ?? null;
+  return partner?.former && !(FAMILY && partner.consent) ? null : partner;
 }
 
 async function member(entry: Entry): Promise<Member> {
-  const couple = entry.partner !== undefined;
+  const partner = partnerOf(entry);
   return {
-    id: entry.line && entry.partner?.from ? PARENTS : null,
-    card: await card(entry, couple ? "couple" : "child"),
-    partner: entry.partner ? await card(entry.partner, "couple") : null,
+    id: entry.line && partner?.from ? PARENTS : null,
+    card: await card(entry, partner ? "couple" : "child"),
+    partner: partner ? await card(partner, "couple") : null,
     family: entry.living && entry.family ? entry.family : null,
   };
 }
@@ -201,7 +225,7 @@ async function generations(root: Entry): Promise<Generation[]> {
   for (let number = 2; parent.children?.length; number++) {
     const children = parent.children;
     const only = children.length === 1 ? children[0] : undefined;
-    if (only !== undefined && only.partner !== undefined) {
+    if (only !== undefined && partnerOf(only) !== null) {
       const son = only.gender === "woman" ? "their daughter" : "their son";
       out.push({
         label: `Generation ${number} · ${son}`,
@@ -214,7 +238,9 @@ async function generations(root: Entry): Promise<Generation[]> {
     const order = parent.birthOrder ? "their children, oldest first" : "their children";
     const members = await Promise.all(children.map(member));
     out.push({ label: `Generation ${number} · ${order}`, list: true, members });
-    const next = children.find((child) => child.line || child.children?.some((c) => c.keeper));
+    const next = children.find(
+      (c) => c.line || (c.keeper && c.children) || c.children?.some((k) => k.keeper),
+    );
     if (next?.children === undefined) break;
     parent = next;
   }

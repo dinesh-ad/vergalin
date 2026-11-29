@@ -67,6 +67,21 @@ def test_public_mode_shows_no_living_name_or_year(out: Path) -> None:
     assert "Former partner" not in tree
 
 
+def test_family_mode_shows_names_and_marks_every_page_noindex(out: Path) -> None:
+    done = build(out, TREE_DATA=str(FIXTURE), SITE_MODE="family")
+    assert done.returncode == 0, done.stdout + done.stderr
+    html = pages(out)
+    tree = html["family-tree.html"]
+    assert [n for n in [*LIVING, "Example Keeper"] if n not in tree] == []
+    assert "Born 1990" in tree
+    assert tree.count("Former partner") == 1
+    assert "Living family are shown only as private cards." not in tree
+    assert 'Years marked "about" are estimates.' in tree
+    for name, page in html.items():
+        assert not [n for n in NEVER if n in page], name
+        assert NOINDEX in page, name
+
+
 @pytest.mark.parametrize(
     ("settings", "reason"),
     [({"SITE_MODE": "everyone"}, "SITE_MODE"), ({"TREE_DATA": "/no/such/tree.json"}, "TREE_DATA")],

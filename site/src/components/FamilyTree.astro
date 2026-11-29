@@ -3,6 +3,7 @@
 // each family under its own heading, its generations counted from 1 down a gold thread, each couple one card joined
 // by the marriage sign, children in birth order. From 1100 px the two families sit side by side. No script: a fold is
 // <details>, and the bar's red segment follows the address's #fragment through :target.
+import { SITE_MODE } from "astro:env/server";
 import Page from "../layouts/Page.astro";
 import { families } from "../lib/tree";
 import MarriageSign from "./MarriageSign.astro";
@@ -76,9 +77,16 @@ const bar = [
           ))
         }
       </div>
-      <p class="mt-8 text-[13px] text-muted sm:text-sm">
-        Living family are shown only as private cards. Years marked "about" are estimates.
-      </p>
+      {/* Family mode shows living people by name, so its footnote leaves out the sentence about private cards. */}
+      {
+        SITE_MODE === "family" ? (
+          <p class="mt-8 text-[13px] text-muted sm:text-sm">Years marked "about" are estimates.</p>
+        ) : (
+          <p class="mt-8 text-[13px] text-muted sm:text-sm">
+            Living family are shown only as private cards. Years marked "about" are estimates.
+          </p>
+        )
+      }
       <p class="mt-1 flex items-center gap-1.5 text-[13px] text-muted sm:text-sm">
         <MarriageSign label="Two interlocking rings" class="text-tree-tag" /> joins a couple.
       </p>
