@@ -35,7 +35,8 @@ as it is: no script, no inline style, only the site's own files.
 
   The tagline OF THE ROOTS is Vergalin Text in gold `#D9AC5C`, letter-spacing .42em, between two fine gold lines.
 - **The hero** follows the approved reference, in CSS and one inline decorative SVG:
-  - layered radial light (peach upper left, sage and green right, warm centre), a clay sphere at the lower left, thin
+  - layered radial light (peach upper left, sage and green right, warm centre); the green is softer below 768 px and
+    again below 380 px, where the eyebrow's end reaches into it; a clay sphere at the lower left, thin
     white curves and soft light spots;
   - a Lora 700 title with a soft emboss, sized per language so it stays on one line and never overflows: 46 to 96 px
     in English, 44 to 84 px in Tamil;
@@ -86,20 +87,24 @@ as it is: no script, no inline style, only the site's own files.
      reflection of light on actual glass."
   7. **Nothing the policy refuses.** Decorative layers are `aria-hidden`. There are no images, no scripts and no
      inline style attributes, and the content security policy is unchanged.
-- **Contrast**, measured in Chrome on the rendered page. Each text is made transparent and scored against the darkest
-  pixel behind its own line boxes, at 390, 768 and 1440 px in both languages. The header is measured at up to nine scroll
-  positions, over the light, the dark band and the plain sections. The lowest ratio of each text:
+- **Contrast**, measured in Chrome on the rendered page. Each text is made transparent and scored against the worst
+  pixel behind its own line boxes, in both languages: first at 390, 768 and 1440 px, then from 320 px (320, 390, 768
+  and 1440 px, on 2026-11-29). The header is measured at up to nine scroll positions in the first run and at every
+  300 px of scroll in the second, over the light, the dark band and the plain sections. The lowest ratio of each
+  text, the lower of the two runs, measured from 320 px:
 
   | Text | Ground | Lowest ratio |
   |---|---|---|
-  | Header links, other language, wordmark (Ink) | the glass, over the light and the dark band | 7.54, 10.81, 9.31 |
-  | Header's Tamil line (`#4A3C32`) | the glass | 6.08 |
-  | Current language (`#FFF6EE`) | its red pill | 5.78 |
-  | The place tag (Ink) | the glass | 14.71 |
-  | Hero eyebrow (Kaveri), title (Ink), paragraph (`#4A3C32`) | the light | 5.01, 11.45, 6.53 |
-  | Red button (`#FFF6EE`), light button (Kaveri) | the buttons | 5.91, 5.07 |
-  | Band eyebrow (`#E8D9B5`), heading and text (Sandalwood) | the dark green band | 7.65, 7.22, 7.13 |
-  | Band wordmark (`#F3E9D6`), tagline (gold) | the dark green band | 8.27, 4.82 |
+  | Header links, other language, wordmark (Ink) | the glass, over the light and the dark band | 7.54, 10.81, 8.79 |
+  | Header's Tamil line (`#4A3C32`) | the glass | 5.88 |
+  | Current language (`#FFF6EE`) | its red pill | 5.71 |
+  | The place tag (Ink) | the glass | 7.58 |
+  | Hero eyebrow (Kaveri), title (Ink), paragraph (`#4A3C32`) | the light | 4.72, 10.53, 6.53 |
+  | Red button (`#FFF6EE`), light button (Kaveri) | the buttons | 5.71, 5.04 |
+  | Band eyebrow (`#E8D9B5`), heading and text (Sandalwood) | the dark green band | 7.64, 7.11, 7.02 |
+  | Band wordmark (`#F3E9D6`), tagline (gold) | the dark green band | 8.27, 4.75 |
+
+  The hero eyebrow's lowest is 4.72 in English and 5.00 in Tamil, both at 320 px; from 380 px up it is 4.87 or more.
 
 - **Speed.** Chrome's mobile emulation at 390 px with 4x CPU throttling scrolls the home page top to bottom at a
   steady 60 frames a second in both languages, with or without the blur. No frame between the gesture's start and its

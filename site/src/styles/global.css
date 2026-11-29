@@ -287,6 +287,19 @@
     }
   }
 
+  /* On the smallest phones the eyebrow's end reaches further into the green light: softer again below 380 px, so the
+     eyebrow keeps at least 4.6:1 in both languages (docs/decisions/2026-11-29-the-rich-hero-and-glass.md). */
+  @media (max-width: 379px) {
+    .hero-sky {
+      background:
+        radial-gradient(60% 60% at 92% 22%, rgb(46 120 98 / 0.3), transparent 60%),
+        radial-gradient(50% 50% at 78% 72%, rgb(126 170 150 / 0.45), transparent 65%),
+        radial-gradient(55% 50% at 12% 22%, rgb(244 200 170 / 0.65), transparent 70%),
+        radial-gradient(40% 40% at 45% 52%, rgb(255 240 226 / 0.9), transparent 70%),
+        linear-gradient(180deg, #f7ede4, #efe3d8);
+    }
+  }
+
   .hero-sphere {
     position: absolute;
     z-index: -1;
