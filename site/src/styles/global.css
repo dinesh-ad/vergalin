@@ -26,7 +26,7 @@
   --color-wordmark: #f3e9d6;
   --color-on-red: #fff6ee;
   --color-tree-gold: #c99a4a; /* the family tree's thread, dots and line edge: never text */
-  --color-tree-tag: #8a5e1e; /* the tree's gold words: "married", "Dinesh's line", the join link */
+  --color-tree-tag: #8a5e1e; /* the tree's gold words and sign: the marriage sign, "Dinesh's line", the join link */
   --color-tree-edge: #e4d8c4;
   /* The names shadcn's components use. */
   --color-background: var(--color-sandalwood);
@@ -427,8 +427,7 @@
 
   .tree-page:not(:has(:target)) .tree-bar a:first-child,
   .tree-page:has(#vahuran:target, #vahuran :target) .tree-bar a[href="#vahuran"],
-  .tree-page:has(#chinnathambi:target) .tree-bar a[href="#chinnathambi"],
-  .tree-page:has(#by-marriage:target) .tree-bar a[href="#by-marriage"] {
+  .tree-page:has(#chinnathambi:target) .tree-bar a[href="#chinnathambi"] {
     color: var(--color-on-red);
     background: linear-gradient(180deg, #a84a30, #8a2b1e);
   }

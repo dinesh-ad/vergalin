@@ -1,19 +1,18 @@
 ---
 // The family tree page, in English and built for phones first (docs/decisions/2026-11-29-the-family-tree-on-phones.md):
-// each family under its own heading, its generations counted from 1 down a gold thread, each couple one card with
-// "married" between, children in birth order. From 1100 px the two families sit side by side. No script: a fold is
+// each family under its own heading, its generations counted from 1 down a gold thread, each couple one card joined
+// by the marriage sign, children in birth order. From 1100 px the two families sit side by side. No script: a fold is
 // <details>, and the bar's red segment follows the address's #fragment through :target.
 import Page from "../layouts/Page.astro";
 import { families } from "../lib/tree";
+import MarriageSign from "./MarriageSign.astro";
 import TreeMember from "./TreeMember.astro";
 
 const all = await families();
 const bar = [
   { href: "#vahuran", label: "Vahuran's family" },
   { href: "#chinnathambi", label: "Chinnathambi's family" },
-  { href: "#by-marriage", label: "By marriage" },
 ];
-const living = "living, kept private";
 ---
 
 <Page
@@ -42,7 +41,7 @@ const living = "living, kept private";
       <div class="grid gap-x-12 min-[1100px]:grid-cols-2">
         {
           all.map((family) => (
-            <section id={family.id} aria-labelledby={`${family.id}-title`} class={family.groups.length ? "min-[1100px]:col-span-2" : ""}>
+            <section id={family.id} aria-labelledby={`${family.id}-title`}>
               <h2 id={`${family.id}-title`} class="mt-7 mb-3 text-2xl after:mt-2 after:block after:h-0.5 after:w-12 after:bg-linear-to-r after:from-tree-gold after:content-['']">{family.title}</h2>
               <div class="relative ps-[22px]">
                 <span class="absolute top-1.5 bottom-1.5 left-[7px] w-0.5 rounded-sm bg-linear-to-b from-[#d9ae57] to-[#b9832f]" aria-hidden="true" />
@@ -72,17 +71,6 @@ const living = "living, kept private";
                     <a href={family.join.href} class="text-inherit">{family.join.text}</a>
                   </p>
                 )}
-                {family.groups.length > 0 && (
-                  <ul class="grid gap-1.5">
-                    {family.groups.map((group) => (
-                      <li class="rounded-[14px] border-[1.5px] border-dashed border-living bg-sand px-2.5 py-4">
-                        <span class="text-sm text-muted">
-                          {group.label} · {group.count} {living}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                )}
               </div>
             </section>
           ))
@@ -90,6 +78,9 @@ const living = "living, kept private";
       </div>
       <p class="mt-8 text-[13px] text-muted sm:text-sm">
         Living family are shown only as private cards. Years marked "about" are estimates.
+      </p>
+      <p class="mt-1 flex items-center gap-1.5 text-[13px] text-muted sm:text-sm">
+        <MarriageSign label="Two interlocking rings" class="text-tree-tag" /> joins a couple.
       </p>
     </div>
   </div>

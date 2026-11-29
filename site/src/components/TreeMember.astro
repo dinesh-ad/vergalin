@@ -1,8 +1,9 @@
 ---
-// One child or one couple on the family tree page: a couple is one card with "married" between the two people, in
-// words so screen readers hear it. A living child whose own family's count is known shows it as a fold; the
-// summary is plain text, never a heading.
+// One child or one couple on the family tree page. A couple is one card: a list labelled "Couple" holding the two
+// people, with the genealogical marriage sign (aria-hidden) between them. A living child whose own family's count is
+// known shows it as a fold; the summary is plain text, never a heading.
 import type { Member } from "../lib/tree";
+import MarriageSign from "./MarriageSign.astro";
 import TreeCard from "./TreeCard.astro";
 
 interface Props {
@@ -12,10 +13,9 @@ interface Props {
 const { member } = Astro.props;
 const couple =
   "overflow-hidden rounded-2xl border border-tree-edge bg-card shadow-[0_10px_24px_-20px_rgb(60_30_20/0.5)] has-[.tree-ours]:border-[1.5px] has-[.tree-ours]:border-tree-gold has-[.tree-ours]:shadow-[0_0_0_3px_rgb(240_199_102/0.22)]";
-const keeper = member.card.kind === "keeper";
-// The dashed rule on each side of "married"; written out in full so Tailwind finds every class.
-const married = [
-  "flex items-center gap-2 px-3 text-[10.5px] leading-[18px] tracking-[0.12em] text-tree-tag uppercase",
+// The dashed rule on each side of the sign; written out in full so Tailwind finds every class.
+const join = [
+  "flex h-5 items-center gap-2 px-3 text-tree-tag",
   "before:flex-1 before:border-t before:border-dashed before:border-[#e1c98f] before:content-['']",
   "after:flex-1 after:border-t after:border-dashed after:border-[#e1c98f] after:content-['']",
 ].join(" ");
@@ -23,13 +23,17 @@ const married = [
 
 {
   member.partner ? (
-    <div class={keeper ? "" : couple}>
-      <TreeCard card={member.card} couple={!keeper} />
-      <p class={keeper ? `${married} mt-3` : married}>married</p>
-      <div class={keeper ? "ms-[18px]" : "contents"}>
-        <TreeCard card={member.partner} couple={!keeper} />
-      </div>
-    </div>
+    <ul aria-label="Couple" class={couple}>
+      <li>
+        <TreeCard card={member.card} couple />
+      </li>
+      <li aria-hidden="true" class={join}>
+        <MarriageSign />
+      </li>
+      <li>
+        <TreeCard card={member.partner} couple />
+      </li>
+    </ul>
   ) : (
     <TreeCard card={member.card} />
   )
