@@ -25,7 +25,7 @@
                     "partner": {"living": true, "from": "chinnathambi"},
                     "children": [
                       {"living": true, "partner": {"living": true}},
-                      {"living": true, "keeper": true, "en": "Dinesh", "ta": "தினேஷ்", "partner": {"living": true}}
+                      {"living": true, "keeper": true, "en": "Dinesh", "ta": "தினேஷ்"}
                     ]
                   },
                   {"living": true},
@@ -52,11 +52,6 @@
           {"living": true}
         ]
       }
-    },
-    {
-      "id": "by-marriage",
-      "title": "Families by marriage",
-      "groups": [{"label": "Dinesh's wife's parents and brother", "count": 3}]
     }
   ]
 }
