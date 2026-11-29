@@ -25,6 +25,9 @@
   --color-gold: #d9ac5c; /* the tagline and its rules, on the dark green only */
   --color-wordmark: #f3e9d6;
   --color-on-red: #fff6ee;
+  --color-tree-gold: #c99a4a; /* the family tree's thread, dots and line edge: never text */
+  --color-tree-tag: #8a5e1e; /* the tree's gold words: "married", "Dinesh's line", the join link */
+  --color-tree-edge: #e4d8c4;
   /* The names shadcn's components use. */
   --color-background: var(--color-sandalwood);
   --color-card-foreground: var(--color-ink);
@@ -389,5 +392,70 @@
     text-shadow:
       0 1px 0 rgb(255 255 255 / 0.25),
       0 4px 10px rgb(0 0 0 / 0.4);
+  }
+
+  /* The family tree page (docs/decisions/2026-11-29-the-family-tree-on-phones.md): no glass, only the header has it.
+     Its light reaches up behind the floating header, as the hero's does. The rest is in the markup. */
+  .tree-page::before {
+    content: "";
+    position: absolute;
+    inset: -8rem 0 auto;
+    height: 34rem;
+    z-index: -1;
+    background:
+      radial-gradient(70% 60% at 100% 0%, rgb(46 120 98 / 0.22), transparent 70%),
+      radial-gradient(60% 50% at 0% 0%, rgb(244 200 170 / 0.55), transparent 70%);
+  }
+
+  /* The bar's red segment is the family the address points into, the first one at the start. */
+  .tree-bar a {
+    color: var(--color-lead);
+  }
+
+  .tree-page:not(:has(:target)) .tree-bar a:first-child,
+  .tree-page:has(#vahuran:target, #vahuran :target) .tree-bar a[href="#vahuran"],
+  .tree-page:has(#chinnathambi:target) .tree-bar a[href="#chinnathambi"],
+  .tree-page:has(#by-marriage:target) .tree-bar a[href="#by-marriage"] {
+    color: var(--color-on-red);
+    background: linear-gradient(180deg, #a84a30, #8a2b1e);
+  }
+
+  .keeper-card {
+    border: 2.5px solid transparent;
+    background:
+      linear-gradient(160deg, #fffdf8, #fff4de) padding-box,
+      linear-gradient(135deg, #f1d58f, #b9832f 38%, #f0c766 62%, #9c6a22) border-box;
+    box-shadow:
+      0 0 0 6px rgb(240 199 102 / 0.16),
+      0 18px 30px -22px rgb(120 80 20 / 0.45);
+  }
+
+  .keeper-ring {
+    border: 3px solid transparent;
+    background:
+      radial-gradient(circle at 35% 30%, #fff8e6, #f6e4b8) padding-box,
+      linear-gradient(135deg, #f1d58f, #b9832f, #f0c766) border-box;
+  }
+
+  /* A fold's summary: a pill with a chevron that turns when it opens. */
+  .tree-fold > summary {
+    list-style: none;
+  }
+
+  .tree-fold > summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .tree-fold > summary::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border: solid var(--color-tree-tag);
+    border-width: 0 2px 2px 0;
+    transform: rotate(-45deg);
+  }
+
+  .tree-fold[open] > summary::before {
+    transform: rotate(45deg);
   }
 }

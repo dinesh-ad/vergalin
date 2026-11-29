@@ -1,8 +1,8 @@
 ---
-// The home page's view of the tree: the second generation, a connector, and the third, with the name in
-// the page's language.
+// The home page's view of the tree: the second generation's couple, a connector, and the third's, with the
+// names in the page's language.
 import type { Lang } from "../i18n";
-import { generations, type Person } from "../lib/tree";
+import { type Person, preview } from "../lib/tree";
 import Card from "./ui/Card.astro";
 
 interface Props {
@@ -10,12 +10,11 @@ interface Props {
 }
 
 const { lang } = Astro.props;
-const tree = await generations(lang, 192); // twice the largest ring, for sharp photos on dense screens
-// The second and third generations, as approved on the design canvas.
-const row = (number: number) => tree.find((generation) => generation.number === number)?.people ?? [];
+// The second and third generations, as approved on the design canvas; photos at twice the largest ring.
+const [second = [], third = []] = await preview(lang, 192);
 const rows: { people: Person[]; card: string; ring: string; letter: string }[] = [
-  { people: row(2), card: "max-w-[220px]", ring: "size-24", letter: "text-4xl" },
-  { people: row(3), card: "max-w-[200px]", ring: "size-[72px]", letter: "text-3xl" },
+  { people: second, card: "max-w-[220px]", ring: "size-24", letter: "text-4xl" },
+  { people: third, card: "max-w-[200px]", ring: "size-[72px]", letter: "text-3xl" },
 ];
 const edge = (person: Person) =>
   person.gender === "man" ? "border-kaveri text-kaveri" : "border-temple text-temple";

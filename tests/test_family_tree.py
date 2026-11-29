@@ -67,13 +67,8 @@ def living_problems(tree: Path) -> list[str]:
     return found
 
 
-def _people(tree: Path) -> list[dict[str, object]]:
-    data = json.loads(tree.read_text(encoding="utf-8"))
-    return [person for generation in data["generations"] for person in generation["people"]]
-
-
 def photo_problems(tree: Path, photos: Path) -> list[str]:
-    named = {str(p["photo"]) for p in _people(tree) if p["photo"] is not None}
+    named = {str(p["photo"]) for _, p in _everyone(tree) if p.get("photo") is not None}
     present = {f.name for f in photos.iterdir() if f.is_file()} if photos.is_dir() else set()
     return [
         f"{name}: no person shows it, so it must not be here" for name in sorted(present - named)
@@ -81,9 +76,9 @@ def photo_problems(tree: Path, photos: Path) -> list[str]:
 
 
 def _tree(folder: Path, photo: str | None) -> Path:
-    person = {"id": "a01", "en": None, "ta": None, "gender": "man", "role": "partner"}
+    person = {"id": "a01", "en": None, "ta": None, "gender": "man", "photo": photo}
     tree = folder / "family-tree.json"
-    tree.write_text(json.dumps({"generations": [{"people": [person | {"photo": photo}]}]}))
+    tree.write_text(json.dumps({"families": [{"id": "a", "title": "A", "root": person}]}))
     return tree
 
 
@@ -105,15 +100,15 @@ def test_a_named_photo_that_is_missing_fails(throwaway: Path) -> None:
     ]
 
 
-def test_every_person_has_a_gender_and_a_role() -> None:
-    for person in _people(TREE):
-        assert person["gender"] in {"man", "woman"}, person["id"]
-        assert person["role"] in {"partner", "child"}, person["id"]
+def test_the_tree_keeps_every_living_person_private() -> None:
+    assert living_problems(TREE) == []
 
 
-def test_generations_are_counted_by_position_not_named() -> None:
-    data = json.loads(TREE.read_text(encoding="utf-8"))
-    assert all("key" not in generation for generation in data["generations"])
+def test_every_person_who_has_died_has_an_id_and_a_gender() -> None:
+    for where, person in _everyone(TREE):
+        if person.get("living") is not True:
+            assert isinstance(person.get("id"), str), where
+            assert person.get("gender") in {"man", "woman"}, where
 
 
 def _family(*children: Entry, keeper: Entry | None = KEEPER) -> Path:

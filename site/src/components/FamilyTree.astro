@@ -1,56 +1,96 @@
 ---
-// The family tree page, in either language.
-import type { Lang } from "../i18n";
+// The family tree page, in English and built for phones first (docs/decisions/2026-11-29-the-family-tree-on-phones.md):
+// each family under its own heading, its generations counted from 1 down a gold thread, each couple one card with
+// "married" between, children in birth order. From 1100 px the two families sit side by side. No script: a fold is
+// <details>, and the bar's red segment follows the address's #fragment through :target.
 import Page from "../layouts/Page.astro";
-import { generations, words } from "../lib/tree";
-import PersonCard from "./PersonCard.astro";
+import { families } from "../lib/tree";
+import TreeMember from "./TreeMember.astro";
 
-interface Props {
-  lang: Lang;
-}
-
-const { lang } = Astro.props;
-const w = words[lang];
-const tree = await generations(lang, 112); // twice the ring, for sharp photos on dense screens
-const key = [
-  { label: w.man, look: "border-l-kaveri bg-man" },
-  { label: w.woman, look: "border-l-temple bg-woman" },
-  { label: w.living, look: "border-dashed border-living bg-sand" },
+const all = await families();
+const bar = [
+  { href: "#vahuran", label: "Vahuran's family" },
+  { href: "#chinnathambi", label: "Chinnathambi's family" },
+  { href: "#by-marriage", label: "By marriage" },
 ];
+const living = "living, kept private";
 ---
 
-<Page lang={lang} page="/family-tree" title={w.title} description={w.description}>
-  <div class="mx-auto max-w-6xl px-5 py-12">
-    <div class="flex flex-wrap items-end justify-between gap-6">
-      <div>
-        <p class="eyebrow text-kaveri">{w.eyebrow}</p>
-        <h1 class="mt-2 text-5xl">{w.title}</h1>
-        <p class="mt-3 text-muted">{w.counted}</p>
-      </div>
-      <ul class="flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted" aria-label={w.keyLabel}>
+<Page
+  lang="en"
+  page="/family-tree"
+  title="The ones who came before · Vergalin family tree"
+  description="The Vergalin family tree: the families of Vahuran and Chinnathambi, followed down the line to Dinesh, with living family kept private."
+>
+  <div class="tree-page relative isolate">
+    <div class="mx-auto max-w-6xl px-4 pt-8 pb-12 sm:px-5 sm:pt-12">
+      <p class="eyebrow text-kaveri">Family tree</p>
+      <h1 class="hero-title mt-2 text-[clamp(32px,3vw+1.4rem,62px)] leading-[1.1]">The ones who came before</h1>
+      <p class="mt-3 max-w-[46rem] text-[15px] text-lead sm:text-[17px]">
+        The gold thread follows the line down to Dinesh, who keeps this tree. Tap a family to open it.
+      </p>
+      <nav aria-label="Families on this page" class="tree-bar mt-4 flex max-w-[34rem] gap-1 rounded-full border border-tree-edge bg-white/55 p-1">
         {
-          key.map(({ label, look }) => (
-            <li class="flex items-center gap-2">
-              <span class={`size-4 rounded border border-l-4 ${look}`} aria-hidden="true" />
+          bar.map(({ href, label }) => (
+            <a href={href} class="flex-1 rounded-full px-1 py-2 text-center text-[13.5px] leading-tight no-underline">
               {label}
-            </li>
+            </a>
           ))
         }
-      </ul>
+      </nav>
+
+      <div class="grid gap-x-12 min-[1100px]:grid-cols-2">
+        {
+          all.map((family) => (
+            <section id={family.id} aria-labelledby={`${family.id}-title`} class={family.groups.length ? "min-[1100px]:col-span-2" : ""}>
+              <h2 id={`${family.id}-title`} class="mt-7 mb-3 text-2xl after:mt-2 after:block after:h-0.5 after:w-12 after:bg-linear-to-r after:from-tree-gold after:content-['']">{family.title}</h2>
+              <div class="relative ps-[22px]">
+                <span class="absolute top-1.5 bottom-1.5 left-[7px] w-0.5 rounded-sm bg-linear-to-b from-[#d9ae57] to-[#b9832f]" aria-hidden="true" />
+                {family.note && <p class="mb-3 rounded-[14px] border-[1.5px] border-dashed border-[#cdbfa6] px-3 py-2.5 text-[13.5px] text-muted">{family.note}</p>}
+                {family.generations.length > 0 && (
+                  <ol>
+                    {family.generations.map((generation) => (
+                      <li class="relative mb-4 before:absolute before:top-1 before:-left-5 before:size-2.5 before:rounded-full before:border-2 before:border-tree-gold before:bg-card before:content-[''] last:before:bg-tree-gold">
+                        <p class="mb-1.5 text-xs font-semibold tracking-widest text-muted uppercase">{generation.label}</p>
+                        {generation.list ? (
+                          <ol class="grid gap-1.5">
+                            {generation.members.map((member) => (
+                              <li id={member.id ?? undefined}>
+                                <TreeMember member={member} />
+                              </li>
+                            ))}
+                          </ol>
+                        ) : (
+                          generation.members.map((member) => <TreeMember member={member} />)
+                        )}
+                      </li>
+                    ))}
+                  </ol>
+                )}
+                {family.join && (
+                  <p class="mt-1 text-[13px] text-tree-tag">
+                    <a href={family.join.href} class="text-inherit">{family.join.text}</a>
+                  </p>
+                )}
+                {family.groups.length > 0 && (
+                  <ul class="grid gap-1.5">
+                    {family.groups.map((group) => (
+                      <li class="rounded-[14px] border-[1.5px] border-dashed border-living bg-sand px-2.5 py-4">
+                        <span class="text-sm text-muted">
+                          {group.label} · {group.count} {living}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            </section>
+          ))
+        }
+      </div>
+      <p class="mt-8 text-[13px] text-muted sm:text-sm">
+        Living family are shown only as private cards. Years marked "about" are estimates.
+      </p>
     </div>
-    {
-      tree.map(({ number, heading, people, living }) => (
-        <section class="mt-10" aria-labelledby={`generation-${number}`}>
-          <h2 id={`generation-${number}`} class="eyebrow font-body text-muted">
-            {heading}
-          </h2>
-          <div class="mt-4 flex flex-wrap gap-3.5">
-            {people.map((person) => <PersonCard person={person} lang={lang} living={w.living} />)}
-            {Array.from({ length: living }, () => <PersonCard person={null} lang={lang} living={w.living} />)}
-          </div>
-        </section>
-      ))
-    }
-    <p class="mt-12 text-muted">{w.note}</p>
   </div>
 </Page>
