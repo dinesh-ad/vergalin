@@ -2,6 +2,9 @@
 // Every page: the head, the floating glass header with the language switch, and the footer with every page.
 // Below 640 px the header is one row: the logo, the wordmark, the language switch and a Menu link down to the
 // footer's list of pages (no details/summary: docs/decisions/2026-11-29-the-family-tree-on-phones.md).
+// Family mode adds a "Family" label to the wordmark and a Sign out link, last in the header and in the footer's list
+// (docs/decisions/2026-11-29-family-sign-in-pages.md). They use only classes the rest of the site already uses, so the
+// public build's stylesheet stays the same.
 import { SITE_MODE } from "astro:env/server";
 import "../styles/global.css";
 import { englishOnly, type Lang, layout, type Page, url } from "../i18n";
@@ -16,6 +19,8 @@ interface Props {
 const { lang, page, title, description } = Astro.props;
 const s = layout[lang];
 const site = "https://vergalin.com";
+const family = SITE_MODE === "family";
+const label = "eyebrow rounded-full border border-tree-gold bg-card px-2 py-1 leading-none text-tree-tag";
 // On an English-only page the Tamil switch goes to the Tamil home page, since there is no Tamil copy.
 const switchTo = (code: Lang): Page => (page === null || (code === "ta" && englishOnly(page)) ? "/" : page);
 // The header's link to the page being shown: a 2 px gold line under the text, as in the approved design; the text
@@ -50,10 +55,12 @@ const languages = [
       <div class="mx-auto flex max-w-6xl items-center gap-x-2 gap-y-2 px-2.5 py-2 sm:flex-wrap sm:gap-x-8 sm:px-4 lg:px-6">
         <a href={url(lang, "/")} class="flex min-w-0 items-center gap-2 text-ink no-underline sm:gap-3">
           <img src="/logo.svg" width="390" height="400" alt="" class="h-[33px] w-auto sm:h-[46px] md:h-[58px]" />
-          <span class="flex flex-col">
+          <span class={family ? "flex flex-col items-start" : "flex flex-col"}>
             <span class="wordmark text-[17px] leading-none sm:text-[21px] md:text-[26px]" lang="en">Vergalin</span>
             {lang === "ta" && <span class="mt-1 text-xs leading-tight text-lead sm:text-[13px]">வேர்களின்</span>}
+            {family && <span class={`mt-1 sm:hidden ${label}`} lang="en">Family</span>}
           </span>
+          {family && <span class={`hidden sm:flex ${label}`} lang="en">Family</span>}
         </a>
         <nav aria-label={s.nav} class="ms-auto hidden flex-wrap items-center gap-x-6 gap-y-2 text-[15px] sm:flex">
           <a href={url(lang, "/", "name")} class="text-ink no-underline hover:underline">{s.name}</a>
@@ -79,6 +86,7 @@ const languages = [
               ))
             }
           </span>
+          {family && <a href="/auth/sign-out" lang="en" class="text-ink no-underline hover:underline">Sign out</a>}
         </nav>
         <span class="ms-auto flex shrink-0 items-center gap-1.5 sm:hidden">
           <span class="lang-switch flex rounded-full p-[3px]" role="group" aria-label={s.language}>
@@ -127,6 +135,7 @@ const languages = [
           <li><a href={url(lang, "/privacy")} aria-current={page === "/privacy" ? "page" : undefined}>{s.privacy}</a></li>
           <li><a href={url(lang, "/", "backup")} lang="en">{s.backup}</a></li>
           <li><a href="#top">{s.top}</a></li>
+          {family && <li><a href="/auth/sign-out" lang="en">Sign out</a></li>}
         </ul>
       </nav>
       <p class="mt-6 border-t pt-6">{s.copyright}</p>

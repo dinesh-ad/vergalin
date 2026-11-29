@@ -5,7 +5,9 @@ The content security policy allows only the site's own stylesheet, images and fo
 script, so a built page must hold no <script>, <style>, style attribute or on* event attribute,
 and the build must write no JavaScript file. Every page sets <html lang> to "en" or "ta", and
 every image has an alt attribute. No page has more than three elements of the class "glass" (the
-glass rules in docs/decisions/2026-11-29-the-rich-hero-and-glass.md).
+glass rules in docs/decisions/2026-11-29-the-rich-hero-and-glass.md). No page has a form, except
+the one sign-out form a family mode build has: auth/sign-out.html posts to /auth/logout
+(docs/decisions/2026-11-29-family-sign-in-pages.md).
 Usage: check-built-site.py <the built folder, site/dist>
 """
 
@@ -17,14 +19,17 @@ from typing import Final, override
 LANGS: Final = frozenset({"en", "ta"})
 SCRIPT_SUFFIXES: Final = frozenset({".js", ".mjs", ".cjs"})
 MOST_GLASS: Final = 3
+SIGN_OUT_PAGE: Final = Path("auth/sign-out.html")
+SIGN_OUT_FORM: Final = {"method": "post", "action": "/auth/logout"}
 
 
 class Page(HTMLParser):
     """Collect what the policy would refuse, and the page's language."""
 
-    def __init__(self) -> None:
-        """Start with nothing found."""
+    def __init__(self, *, sign_out: bool = False) -> None:
+        """Start with nothing found; the sign-out page may hold one sign-out form."""
         super().__init__()
+        self.sign_out = sign_out
         self.problems: list[str] = []
         self.lang: str | None = None
         self.glass = 0
@@ -39,6 +44,11 @@ class Page(HTMLParser):
         handlers = sorted(name for name in names if name.startswith("on"))
         if handlers:
             self.problems.append(f"line {self.getpos()[0]}: {', '.join(handlers)} on <{tag}>")
+        if tag == "form":
+            form = {name: (value or "").lower() for name, value in attrs if name in SIGN_OUT_FORM}
+            if not self.sign_out or form != SIGN_OUT_FORM:
+                self.problems.append(f"line {self.getpos()[0]}: a <form> element")
+            self.sign_out = False  # one sign-out form, no more
         if tag == "img" and "alt" not in names:
             self.problems.append(f"line {self.getpos()[0]}: an <img> without alt")
         if tag == "html":
@@ -55,7 +65,7 @@ def problems(built: Path) -> list[str]:
         if path.suffix in SCRIPT_SUFFIXES:
             found.append(f"{name}: a script file")
         elif path.suffix == ".html":
-            page = Page()
+            page = Page(sign_out=name == SIGN_OUT_PAGE)
             page.feed(path.read_text(encoding="utf-8"))
             found += [f"{name}: {problem}" for problem in page.problems]
             if page.lang not in LANGS:
@@ -77,7 +87,8 @@ def main(argv: list[str]) -> int:
         return 1
     print(
         f"{argv[0]}: no script, no inline style, every page names its language,"
-        f" and none has more than {MOST_GLASS} glass elements"
+        f" no page has more than {MOST_GLASS} glass elements,"
+        " and no page has a form but the sign-out page"
     )
     return 0
 

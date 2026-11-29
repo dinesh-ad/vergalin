@@ -1,0 +1,13 @@
+---
+// The Sign out link's page: signing out needs this one form, sent by POST, so a link or an image on another site
+// cannot sign anyone out.
+import AuthPage from "./AuthPage.astro";
+---
+
+<AuthPage
+  heading="Sign out of the family site?"
+  description="Sign out of the Vergalin family site."
+  text="You will need your Google account to sign in again."
+  action={{ kind: "sign-out", label: "Sign out" }}
+  secondary={{ label: "Stay signed in", href: "/" }}
+/>

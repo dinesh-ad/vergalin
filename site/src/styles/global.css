@@ -1,5 +1,9 @@
 @import "tailwindcss";
 
+/* Family mode's sign-in pages use only the classes the rest of the site uses, so a family build adds no class to the
+   public build's stylesheet (docs/decisions/2026-11-29-family-sign-in-pages.md). */
+@source not "../family";
+
 /* Every colour of the site, in this one place (docs/decisions/2026-11-28-the-site-design.md has the contrast of
    each text pair). Turmeric is for lines and the logo only, never text. */
 @theme {

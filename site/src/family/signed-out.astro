@@ -1,0 +1,11 @@
+---
+// Where the family host sends a visitor after signing out.
+import AuthPage from "./AuthPage.astro";
+---
+
+<AuthPage
+  heading="You’re signed out"
+  description="You are signed out of the Vergalin family site."
+  text="If others use this device, also sign out of Google, then close this window."
+  action={{ kind: "link", label: "Sign in again", href: "/auth/sign-in" }}
+/>

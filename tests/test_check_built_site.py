@@ -81,3 +81,36 @@ def test_a_fourth_glass_element_fails(throwaway: Path) -> None:
 def test_a_class_that_only_contains_the_word_is_not_glass(throwaway: Path) -> None:
     body = '<p class="glass"></p>' * 3 + '<a class="btn-glass glassy">x</a>'
     assert check(built(throwaway, body=body))[0] == 0
+
+
+SIGN_OUT = '<form method="post" action="/auth/logout"><button>Sign out</button></form>'
+
+
+@pytest.mark.parametrize("form", ['<form action="/x"><button>x</button></form>', SIGN_OUT])
+def test_a_form_on_any_other_page_fails(throwaway: Path, form: str) -> None:
+    code, output = check(built(throwaway, body=form))
+    assert (code, "index.html: line 1: a <form> element" in output) == (1, True)
+
+
+def test_the_sign_out_page_may_post_to_the_sign_out_address(throwaway: Path) -> None:
+    folder = built(throwaway)
+    (folder / "auth").mkdir()
+    (folder / "auth" / "sign-out.html").write_text(PAGE.format(lang="en", body=SIGN_OUT))
+    assert check(folder)[0] == 0
+
+
+@pytest.mark.parametrize(
+    "form",
+    [
+        SIGN_OUT.replace("post", "get"),
+        SIGN_OUT.replace(' method="post"', ""),
+        SIGN_OUT.replace("/auth/logout", "/other"),
+        SIGN_OUT * 2,
+    ],
+)
+def test_any_other_form_on_the_sign_out_page_fails(throwaway: Path, form: str) -> None:
+    folder = built(throwaway)
+    (folder / "auth").mkdir()
+    (folder / "auth" / "sign-out.html").write_text(PAGE.format(lang="en", body=form))
+    code, output = check(folder)
+    assert (code, "auth/sign-out.html: line 1: a <form> element" in output) == (1, True)

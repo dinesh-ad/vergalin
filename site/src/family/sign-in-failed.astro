@@ -1,0 +1,11 @@
+---
+// Where the family host sends a sign-in that was cancelled or did not finish.
+import AuthPage from "./AuthPage.astro";
+---
+
+<AuthPage
+  heading="Signing in didn’t finish"
+  description="Signing in to the Vergalin family site did not finish."
+  text="Nothing was saved. Please try again."
+  action={{ kind: "link", label: "Try again", href: "/auth/login" }}
+/>

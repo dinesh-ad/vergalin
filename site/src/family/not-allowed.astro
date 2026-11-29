@@ -1,0 +1,11 @@
+---
+// Where the family host sends a Google account that is not on the family list.
+import AuthPage from "./AuthPage.astro";
+---
+
+<AuthPage
+  heading="This Google account isn’t on the family list"
+  description="This Google account cannot open the Vergalin family site."
+  text="If you are family, ask the keeper of the family tree to add your Google email, then try again."
+  action={{ kind: "link", label: "Try another Google account", href: "/auth/login" }}
+/>

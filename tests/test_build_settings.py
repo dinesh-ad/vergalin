@@ -4,12 +4,15 @@ These build the site with Astro and take seconds each, so they are marked "build
 runs them with pytest -m build, and the default run leaves them out. In public mode a living
 person stays a private card whatever the tree file holds. In family mode names and birth years
 show, an "unnamed" person stays private, a former partner shows only with consent, and every page
-is noindex.
+is noindex, and the family build adds the five sign-in pages under auth/, a "Family" label and a
+Sign out link (docs/decisions/2026-11-29-family-sign-in-pages.md).
 """
 
 import os
+import re
 import shutil
 import subprocess
+import sys
 import tempfile
 from collections.abc import Iterator
 from pathlib import Path
@@ -23,6 +26,18 @@ LIVING = ["Example Alpha", "Example Beta", "Example Gamma", "Example Delta"]
 LIVING += ["Example Epsilon", "Example Zeta", "Example Former", "Example Eta"]
 NEVER = ["Example Hidden", "Example Secret"]
 NOINDEX = '<meta name="robots" content="noindex, nofollow">'
+CHECK = ROOT / "scripts" / "check-built-site.py"
+# The sign-in pages, each with its heading; their apostrophes are typographic.
+APOSTROPHE = "\N{RIGHT SINGLE QUOTATION MARK}"
+AUTH = {
+    "auth/sign-in.html": "Welcome to the Vergalin family site",
+    "auth/not-allowed.html": f"This Google account isn{APOSTROPHE}t on the family list",
+    "auth/sign-in-failed.html": f"Signing in didn{APOSTROPHE}t finish",
+    "auth/sign-out.html": "Sign out of the family site?",
+    "auth/signed-out.html": f"You{APOSTROPHE}re signed out",
+}
+SIGN_OUT_LINK = '<a href="/auth/sign-out" lang="en"'
+LABEL = ">Family</span>"
 pytestmark = pytest.mark.build
 
 
@@ -54,10 +69,38 @@ def pages(out: Path) -> dict[str, str]:
     return {str(p.relative_to(out)): p.read_text(encoding="utf-8") for p in out.rglob("*.html")}
 
 
-def test_public_mode_shows_no_living_name_or_year(out: Path) -> None:
-    done = build(out, TREE_DATA=str(FIXTURE), SITE_MODE="public")
+def built_once(mode: str) -> Iterator[Path]:
+    """The made-up tree built once in the mode, shared by the module's tests of that mode."""
+    folder = Path(tempfile.mkdtemp(prefix=f"test-build-{mode}-", dir=ROOT / "site" / ".astro"))
+    done = build(folder / "dist", TREE_DATA=str(FIXTURE), SITE_MODE=mode)
     assert done.returncode == 0, done.stdout + done.stderr
-    html = pages(out)
+    yield folder / "dist"
+    shutil.rmtree(folder)
+
+
+@pytest.fixture(scope="module")
+def public() -> Iterator[Path]:
+    yield from built_once("public")
+
+
+@pytest.fixture(scope="module")
+def family() -> Iterator[Path]:
+    yield from built_once("family")
+
+
+def site_check(out: Path) -> tuple[int, str]:
+    done = subprocess.run(
+        [sys.executable, "-B", str(CHECK), str(out)],
+        capture_output=True,
+        text=True,
+        timeout=60,
+        check=False,
+    )
+    return done.returncode, done.stdout + done.stderr
+
+
+def test_public_mode_shows_no_living_name_or_year(public: Path) -> None:
+    html = pages(public)
     tree = html["family-tree.html"]
     assert "Example Elder" in tree, "the made-up tree was not the one built"
     for name, page in html.items():
@@ -67,10 +110,8 @@ def test_public_mode_shows_no_living_name_or_year(out: Path) -> None:
     assert "Former partner" not in tree
 
 
-def test_family_mode_shows_names_and_marks_every_page_noindex(out: Path) -> None:
-    done = build(out, TREE_DATA=str(FIXTURE), SITE_MODE="family")
-    assert done.returncode == 0, done.stdout + done.stderr
-    html = pages(out)
+def test_family_mode_shows_names_and_marks_every_page_noindex(family: Path) -> None:
+    html = pages(family)
     tree = html["family-tree.html"]
     assert [n for n in [*LIVING, "Example Keeper"] if n not in tree] == []
     assert "Born 1990" in tree
@@ -80,6 +121,70 @@ def test_family_mode_shows_names_and_marks_every_page_noindex(out: Path) -> None
     for name, page in html.items():
         assert not [n for n in NEVER if n in page], name
         assert NOINDEX in page, name
+
+
+def test_public_mode_has_no_sign_in_page_label_sign_out_or_form(public: Path) -> None:
+    assert not (public / "auth").exists()
+    assert not list(public.rglob("google-mark*")), "the Google mark is a family mode file"
+    for name, page in pages(public).items():
+        assert [w for w in ("Sign out", "/auth/", LABEL, "<form") if w in page] == [], name
+    assert site_check(public)[0] == 0
+
+
+def test_family_mode_has_the_five_sign_in_pages(family: Path) -> None:
+    html = pages(family)
+    for name, heading in AUTH.items():
+        page = html[name]
+        assert re.search(rf"<h1[^>]*>{re.escape(heading)}</h1>", page), name
+        assert NOINDEX in page, name
+        assert [w for w in ("<nav", "site-nav", "<script") if w in page] == [], name
+        assert not [n for n in LIVING + NEVER + ["Example"] if n in page], name
+    sign_in = html["auth/sign-in.html"]
+    assert 'href="/auth/login"' in sign_in
+    assert "Continue with Google" in sign_in
+
+
+def test_only_the_sign_out_page_has_a_form_and_it_posts(family: Path) -> None:
+    forms = {name: page.count("<form") for name, page in pages(family).items() if "<form" in page}
+    assert forms == {"auth/sign-out.html": 1}
+    page = pages(family)["auth/sign-out.html"]
+    assert re.search(r'<form[^>]* method="post"[^>]* action="/auth/logout"', page)
+
+
+def test_family_mode_pages_carry_the_label_and_two_sign_out_links(family: Path) -> None:
+    for name, page in pages(family).items():
+        if name.startswith("auth/"):
+            continue
+        assert page.count(SIGN_OUT_LINK) == 2, name
+        assert LABEL in page, name
+
+
+def classes(html: str) -> set[str]:
+    return {c for found in re.findall(r'class="([^"]*)"', html) for c in found.split()}
+
+
+def test_the_family_header_and_footer_use_only_classes_the_pages_already_use(
+    public: Path, family: Path
+) -> None:
+    """Tailwind writes a class into the one stylesheet whenever any source names it, so a new class
+    in family mode's header or footer would change the public build's stylesheet too. A class may
+    come from a page of either build, or from any other source Tailwind reads in both modes."""
+    frame = re.compile(r"<header.*?</header>|<footer.*?</footer>", re.DOTALL)
+    family_pages = {n: p for n, p in pages(family).items() if not n.startswith("auth/")}
+    used = set().union(*(classes(p) for p in pages(public).values()))
+    used |= set().union(*(classes(frame.sub("", p)) for p in family_pages.values()))
+    src = ROOT / "site" / "src"
+    for source in src.rglob("*"):
+        markup = source.parent.name == "family" or source == src / "layouts" / "Page.astro"
+        if source.suffix in {".astro", ".ts"} and not markup:
+            used |= set(re.findall(r"[^\s\"'`{}]+", source.read_text(encoding="utf-8")))
+    for name, page in family_pages.items():
+        assert sorted(classes("".join(frame.findall(page))) - used) == [], name
+
+
+def test_the_family_build_passes_the_built_site_check(family: Path) -> None:
+    code, output = site_check(family)
+    assert code == 0, output
 
 
 @pytest.mark.parametrize(
