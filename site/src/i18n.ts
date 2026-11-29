@@ -17,6 +17,10 @@ export const layout = {
   en: {
     logoAlt: "The Vergalin logo: a tree with green leaves and golden roots",
     nav: "Site",
+    menu: "Menu",
+    pages: "All pages",
+    home: "Home",
+    top: "Back to top",
     name: "Our name",
     place: "Where we come from",
     tree: "Family tree",
@@ -30,6 +34,10 @@ export const layout = {
   ta: {
     logoAlt: "Vergalin சின்னம்: பச்சை இலைகளும் பொன்னிற வேர்களும் கொண்ட ஒரு மரம்",
     nav: "தள வழிசெலுத்தல்",
+    menu: "மெனு",
+    pages: "எல்லாப் பக்கங்களும்",
+    home: "முகப்பு",
+    top: "மேலே செல்ல",
     name: "எங்கள் பெயர்",
     place: "நாங்கள் வந்த இடம்",
     tree: "குடும்ப மரம்",
