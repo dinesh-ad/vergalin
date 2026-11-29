@@ -1,5 +1,8 @@
 <p align="center">
-  <img src="docs/images/readme-logo.svg" alt="The Vergalin logo: a tree on the Kaveri whose reflection is its roots" width="96" height="96">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="site/public/logo-on-dark.svg">
+    <img src="site/public/logo.svg" alt="The Vergalin logo: a tree with green leaves and golden roots" width="94" height="96">
+  </picture>
 </p>
 
 <h1 align="center">Vergalin</h1>
@@ -22,7 +25,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/images/home.webp" alt="The home page: the title Of the roots. beside the logo on a frosted glass card, over soft green, gold and red light, with the floating glass header above" width="900">
+  <img src="docs/images/home.webp" alt="The home page: the embossed title Of the roots. beside the gold tree logo on a large frosted glass card, over soft peach and green light with a clay sphere and thin white curves, under the floating glass header with the VERGALIN wordmark" width="900">
 </p>
 
 <table>
@@ -47,8 +50,10 @@ backup tool. The site is built from `site/`.
 - **Two languages.** Every page is in English at `/` and in Tamil at `/ta`, with a switch in the header.
 - **The family tree.** Our deceased ancestors by generation, each card with the person's name, their role (husband,
   wife, son or daughter) and their years. Each person has a photo switch: a photo shows only when their entry names it.
-- **The design.** A floating frosted-glass header and logo card over soft light in the colours of the Kaveri, turmeric
-  and temple red, set in Lora (as Vergalin Heading), Source Sans 3 (as Vergalin Text) and Noto Serif Tamil.
+- **The design.** The family's gold tree logo, traced from our own artwork, on a glass card over soft light, under a
+  floating glass header with the VERGALIN wordmark. The glass follows written rules: only a few floating elements,
+  readable labels, and solid for visitors who turn transparency down or contrast up. Set in Lora (as Vergalin
+  Heading), Source Sans 3 (as Vergalin Text), Cinzel for the wordmark (as Vergalin Wordmark) and Noto Serif Tamil.
 
 ## Privacy by design
 

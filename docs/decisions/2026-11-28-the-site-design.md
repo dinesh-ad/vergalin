@@ -1,7 +1,8 @@
 # The site's design: palette, type, glass and logo
 
 Date: 2026-11-28
-Status: accepted
+Status: accepted; its glass, light and logo lines, and its hero, header and place tag contrast rows, are superseded by
+[The rich hero, the gold tree logo and the glass rules](2026-11-29-the-rich-hero-and-glass.md)
 
 ## Context
 

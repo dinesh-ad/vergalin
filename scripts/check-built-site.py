@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
-"""Check the built site: no script and no inline style anywhere, and every page names its language.
+"""Check the built site: no script or inline style, every page names its language, little glass.
 
 The content security policy allows only the site's own stylesheet, images and fonts and no
 script, so a built page must hold no <script>, <style>, style attribute or on* event attribute,
 and the build must write no JavaScript file. Every page sets <html lang> to "en" or "ta", and
-every image has an alt attribute. Usage: check-built-site.py <the built folder, site/dist>
+every image has an alt attribute. No page has more than three elements of the class "glass" (the
+glass rules in docs/decisions/2026-11-29-the-rich-hero-and-glass.md).
+Usage: check-built-site.py <the built folder, site/dist>
 """
 
 import sys
@@ -14,6 +16,7 @@ from typing import Final, override
 
 LANGS: Final = frozenset({"en", "ta"})
 SCRIPT_SUFFIXES: Final = frozenset({".js", ".mjs", ".cjs"})
+MOST_GLASS: Final = 3
 
 
 class Page(HTMLParser):
@@ -24,6 +27,7 @@ class Page(HTMLParser):
         super().__init__()
         self.problems: list[str] = []
         self.lang: str | None = None
+        self.glass = 0
 
     @override
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
@@ -39,6 +43,8 @@ class Page(HTMLParser):
             self.problems.append(f"line {self.getpos()[0]}: an <img> without alt")
         if tag == "html":
             self.lang = dict(attrs).get("lang")
+        if "glass" in (dict(attrs).get("class") or "").split():
+            self.glass += 1
 
 
 def problems(built: Path) -> list[str]:
@@ -54,6 +60,8 @@ def problems(built: Path) -> list[str]:
             found += [f"{name}: {problem}" for problem in page.problems]
             if page.lang not in LANGS:
                 found.append(f"{name}: <html lang> is {page.lang!r}, not en or ta")
+            if page.glass > MOST_GLASS:
+                found.append(f"{name}: {page.glass} glass elements, more than {MOST_GLASS}")
     return found
 
 
@@ -67,7 +75,10 @@ def main(argv: list[str]) -> int:
         print(line, file=sys.stderr)
     if found:
         return 1
-    print(f"{argv[0]}: no script, no inline style, and every page names its language")
+    print(
+        f"{argv[0]}: no script, no inline style, every page names its language,"
+        f" and none has more than {MOST_GLASS} glass elements"
+    )
     return 0
 
 

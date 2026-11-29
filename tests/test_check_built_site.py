@@ -65,3 +65,19 @@ def test_a_script_file_fails(throwaway: Path) -> None:
 def test_a_page_without_its_language_fails(throwaway: Path, lang: str) -> None:
     code, output = check(built(throwaway, lang=lang))
     assert (code, "<html lang>" in output) == (1, True)
+
+
+def test_three_glass_elements_pass(throwaway: Path) -> None:
+    body = '<header class="glass a"></header><div class="b glass"></div><p class="glass">x</p>'
+    assert check(built(throwaway, body=body))[0] == 0
+
+
+def test_a_fourth_glass_element_fails(throwaway: Path) -> None:
+    body = '<header class="glass"></header>' + '<p class="x glass">x</p>' * 3
+    code, output = check(built(throwaway, body=body))
+    assert (code, "4 glass elements, more than 3" in output) == (1, True)
+
+
+def test_a_class_that_only_contains_the_word_is_not_glass(throwaway: Path) -> None:
+    body = '<p class="glass"></p>' * 3 + '<a class="btn-glass glassy">x</a>'
+    assert check(built(throwaway, body=body))[0] == 0

@@ -36,13 +36,13 @@ const languages = [
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
   </head>
   <body class="flex min-h-screen flex-col">
-    <header class="glass sticky top-3 z-20 mx-3 mt-3 rounded-[20px] sm:mx-6">
-      <div class="mx-auto flex max-w-6xl flex-wrap items-center gap-x-8 gap-y-3 px-5 py-3">
+    <header class="glass sticky top-3 z-20 mx-3 mt-3 rounded-[28px] sm:mx-6 lg:rounded-full">
+      <div class="mx-auto flex max-w-6xl flex-wrap items-center gap-x-8 gap-y-2 px-4 py-2 lg:px-6">
         <a href={url(lang, "/")} class="flex items-center gap-3 text-ink no-underline">
-          <img src="/logo.svg" width="44" height="44" alt={s.logoAlt} />
+          <img src="/logo.svg" width="390" height="400" alt="" class="h-[46px] w-auto md:h-[58px]" />
           <span class="flex flex-col">
-            <span class="font-heading text-[22px] leading-tight font-semibold" lang="en">Vergalin</span>
-            {lang === "ta" && <span class="text-[13px] leading-tight text-muted">வேர்களின்</span>}
+            <span class="wordmark text-[21px] leading-none md:text-[26px]" lang="en">Vergalin</span>
+            {lang === "ta" && <span class="mt-1 text-[13px] leading-tight text-lead">வேர்களின்</span>}
           </span>
         </a>
         <nav aria-label={s.nav} class="ms-auto flex flex-wrap items-center gap-x-6 gap-y-2 text-[15px]">
@@ -53,7 +53,7 @@ const languages = [
             class="text-ink no-underline hover:underline"
             aria-current={page === "/family-tree" ? "page" : undefined}>{s.tree}</a
           >
-          <span class="flex rounded-full border border-border p-0.5" role="group" aria-label={s.language}>
+          <span class="lang-switch flex rounded-full p-1" role="group" aria-label={s.language}>
             {
               languages.map(({ code, label }) => (
                 <a
@@ -61,7 +61,7 @@ const languages = [
                   lang={code}
                   hreflang={code}
                   aria-current={code === lang ? "true" : undefined}
-                  class={`rounded-full px-3 py-0.5 no-underline ${code === lang ? "bg-temple font-semibold text-sandalwood" : "text-ink"}`}
+                  class={`rounded-full px-3.5 py-1 no-underline ${code === lang ? "lang-on font-semibold" : "text-ink"}`}
                 >
                   {label}
                 </a>
