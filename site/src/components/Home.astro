@@ -71,9 +71,12 @@ const button = "h-auto rounded-full px-6 py-3 text-base no-underline";
           <span class="tagline-rule" aria-hidden="true"></span><span>Of the roots</span><span class="tagline-rule" aria-hidden="true"></span>
         </p>
       </div>
-      <div>
+      <div class="@container min-w-0">
         <p class="eyebrow text-straw">{s.nameEyebrow}</p>
-        <h2 id="name-heading" class="mt-4 text-[clamp(32px,8vw,44px)] wrap-break-word">{s.nameHeading}</h2>
+        {/* Tamil's longest word, வேர்களால்தான், is 9.44 times the font size wide: at 10.3 % of the column it fits. */}
+        <h2 id="name-heading" class="mt-4 text-[clamp(32px,8vw,44px)] wrap-break-word [&:lang(ta)]:text-[clamp(20px,10.3cqi,44px)]">
+          {s.nameHeading}
+        </h2>
         <p class="mt-6 text-[19px] leading-relaxed">{s.nameText}</p>
       </div>
     </div>
@@ -110,7 +113,7 @@ const button = "h-auto rounded-full px-6 py-3 text-base no-underline";
         <TreePreview lang={lang} />
       </div>
       <p class="mt-12 text-center">
-        <a href={url(lang, "/family-tree")} hreflang={lang === "en" ? undefined : "en"} class={buttonVariants({ class: `${button} bg-kaveri text-sandalwood hover:bg-kaveri/90` })}
+        <a href={url(lang, "/family-tree")} hreflang={lang === "en" ? undefined : "en"} class={buttonVariants({ class: `${button} max-w-full bg-kaveri text-center whitespace-normal text-sandalwood hover:bg-kaveri/90` })}
           >{s.openTree}</a
         >
       </p>
