@@ -1,7 +1,7 @@
 ---
 // Copied by hand from bejamas/ui (MIT, 2025 Bejamas Group sp. z o. o.), packages/registry/src/ui/card/CardFooter.astro,
 // commit efdae3c3d2576149b3c1db3631473ad2a1f09f04, on 2026-11-30. Changed: the import of cn from this site's @/lib/utils.
-import { cva } from "class-variance-authority";
+// Restyled for the site on 2026-11-30: its colours, fonts and depth, in place of upstream's cn-* theme classes.
 import { cn } from "@/lib/utils";
 import type { HTMLAttributes } from "astro/types";
 
@@ -9,18 +9,13 @@ interface Props extends HTMLAttributes<"div"> {
   class?: string;
 }
 
-const {
-  class: className = "",
-  ...rest
-} = Astro.props as Props;
-
-const footerVariants = cva("flex items-center justify-between");
+const { class: className = "", ...rest } = Astro.props as Props;
 ---
 
 <div
   {...rest}
   data-slot="card-footer"
-  class={cn("cn-card-footer", footerVariants(), className)}
+  class={cn("flex flex-wrap items-center gap-1.5 border-t border-tree-edge/80 bg-sandalwood/60 px-4 py-2.5 sm:px-5", className)}
 >
   <slot />
 </div>
