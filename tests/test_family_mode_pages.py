@@ -16,6 +16,7 @@ import subprocess
 import sys
 import tempfile
 from collections.abc import Iterator
+from datetime import UTC, datetime
 from html import unescape
 from pathlib import Path
 from typing import Any
@@ -182,7 +183,7 @@ def test_every_other_member_with_children_has_a_closed_branch_with_counts(family
     assert " open" not in ivy[: ivy.index(">")]
     summary = text(element(ivy, "data-slot", "branch-summary"))
     assert "Example Ivy's family" in summary
-    assert "2 children" in summary
+    assert "2 known children" in summary  # Ivy's child list is not marked complete
     assert "6 in all" in summary  # Olive, Umber, Quince, Tansy, Sorrel, Thyme
     # Yarrow (p35) is in Willow's family, a branch two levels down: a link, not a branch.
     for member in ("p01", "p21", "b02", "p30"):
@@ -381,15 +382,15 @@ def test_the_creator_badge_shows_once_on_the_creators_own_page(family: Path) -> 
 
 def test_in_numbers_shows_only_what_is_not_zero(family: Path) -> None:
     ivy = text(element(page(family, "people/p10.html"), "data-section", "numbers"))
-    assert re.search(r"Children 2\b", ivy)
+    assert re.search(r"Known children 2\b", ivy)  # Ivy's list is not marked complete
     assert re.search(r"Grandchildren 2\b", ivy)
-    assert "Brothers and sisters 6" in ivy
+    assert "Known brothers and sisters 6" in ivy  # her parents' list is not complete
     assert "Families" not in ivy
     tansy = page(family, "people/p17.html")
     numbers = text(element(tansy, "data-section", "numbers"))
     assert "Children" not in numbers
     assert "Grandchildren" not in numbers
-    assert "Brothers and sisters 1" in numbers
+    assert "Known brothers and sisters 1" in numbers
 
 
 # Everyone
@@ -459,12 +460,12 @@ def test_the_unnamed_partner_is_not_recorded(family: Path) -> None:
 
 def test_the_deceased_keep_their_avatar_and_gain_the_edge(family: Path) -> None:
     html = page(family, "family-tree.html")
-    for person, gender, role in (("a01", "man", "Husband"), ("a02", "woman", "Wife")):
+    for person, gender in (("a01", "man"), ("a02", "woman")):
         row = cards(html, person)[0]
         assert f'data-gender="{gender}"' in opening(row)
         assert f"var(--color-{COLOUR[gender]})" in opening(row)
         assert f"bg-{gender}" in avatar(row)
-        assert role in text(row)
+        assert not ROLE_WORDS.search(text(row)), person  # no role words for anyone (VG-14)
 
 
 def test_the_creator_keeps_the_gold_ring_and_gains_the_edge(family: Path) -> None:
@@ -556,6 +557,259 @@ def test_the_three_colours_pass_non_text_contrast_on_a_card(family: Path) -> Non
     for name in COLOUR.values():
         for ground in ("card", "sand"):
             assert contrast(tokens[name], tokens[ground]) >= 3, (name, ground)
+
+
+# The reviewer's fixes of 2026-11-30 (the second addendum of the 2026-11-30 decision record)
+
+TREE_PAGES = ["family-tree.html", "family-tree/all.html"]
+THIS_YEAR = datetime.now(
+    UTC
+).year  # the build's year; a run across New Year's midnight may fail once
+
+
+def all_family_pages(family: Path) -> list[str]:
+    names = [*TREE_PAGES, "people.html"]
+    names += [f"people/{p.name}" for p in sorted((family / "people").glob("*.html"))]
+    return names
+
+
+def rows(html: str) -> list[str]:
+    """Every person's row on the page, from its opening tag."""
+    out = []
+    for m in re.finditer(r'data-person="([^"]+)"', html):
+        start = html.rfind("<", 0, m.start())
+        out.append(element(html[start:], "data-person", m.group(1)))
+    return out
+
+
+@pytest.mark.parametrize("name", ["family-tree.html", "family-tree/all.html", "people.html"])
+def test_no_role_words_on_any_row(family: Path, name: str) -> None:
+    """Not everyone marries: no "Husband", "Wife", "Son" or "Daughter", living or deceased."""
+    for row in rows(page(family, name)):
+        assert not ROLE_WORDS.search(text(row)), text(row)
+
+
+def test_no_role_words_on_any_person_page(family: Path) -> None:
+    for name in all_family_pages(family)[3:]:
+        for row in rows(page(family, name)):
+            assert not ROLE_WORDS.search(text(row)), (name, text(row))
+
+
+def test_unknown_years_read_years_not_recorded(family: Path) -> None:
+    html = page(family, "family-tree.html")
+    assert "Years not recorded" in text(cards(html, CREATOR)[0])  # living, no year
+    assert "Years not recorded" in text(cards(page(family, "family-tree/all.html"), "b02")[0])
+    assert "Years unknown" not in text(html)
+    assert "1936 to 2001" in text(cards(html, "a06")[0])  # the deceased keep their years
+
+
+def couple(html: str, born_in: str) -> str:
+    return element(html, "data-couple", born_in)
+
+
+@pytest.mark.parametrize("name", TREE_PAGES)
+@pytest.mark.parametrize(
+    ("born_in", "joined", "source"),
+    [
+        ("a01", "a02", None),  # an ancestor's partner joined the family too
+        ("p04", "p05", "Example Hawthorn's family"),
+        ("p08", "p09", "Example Sloe's family"),
+        ("p12", "p13", "Example Willow's family"),
+    ],
+)
+def test_the_born_in_person_is_the_main_card_and_the_partner_joined(
+    family: Path, name: str, born_in: str, joined: str, source: str | None
+) -> None:
+    html = couple(page(family, name), born_in)
+    main = element(html, "data-card", "born-in")
+    attached = element(html, "data-card", "joined")
+    assert f'data-person="{born_in}"' in main
+    assert f'data-person="{joined}"' not in main
+    assert f'data-person="{joined}"' in attached
+    assert "Joined the family" in text(attached)
+    if source:
+        assert f"from {source}" in text(attached)
+    assert "Joined the family" not in text(main)
+
+
+def test_in_a_partners_own_family_they_are_born_in(family: Path) -> None:
+    """Pine joined the Alder family and was born into the Willow family, under his card."""
+    html = page(family, "family-tree/all.html")
+    willow = element(html, "data-family-branch", "willow")
+    assert 'data-person="p33"' in element(couple(willow, "p33"), "data-card", "born-in")
+    assert 'data-person="p34"' in element(couple(willow, "p33"), "data-card", "joined")
+    pine = element(willow, "data-person", "p13")
+    assert 'data-place="born-in"' in opening(pine)
+
+
+def test_a_person_page_marks_the_partner_joined(family: Path) -> None:
+    garnet = element(page(family, "people/p04.html"), "data-section", "couple")
+    assert 'data-person="p05"' in element(garnet, "data-card", "joined")
+    hazel = page(family, "people/p05.html")
+    with_partner = element(hazel, "data-section", "couple")
+    assert 'data-person="p04"' in element(with_partner, "data-card", "born-in")
+    assert 'data-person="p05"' in element(with_partner, "data-card", "joined")
+    assert "Joined Example Alder's family" in text(element(hazel, "data-slot", "card"))
+
+
+def test_everyone_lists_each_partner_with_the_person_they_joined(family: Path) -> None:
+    html = page(family, "people.html")
+    alder = element(html, "data-family", "alder")
+    garnet = element(alder, "data-member", "p04")
+    assert 'href="/people/p05"' in element(garnet, "data-joined", "p05")
+    assert "joined" in text(element(garnet, "data-joined", "p05")).lower()
+    members = re.findall(r'data-member="([^"]+)"', alder)
+    for joined in ("p05", "p09", "a02"):
+        assert joined not in members
+    hawthorn = element(html, "data-family", "hawthorn")
+    assert 'data-member="p05"' in hawthorn  # born into her own family
+
+
+def test_counts_say_known_unless_the_list_is_complete(family: Path) -> None:
+    html = page(family, "family-tree.html")
+    alder = element(html, "id", "alder")
+    counts = [
+        text(c) for c in re.findall(r"<span[^>]*data-count[^>]*>.*?</span>", alder, flags=re.S)
+    ]
+    assert counts[:3] == ["1", "2", "7 known"]  # Alder's list is complete; Cedar's is not
+    assert "More may not be recorded." in text(alder)
+    poppy = text(element(element(html, "data-branch", "p30"), "data-slot", "branch-summary"))
+    assert "1 child" in poppy  # Poppy's list is complete
+    assert "known" not in poppy
+
+
+def test_a_person_page_counts_children_the_same_way(family: Path) -> None:
+    alder = page(family, "people/a01.html")
+    assert "Their children · 2" in text(element(alder, "data-section", "children"))
+    assert "More may not be recorded." not in text(alder)
+    ivy = page(family, "people/p10.html")
+    assert "Their children · 2 known" in text(element(ivy, "data-section", "children"))
+    assert "More may not be recorded." in text(element(ivy, "data-section", "children"))
+    assert "Known children 2" in text(element(ivy, "data-section", "numbers"))
+
+
+def test_birth_years_show_the_actual_and_official_year_and_the_age(family: Path) -> None:
+    html = page(family, "family-tree/all.html")
+    quince = text(cards(html, "p14")[0])
+    assert f"Born 1993 · officially 1994 · turns {THIS_YEAR - 1993} this year" in quince
+    assert f"Born 1968 · turns {THIS_YEAR - 1968} this year" in text(cards(html, "p03")[0])
+    assert "turns" not in text(cards(html, "a06")[0])  # the deceased
+    assert "turns" not in text(cards(html, "a03")[0])  # an estimate
+
+
+NAME_LINK = re.compile(r'<a href="/people/[a-z0-9]+" class="([^"]*font-heading[^"]*)"')
+CONTROL = re.compile(r'<(?:summary\b[^>]*data-slot="branch-summary"|a\b[^>]*(?=>\s*See ))[^>]*>')
+
+
+@pytest.mark.parametrize("name", [*TREE_PAGES, "people/p10.html"])
+def test_name_links_and_branch_controls_are_big_enough_to_tap(family: Path, name: str) -> None:
+    """WCAG 2.2 SC 2.5.8: at least 24 by 24, 44 px tall on phones; the browser measures it."""
+    html = page(family, name)
+    for row in rows(html):
+        for classes in NAME_LINK.findall(row):
+            assert "min-h-11" in classes.split(), classes
+            assert "sm:min-h-6" in classes.split(), classes
+    controls = CONTROL.findall(html) if name in TREE_PAGES else []  # branches are on the tree
+    if name in TREE_PAGES:
+        assert controls
+    for control in controls:
+        assert "min-h-11" in control.split(), control
+        assert "sm:min-h-8" in control.split(), control
+
+
+@pytest.mark.parametrize("name", ["auth/sign-in.html", "auth/not-allowed.html"])
+def test_the_sign_in_pages_name_the_creator(family: Path, name: str) -> None:
+    words = text(page(family, name))
+    assert "the creator of the family tree" in words
+    assert "keeper" not in words.lower()
+
+
+@pytest.mark.parametrize(
+    ("person", "relation"),
+    [
+        ("p09", "Example Rowan's partner"),
+        ("p04", "Example Rowan's father"),
+        ("p05", "Example Rowan's mother"),
+        ("p06", "Example Rowan's sister"),
+        ("a03", "Example Rowan's grandfather"),
+        ("a02", "Example Rowan's great-grandmother"),
+        ("p01", "Example Rowan's uncle"),
+        ("p10", "Example Rowan's aunt"),
+        ("p41", "Example Rowan's parent's sibling"),  # gender not recorded
+        ("a05", "Example Rowan's great-uncle"),
+        ("p21", "Example Rowan's aunt"),  # through the mother's family
+        ("p03", "Example Rowan's cousin"),
+        ("p23", "Example Rowan's cousin"),
+        ("p14", "Example Rowan's cousin once removed"),
+        ("p16", "Example Rowan's cousin twice removed"),
+        ("p51", "Example Rowan's niece"),
+        ("p07", "Example Rowan's sister's partner"),
+        ("p02", "Example Rowan's uncle's partner"),
+        ("p50", "Example Nettle's brother"),  # the partner's own family
+        ("p48", "Example Nettle's father"),
+    ],
+)
+def test_a_person_page_says_how_they_relate_to_the_creator(
+    family: Path, person: str, relation: str
+) -> None:
+    line = element(page(family, f"people/{person}.html"), "data-slot", "relation")
+    assert text(line) == relation
+
+
+@pytest.mark.parametrize("person", [CREATOR, "p35", "p33"])
+def test_no_relation_line_where_none_can_be_worked_out(family: Path, person: str) -> None:
+    assert 'data-slot="relation"' not in page(family, f"people/{person}.html")
+
+
+# The reviewer's second look (2026-11-30)
+
+
+def test_someone_without_a_partner_shows_their_card_without_a_heading(family: Path) -> None:
+    html = page(family, "people/p17.html")  # Tansy, no partner
+    assert "On their own" not in text(html)
+    alone = element(html, "data-section", "couple")
+    assert 'data-person="p17"' in alone
+    assert "<h2" not in alone
+    assert "With their partner" in text(
+        element(page(family, "people/p12.html"), "data-section", "couple")
+    )
+
+
+def test_brothers_and_sisters_are_left_out_when_there_are_none(family: Path) -> None:
+    html = page(family, "people/p51.html")  # Wisteria, an only child
+    assert 'data-section="siblings"' not in html
+    assert "Brothers and sisters" not in text(html)
+
+
+def test_brothers_and_sisters_say_known_unless_the_parents_list_is_complete(family: Path) -> None:
+    ivy = element(page(family, "people/p10.html"), "data-section", "siblings")
+    assert "Brothers and sisters · 6 known" in text(ivy)
+    assert "More may not be recorded." in text(ivy)
+    cedar = element(page(family, "people/a03.html"), "data-section", "siblings")
+    assert "Brothers and sisters · 1" in text(cedar)
+    assert "known" not in text(cedar)
+    numbers = text(element(page(family, "people/a03.html"), "data-section", "numbers"))
+    assert re.search(r"(?<!Known )Brothers and sisters 1\b", numbers)
+
+
+def test_the_family_bar_is_solid_and_sticks_only_below_a_one_row_header(family: Path) -> None:
+    """Under 640 px and from 1024 px the header is one row, 74 and 88 px tall with its 12 px offset
+    (measured); in between it wraps, so the bar scrolls with the page, never hiding under it."""
+    bar = element(page(family, "family-tree.html"), "aria-label", "Families on this page")
+    classes = re.search(r'class="([^"]*)"', bar)
+    assert classes is not None
+    names = classes.group(1).split()
+    for name in ("max-sm:sticky", "max-sm:top-[78px]", "lg:sticky", "lg:top-[96px]"):
+        assert name in names, name
+    # A plain "sticky" would win: the site's stylesheet makes .sticky too, same layer, later.
+    assert "sticky" not in names
+    own, _ = own_and_site_stylesheets(family)
+    assert re.search(r"\.family-bar\{[^}]*background:var\(--color-card\)", own)
+
+
+def test_turns_n_this_year_never_breaks_across_lines(family: Path) -> None:
+    row = unescape(cards(page(family, "family-tree/all.html"), "p03")[0])
+    assert f"turns\u00a0{THIS_YEAR - 1968}\u00a0this\u00a0year" in row
 
 
 # The stylesheet and the build

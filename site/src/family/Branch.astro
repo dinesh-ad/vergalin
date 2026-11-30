@@ -3,7 +3,7 @@
 // with no script). The summary is a calm pill: a caret that turns when open, "<Name>'s family" and the counts. Hover
 // tints it; a click, tap, Enter or Space opens it; /family-tree/all opens every one. Branches nest MAX_DEPTH deep;
 // deeper, a link leads to that person's page, which shows their family in full.
-import { count, descendants, label, person, type Member } from "./model";
+import { childCount, count, descendants, label, person, type Member } from "./model";
 import CoupleCard from "./CoupleCard.astro";
 import Badge from "./ui/badge/Badge.astro";
 
@@ -17,8 +17,9 @@ const kids = member.branch?.length ?? 0;
 const all = descendants(member.id);
 const name = label(person(member.id));
 // w-fit, not w-max: a max-content pill is also its own narrowest width, so a deep branch could not shrink to a phone.
+// 44px tall on phones, 32px on wider screens (WCAG 2.2 SC 2.5.8 asks at least 24).
 const pill =
-  "inline-flex w-fit max-w-full items-center gap-2 rounded-full border border-tree-edge bg-card/80 py-1 ps-2 pe-1.5 text-[13px] text-lead shadow-[0_1px_2px_rgb(60_30_20/0.06)] transition-colors hover:border-tree-gold hover:bg-[#fff8ea]";
+  "inline-flex min-h-11 w-fit max-w-full items-center sm:min-h-8 gap-2 rounded-full border border-tree-edge bg-card/80 py-1 ps-2 pe-1.5 text-[13px] text-lead shadow-[0_1px_2px_rgb(60_30_20/0.06)] transition-colors hover:border-tree-gold hover:bg-[#fff8ea]";
 ---
 
 <div id={`person-${member.id}`} class="scroll-mt-40">
@@ -31,7 +32,7 @@ const pill =
             <path d="M6 3.5 10.5 8 6 12.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
           </svg>
           <span class="font-semibold">{name}'s family</span>
-          <Badge>{count(kids, "child", "children")}</Badge>
+          <Badge>{childCount(kids, member.complete)}</Badge>
           {all > kids && <Badge variant="outline">{all} in all</Badge>}
         </summary>
         <ol class="mt-2 mb-1 ms-[9px] grid gap-2 border-s-2 border-[#e6cf99] ps-3">

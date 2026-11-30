@@ -6,7 +6,7 @@
       "root": {
         "id": "a01", "en": "Example Alder", "ta": null, "gender": "man", "born": 1880, "died": 1950, "approx": true, "photo": null,
         "partner": {"id": "a02", "en": "Example Bryony", "ta": null, "gender": "woman", "born": null, "died": 1955, "approx": false, "photo": null},
-        "birthOrder": true,
+        "birthOrder": true, "childrenComplete": true,
         "children": [
           {
             "id": "a03", "en": "Example Cedar", "ta": null, "gender": "man", "born": 1910, "died": 1980, "approx": true, "photo": null,
@@ -26,8 +26,11 @@
                 "id": "p04", "living": true, "gender": "man", "line": true, "en": "Example Garnet", "born": 1945,
                 "partner": {"id": "p05", "living": true, "gender": "woman", "en": "Example Hazel", "born": 1948, "from": "hawthorn"},
                 "children": [
-                  {"id": "p06", "living": true, "gender": "woman", "en": "Example Laurel", "born": 1972, "partner": {"id": "p07", "living": true, "unnamed": true}},
-                  {"id": "p08", "living": true, "gender": "man", "keeper": true, "creator": true, "en": "Example Rowan", "partner": {"id": "p09", "living": true, "gender": "man", "en": "Example Nettle", "born": 1976}}
+                  {
+                    "id": "p06", "living": true, "gender": "woman", "en": "Example Laurel", "born": 1972, "partner": {"id": "p07", "living": true, "unnamed": true},
+                    "children": [{"id": "p51", "living": true, "gender": "woman", "en": "Example Wisteria", "born": 2005}]
+                  },
+                  {"id": "p08", "living": true, "gender": "man", "keeper": true, "creator": true, "en": "Example Rowan", "partner": {"id": "p09", "living": true, "gender": "man", "en": "Example Nettle", "born": 1976, "from": "sloe"}}
                 ]
               },
               {
@@ -39,7 +42,7 @@
                     "partner": {"id": "p13", "living": true, "gender": "man", "en": "Example Pine", "born": 1969, "from": "willow"},
                     "children": [
                       {
-                        "id": "p14", "living": true, "gender": "woman", "en": "Example Quince", "born": 1994,
+                        "id": "p14", "living": true, "gender": "woman", "en": "Example Quince", "born": 1994, "actualBorn": 1993,
                         "partner": {"id": "p15", "living": true, "gender": "man", "en": "Example Reed", "born": 1993},
                         "children": [
                           {
@@ -100,6 +103,7 @@
           {
             "id": "p30", "living": true, "gender": "woman", "en": "Example Poppy", "born": 1955,
             "partner": {"id": "p31", "living": true, "gender": "man", "en": "Example Quill", "born": 1953},
+            "childrenComplete": true,
             "children": [{"id": "p32", "living": true, "gender": "woman", "en": "Example Rue", "born": 1985}]
           }
         ]
@@ -129,9 +133,21 @@
       "root": {
         "id": "p45", "living": true, "gender": "man", "en": "Example Yew", "born": 1950,
         "partner": {"id": "p46", "living": true, "gender": "man", "en": "Example Sage", "born": 1952},
+        "childrenComplete": true,
         "children": [
           {"id": "p24", "living": true, "gender": "man", "line": true, "en": "Example Lupin", "born": 1976},
           {"id": "p47", "living": true, "gender": "man", "en": "Example Teasel", "born": 1979}
+        ]
+      }
+    },
+    {
+      "id": "sloe", "title": "Example Sloe's family",
+      "root": {
+        "id": "p48", "living": true, "gender": "man", "en": "Example Sloe", "born": 1950,
+        "partner": {"id": "p49", "living": true, "gender": "woman", "en": "Example Teak", "born": 1952},
+        "children": [
+          {"id": "p09", "living": true, "gender": "man", "line": true, "en": "Example Nettle", "born": 1976},
+          {"id": "p50", "living": true, "gender": "man", "en": "Example Umbel", "born": 1979}
         ]
       }
     }

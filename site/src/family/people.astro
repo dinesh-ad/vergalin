@@ -1,10 +1,12 @@
 ---
 // Everyone, two taps from anywhere (docs/decisions/2026-11-30-family-mode-tree-and-person-pages.md): a letter index,
 // then each family by generation, then A to Z. No script, so no search box; the browser's find works on the page.
+// In each family, a generation lists the people born into it; a partner who joined sits under the person they joined,
+// never as a member of that generation (the second addendum).
 import "./family.css";
 import Page from "../layouts/Page.astro";
 import GenderLegend from "./GenderLegend.astro";
-import { creator, familyList, genderOf, genderWords, initial, label, people, type Person, tone } from "./model";
+import { creator, familyList, genderOf, genderWords, initial, label, people, person, type Person, roster, tone } from "./model";
 import Avatar from "./ui/avatar/Avatar.astro";
 import AvatarFallback from "./ui/avatar/AvatarFallback.astro";
 import Badge from "./ui/badge/Badge.astro";
@@ -12,12 +14,9 @@ import Card from "./ui/card/Card.astro";
 
 const all = [...people.values()];
 const byFamily = familyList.map((f) => {
-  const generations = new Map<number, Person[]>();
-  for (const p of all) {
-    const at = p.places.find((x) => x.id === f.id);
-    if (at) generations.set(at.generation, [...(generations.get(at.generation) ?? []), p]);
-  }
-  return { ...f, generations: [...generations.entries()].sort((a, b) => a[0] - b[0]) };
+  const generations = roster(f.id);
+  const size = generations.reduce((n, [, list]) => n + list.reduce((m, x) => m + 1 + x.joined.length, 0), 0);
+  return { ...f, generations, size };
 });
 const named = all.filter((p) => p.name).sort((a, b) => (a.name ?? "").localeCompare(b.name ?? ""));
 const first = (p: Person) => (p.name ?? "").charAt(0).toUpperCase();
@@ -44,19 +43,29 @@ const button = "inline-flex rounded-full px-3.5 py-2 text-[13.5px] font-semibold
 
       <div data-section="by-family" class="mt-6 grid gap-4 min-[1100px]:grid-cols-3">
         {byFamily.map((f) => (
-          <Card class="p-4">
-            <h2 class="mb-3 flex items-center gap-2 text-[22px]">{f.title}<Badge variant="outline">{f.generations.reduce((n, [, list]) => n + list.length, 0)}</Badge></h2>
+          <Card class="p-4" data-family={f.id}>
+            <h2 class="mb-3 flex items-center gap-2 text-[22px]">{f.title}<Badge variant="outline">{f.size}</Badge></h2>
             {f.generations.map(([n, list]) => (
               <div class="mb-3">
                 <h3 class={heading}>Generation {n}</h3>
-                <ul class="flex flex-wrap gap-1.5">
-                  {list.map((p) => (
-                    <li>
-                      <a href={`/people/${p.id}`} class={chip}>
-                        <Avatar tone={tone(p)} size="sm"><AvatarFallback>{initial(p)}</AvatarFallback></Avatar>
-                        <span class={p.unnamed ? "italic" : ""}>{label(p)}</span>
-                        <span class="sr-only">{genderWords[genderOf(p)]}</span>
+                <ul class="flex flex-wrap items-start gap-1.5">
+                  {list.map((m) => (
+                    <li data-member={m.id} class="grid gap-1">
+                      <a href={`/people/${m.id}`} class={chip}>
+                        <Avatar tone={tone(person(m.id))} size="sm"><AvatarFallback>{initial(person(m.id))}</AvatarFallback></Avatar>
+                        <span class={person(m.id).unnamed ? "italic" : ""}>{label(person(m.id))}</span>
+                        <span class="sr-only">{genderWords[genderOf(person(m.id))]}</span>
                       </a>
+                      {m.joined.map((j) => (
+                        <ul class="ms-5"><li data-joined={j}>
+                          <a href={`/people/${j}`} class={`${chip} border-dashed bg-card/60 text-[13px]`}>
+                            <Avatar tone={tone(person(j))} size="sm"><AvatarFallback>{initial(person(j))}</AvatarFallback></Avatar>
+                            <span class={person(j).unnamed ? "italic" : ""}>{label(person(j))}</span>
+                            <span class="sr-only">{genderWords[genderOf(person(j))]}</span>
+                            <span class="rounded-full bg-sand/70 px-1.5 text-[11px] font-semibold text-lead">joined</span>
+                          </a>
+                        </li></ul>
+                      ))}
                     </li>
                   ))}
                 </ul>
@@ -74,7 +83,7 @@ const button = "inline-flex rounded-full px-3.5 py-2 text-[13.5px] font-semibold
               <h3 class="mb-1.5 border-b border-tree-edge pb-1 font-heading text-[20px] font-semibold text-tree-tag">{l}</h3>
               <ul class="grid gap-1">
                 {named.filter((p) => first(p) === l).map((p) => (
-                  <li><a href={`/people/${p.id}`} class="text-[15px] text-ink no-underline hover:underline">{p.name}</a> <span class="text-[12.5px] text-muted">{p.years}</span></li>
+                  <li><a href={`/people/${p.id}`} class="inline-flex min-h-6 items-center text-[15px] text-ink no-underline hover:underline">{p.name}</a> <span class="text-[12.5px] text-muted">{p.years}</span></li>
                 ))}
               </ul>
             </div>

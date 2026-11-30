@@ -1,10 +1,11 @@
 ---
 // One person as a row inside a card (docs/decisions/2026-11-30-family-mode-tree-and-person-pages.md): the avatar's
-// initial, the name as a link to their page, the role and years, then badges: the creator's line, and in a couple the
-// family a partner comes from. The creator's row is larger and reads "Creator of the family tree". An unnamed person
-// reads by relationship, "<Name>'s partner". The row's left edge and the avatar's ring show the gender by colour (teal
-// for a man, red for a woman, stone when not recorded), with the words for screen readers; only the deceased read
-// "Husband", "Wife", "Son" or "Daughter".
+// initial, the name as a link to their page, the years, then badges: the creator's line, and for a partner who joined
+// the family, "Joined the family" and the family they come from. The creator's row is larger and reads "Creator of the
+// family tree". An unnamed person reads by relationship, "<Name>'s partner". The row's left edge and the avatar's ring
+// show the gender by colour and shape, with the words for screen readers. No role words: not everyone marries, so no
+// one reads "Husband", "Wife", "Son" or "Daughter" (the second addendum). Name links are 44px tall on phones and at
+// least 24px elsewhere (WCAG 2.2 SC 2.5.8).
 import { creator, fromHref, genderOf, genderWords, initial, label, onLine, person, tone } from "./model";
 import Avatar from "./ui/avatar/Avatar.astro";
 import AvatarFallback from "./ui/avatar/AvatarFallback.astro";
@@ -12,7 +13,7 @@ import Badge from "./ui/badge/Badge.astro";
 
 interface Props {
   id: string;
-  place: "couple" | "child";
+  place: "born-in" | "joined";
   context?: "tree" | "person"; // where a "from <family>" badge leads: the tree, or the family root's page
   quiet?: boolean; // leave out the creator's badge
 }
@@ -20,17 +21,8 @@ interface Props {
 const { id, place, context = "tree", quiet = false } = Astro.props;
 const p = person(id);
 const name = label(p);
-const role = p.former
-  ? "Former partner"
-  : p.gender && !p.living
-    ? place === "couple"
-      ? p.gender === "woman"
-        ? "Wife"
-        : "Husband"
-      : p.gender === "woman"
-        ? "Daughter"
-        : "Son"
-    : null;
+const role = p.former ? "Former partner" : null;
+const joined = place === "joined";
 const gender = genderOf(p);
 const edge = {
   man: "shadow-[inset_4px_0_0_var(--color-kaveri)]",
@@ -38,10 +30,11 @@ const edge = {
   none: "shadow-[inset_4px_0_0_var(--color-unrecorded)]",
 }[gender];
 const meta = [role, p.years].filter(Boolean).join(" · ");
-const from = place === "couple" ? p.from : null;
+const from = joined ? p.from : null;
 const line = onLine(id);
 const link =
-  "rounded-sm text-ink no-underline decoration-tree-gold decoration-2 underline-offset-4 hover:underline focus-visible:underline";
+  "inline-flex min-h-11 items-center rounded-sm text-ink no-underline decoration-tree-gold decoration-2 underline-offset-4 hover:underline focus-visible:underline sm:min-h-6";
+const chip = "inline-flex min-h-6 items-center rounded-full border px-2 text-[11.5px] font-semibold";
 ---
 
 {
@@ -56,20 +49,19 @@ const link =
       </div>
     </div>
   ) : (
-    <div data-person={p.id} data-gender={gender} class={`flex items-center gap-3 px-3 py-2.5 ${edge}`}>
-      <Avatar tone={tone(p)}><AvatarFallback>{initial(p)}</AvatarFallback></Avatar>
+    <div data-person={p.id} data-gender={gender} data-place={place} class={`flex items-center gap-3 px-3 ${joined ? "py-2" : "py-2.5"} ${edge}`}>
+      <Avatar tone={tone(p)} size={joined ? "sm" : "default"}><AvatarFallback>{initial(p)}</AvatarFallback></Avatar>
       <div class="flex min-w-0 flex-1 flex-col gap-0.5">
-        <a href={`/people/${p.id}`} class={`font-heading text-[16.5px] leading-tight font-semibold ${link} ${p.unnamed ? "text-lead italic" : ""}`}>{name}</a>
+        <a href={`/people/${p.id}`} class={`font-heading leading-tight font-semibold ${joined ? "text-[15px]" : "text-[16.5px]"} ${link} ${p.unnamed ? "text-lead italic" : ""}`}>{name}</a>
         <span class="sr-only">{genderWords[gender]}</span>
-        {(meta || line || from) && (
-          <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-[12.5px] text-muted">
-            {meta && <span>{meta}</span>}
-            {line && creator && <Badge variant="line">{creator.name}'s line</Badge>}
-            {from && (
-              <a href={fromHref(from.id, context)} class="rounded-full border border-border bg-card/70 px-2 py-0.5 text-[11.5px] font-semibold text-kaveri no-underline hover:border-kaveri/50 hover:bg-man">from {from.title}</a>
-            )}
-          </div>
-        )}
+        <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-[12.5px] text-muted">
+          {meta && <span>{meta}</span>}
+          {line && creator && <Badge variant="line">{creator.name}'s line</Badge>}
+          {joined && <span class={`${chip} border-tree-edge bg-sand/60 text-lead`}>Joined the family</span>}
+          {from && (
+            <a href={fromHref(from.id, context)} class={`${chip} border-border bg-card/70 text-kaveri no-underline hover:border-kaveri/50 hover:bg-man`}>from {from.title}</a>
+          )}
+        </div>
       </div>
     </div>
   )
