@@ -141,9 +141,10 @@ def test_the_heading_and_description_are_family_modes(family: Path, public: Path
     )
 
 
-def test_the_family_bar_lists_every_family_in_order(family: Path) -> None:
+def test_the_family_bar_lists_only_the_top_level_families(family: Path) -> None:
+    """A family is top level when it holds the creator or one of the creator's ancestors."""
     bar = element(page(family, "family-tree.html"), "aria-label", "Families on this page")
-    assert re.findall(r'href="#([a-z-]+)"', bar) == [f["id"] for f in tree()]
+    assert re.findall(r'href="#([a-z-]+)"', bar) == ["alder", "hawthorn"]
     assert "sticky" in bar
 
 
@@ -174,7 +175,8 @@ def test_every_other_member_with_children_has_a_closed_branch_with_counts(family
     assert "Example Ivy's family" in summary
     assert "2 children" in summary
     assert "6 in all" in summary  # Olive, Umber, Quince, Tansy, Sorrel, Thyme
-    for member in ("p01", "p21", "b02", "p30", "p35"):
+    # Yarrow (p35) is in Willow's family, a branch two levels down: a link, not a branch.
+    for member in ("p01", "p21", "b02", "p30"):
         assert element(html, "data-branch", member)
 
 
@@ -220,20 +222,64 @@ def test_a_partner_shows_the_family_they_come_from(family: Path) -> None:
     )
 
 
-def test_every_join_is_listed_and_links_to_its_couple(family: Path) -> None:
+def test_every_join_between_top_level_families_is_listed_and_links_to_its_couple(
+    family: Path,
+) -> None:
     html = page(family, "family-tree.html")
-    willow = element(html, "id", "willow")
-    joins = re.findall(r'<a href="([^"]+)"[^>]*data-join[^>]*>(.*?)</a>', willow, flags=re.S)
-    assert [text(t) for _, t in joins] == [
-        "Joins Example Alder's family at Example Olive and Example Pine",
-        "Joins Example Alder's family at Example Kale and Example Cress",
+    hawthorn = element(html, "id", "hawthorn")
+    joins = re.findall(r'<a href="([^"]+)"[^>]*data-join[^>]*>(.*?)</a>', hawthorn, flags=re.S)
+    assert [(href, text(t)) for href, t in joins] == [
+        ("#person-p04", "Joins Example Alder's family at Example Garnet and Example Hazel")
     ]
-    # Olive's couple sits in Ivy's closed branch, so its link opens the page with every branch
-    # open; Kale's couple is on the page as it opens.
-    assert [href for href, _ in joins] == ["/family-tree/all#person-p12", "#person-p19"]
-    assert 'id="person-p12"' in page(family, "family-tree/all.html")
-    yew = element(html, "id", "yew")
-    assert "Joins Example Hawthorn's family at Example Kestrel and Example Lupin" in text(yew)
+    assert text(html).count("Joins ") == 1
+
+
+def test_a_partners_own_family_opens_as_a_branch_under_their_card(family: Path) -> None:
+    """Willow's and Yew's families hold no one on the creator's line, so each opens, closed, under
+    the card of the partner who comes from it, not as a section with a "Joins" line."""
+    html = page(family, "family-tree.html")
+    assert 'id="willow"' not in html
+    assert 'id="yew"' not in html
+    olive = element(html, "id", "person-p12")  # Olive and Pine, in Ivy's branch
+    willow = element(olive, "data-family-branch", "willow")
+    assert not re.search(r"\bopen\b", willow[: willow.index(">")])
+    summary = text(element(willow, "data-slot", "branch-summary"))
+    assert "Example Willow's family" in summary
+    assert "8 people" in summary
+    assert html.count('data-family-branch="willow"') == 1
+    kestrel = element(html, "id", "person-p23")  # Kestrel and Lupin, in Iris's branch
+    assert 'data-family-branch="yew"' in kestrel
+
+
+def test_a_second_partner_from_the_same_family_links_to_its_branch(family: Path) -> None:
+    kale = element(page(family, "family-tree.html"), "id", "person-p19")  # Kale and Cress
+    links = re.findall(
+        r'<a href="/family-tree/all#family-willow"[^>]*>(.*?)</a>', kale, flags=re.S
+    )
+    assert [text(t) for t in links] == ["See Example Willow's family"]
+    assert 'id="family-willow"' in page(family, "family-tree/all.html")
+
+
+def test_a_family_branch_keeps_the_nesting_rule(family: Path) -> None:
+    """Pine's family opens two levels down, so Yarrow's children would be a fourth: a link."""
+    willow = element(page(family, "family-tree/all.html"), "data-family-branch", "willow")
+    assert 'data-branch="p35"' not in willow
+    links = re.findall(r'<a href="/people/p35"[^>]*>(.*?)</a>', willow, flags=re.S)
+    assert "See Example Yarrow's family" in [text(t) for t in links]
+
+
+def test_a_from_badge_links_to_the_family_or_its_roots_page(family: Path) -> None:
+    tree = page(family, "family-tree.html")
+    pine = cards(element(tree, "id", "person-p12"), "p13")[0]
+    assert re.search(r'<a href="/people/p33"[^>]*>\s*from Example Willow&#39;s family', pine)
+    hazel = cards(element(tree, "id", "alder"), "p05")[0]
+    assert re.search(
+        r'<a href="/family-tree#hawthorn"[^>]*>\s*from Example Hawthorn&#39;s family', hazel
+    )
+    olive = element(page(family, "people/p12.html"), "data-section", "couple")
+    assert re.search(r'<a href="/people/p33"[^>]*>\s*from Example Willow&#39;s family', olive)
+    garnet = element(page(family, "people/p04.html"), "data-section", "couple")
+    assert re.search(r'<a href="/people/b01"[^>]*>\s*from Example Hawthorn&#39;s family', garnet)
 
 
 def test_the_all_page_opens_every_branch_and_links_back(family: Path) -> None:
@@ -272,6 +318,14 @@ def test_a_person_page_has_a_breadcrumb_and_the_ways_on(family: Path) -> None:
     assert re.search(r'<a href="/family-tree/all#person-p12"[^>]*>See in the tree</a>', html)
     assert re.search(r'<a href="/people"[^>]*>Everyone</a>', html)
     assert "Back to Example Rowan" not in text(page(family, f"people/{CREATOR}.html"))
+
+
+def test_a_breadcrumb_leads_to_a_branch_familys_branch(family: Path) -> None:
+    """Yarrow's family is a branch under Pine's card, not a section, so the breadcrumb opens it."""
+    crumbs = element(page(family, "people/p35.html"), "aria-label", "Breadcrumb")
+    assert re.search(
+        r'<a href="/family-tree/all#family-willow"[^>]*>Example Willow&#39;s family</a>', crumbs
+    )
 
 
 def test_a_person_page_shows_parents_couple_children_and_siblings(family: Path) -> None:

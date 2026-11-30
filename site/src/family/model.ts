@@ -68,6 +68,17 @@ export interface Member {
   partner: string | null;
   branch: Member[] | null; // their children, in a fold
   more: boolean; // children too deep to nest: a link to their page instead
+  family: FamilyBranch | null; // the partner's own family, when it is not a top-level section
+  familyLink: { id: string; title: string } | null; // that family, already opened under an earlier partner
+}
+
+/** A family that is not top level, opened under the card of the partner who comes from it. */
+export interface FamilyBranch {
+  id: string;
+  title: string;
+  size: number;
+  root: { id: string; partner: string | null };
+  children: Member[];
 }
 
 export interface Generation {
@@ -250,18 +261,75 @@ export function descendants(id: string): number {
 export const count = (n: number, one: string, many: string): string =>
   `${n} ${n === 1 ? one : many}`;
 
-function member(e: Entry, followed: boolean, depth: number): Member {
+/** Who is in each family, by id. */
+const membersOf = (f: Family): Set<string> =>
+  new Set((f.root ? entries(f.root) : []).map((e) => e.id as string));
+
+/** A family is top level when it holds the creator or one of the creator's ancestors; so is one that no partner comes
+ * from, so that no family is ever lost. Any other family opens under the card of a partner who comes from it. */
+const named = new Set(
+  tree.flatMap((f) => (f.root ? entries(f.root) : [])).flatMap((e) => (e.from ? [e.from] : [])),
+);
+export const topLevel = tree.filter(
+  (f) => [...membersOf(f)].some((id) => onLine(id) || id === creator?.id) || !named.has(f.id),
+);
+const isTop = (id: string): boolean => topLevel.some((f) => f.id === id);
+
+/** The tree page's state while it is built: which family branches are placed, and which are being built. */
+interface Build {
+  placed: Set<string>;
+  building: Set<string>;
+}
+
+function familyBranch(id: string, depth: number, build: Build): FamilyBranch | null {
+  const f = tree.find((x) => x.id === id);
+  if (f?.root?.id === undefined || build.building.has(id)) return null;
+  build.placed.add(id);
+  build.building.add(id);
+  const root = f.root;
+  const children = (root.children ?? []).map((k) => member(k, false, depth + 1, build));
+  build.building.delete(id);
+  return {
+    id,
+    title: f.title,
+    size: membersOf(f).size,
+    root: { id: root.id as string, partner: shown(root.partner)?.id ?? null },
+    children,
+  };
+}
+
+function member(e: Entry, followed: boolean, depth: number, build: Build): Member {
+  const partner = shown(e.partner);
+  const from = partner?.from && !isTop(partner.from) ? partner.from : null;
+  const first = from !== null && !build.placed.has(from);
+  const source = from ? tree.find((f) => f.id === from) : undefined;
+  // The family first: on the page it sits under the partner's card, above the member's own children.
+  const family = first && from ? familyBranch(from, depth + 1, build) : null;
   const kids = followed ? [] : (e.children ?? []);
   const nest = kids.length > 0 && depth < MAX_DEPTH;
   return {
     id: e.id as string,
-    partner: shown(e.partner)?.id ?? null,
-    branch: nest ? kids.map((k) => member(k, false, depth + 1)) : null,
+    partner: partner?.id ?? null,
+    branch: nest ? kids.map((k) => member(k, false, depth + 1, build)) : null,
     more: kids.length > 0 && !nest,
+    family,
+    familyLink: !first && source ? { id: source.id, title: source.title } : null,
   };
 }
 
-function generations(root: Entry): Generation[] {
+/** Where a family is on the tree: its section, or its branch on the page with every branch open. */
+export function familyHref(familyId: string): string {
+  return isTop(familyId) ? `/family-tree#${familyId}` : `/family-tree/all#family-${familyId}`;
+}
+
+/** Where a family's root is, for a "from <family>" badge: the family on the tree page, or its root's own page. */
+export function fromHref(familyId: string, context: "tree" | "person"): string {
+  const root = tree.find((f) => f.id === familyId)?.root?.id;
+  if (context === "tree" && isTop(familyId)) return `/family-tree#${familyId}`;
+  return root ? `/people/${root}` : `/family-tree#${familyId}`;
+}
+
+function generations(root: Entry, build: Build): Generation[] {
   const out: Generation[] = [];
   let level: Entry[] = [root];
   let parent: Entry | null = null;
@@ -276,7 +344,7 @@ function generations(root: Entry): Generation[] {
     const words = parent?.birthOrder ? "their children, oldest first" : "their children";
     out.push({
       label: number === 1 ? "Generation 1" : `Generation ${number} · ${words}`,
-      members: level.map((e) => member(e, e === next, 0)),
+      members: level.map((e) => member(e, e === next, 0, build)),
     });
     if (next === undefined) break;
     parent = next;
@@ -290,7 +358,10 @@ function locate(views: FamilyView[], id: string): { anchor: string; closed: bool
   const find = (list: Member[], closed: boolean): { anchor: string; closed: boolean } | null => {
     for (const m of list) {
       if (m.id === id || m.partner === id) return { anchor: `person-${m.id}`, closed };
-      const inner = m.branch ? find(m.branch, true) : null;
+      const f = m.family;
+      if (f && (f.root.id === id || f.root.partner === id))
+        return { anchor: `person-${f.root.id}`, closed: true };
+      const inner = (f ? find(f.children, true) : null) ?? (m.branch ? find(m.branch, true) : null);
       if (inner) return inner;
     }
     return null;
@@ -304,11 +375,12 @@ function locate(views: FamilyView[], id: string): { anchor: string; closed: bool
 }
 
 export function families(): FamilyView[] {
-  const views: FamilyView[] = tree.map((f) => ({
+  const build: Build = { placed: new Set(), building: new Set() };
+  const views: FamilyView[] = topLevel.map((f) => ({
     id: f.id,
     title: f.title,
     note: f.note ?? null,
-    generations: f.root ? generations(f.root) : [],
+    generations: f.root ? generations(f.root, build) : [],
     joins: [],
   }));
   // Every couple whose partner comes from another family is a join of that family, in the data's order.

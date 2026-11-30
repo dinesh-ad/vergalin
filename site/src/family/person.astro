@@ -6,7 +6,7 @@
 import "./family.css";
 import Page from "../layouts/Page.astro";
 import CoupleCard from "./CoupleCard.astro";
-import { creator, grandchildren, initial, label, onLine, people, person, siblings, treeAnchor } from "./model";
+import { creator, familyHref, grandchildren, initial, label, onLine, people, person, siblings, treeAnchor } from "./model";
 import Avatar from "./ui/avatar/Avatar.astro";
 import AvatarFallback from "./ui/avatar/AvatarFallback.astro";
 import Badge from "./ui/badge/Badge.astro";
@@ -46,7 +46,7 @@ const crumb = "text-muted no-underline hover:text-ink hover:underline";
         <BreadcrumbList>
           <BreadcrumbItem><a href="/family-tree" class={crumb}>Family tree</a></BreadcrumbItem>
           {home && <BreadcrumbSeparator />}
-          {home && <BreadcrumbItem><a href={`/family-tree#${home.id}`} class={crumb}>{home.title}</a></BreadcrumbItem>}
+          {home && <BreadcrumbItem><a href={familyHref(home.id)} class={crumb}>{home.title}</a></BreadcrumbItem>}
           {home && <BreadcrumbSeparator />}
           {home && <BreadcrumbItem><span aria-current="page" class="font-semibold text-ink">Generation {home.generation}</span></BreadcrumbItem>}
         </BreadcrumbList>
@@ -78,20 +78,20 @@ const crumb = "text-muted no-underline hover:text-ink hover:underline";
           <section aria-labelledby="parents" data-section="parents">
             <h2 id="parents" class={heading}>Parents</h2>
             {p.parents.length > 0 ? (
-              <CoupleCard id={p.parents[0] as string} partner={p.parents[1] ?? null} />
+              <CoupleCard context="person" id={p.parents[0] as string} partner={p.parents[1] ?? null} />
             ) : (
               <p class="rounded-xl border border-dashed border-[#cdbfa6] bg-card/50 px-3 py-2.5 text-[13.5px] text-muted">Not recorded yet.</p>
             )}
           </section>
           <section aria-labelledby="couple" data-section="couple">
             <h2 id="couple" class={heading}>{p.partners.length > 0 ? "With their partner" : "On their own"}</h2>
-            <CoupleCard id={p.id} partner={p.partners[0] ?? null} />
+            <CoupleCard context="person" id={p.id} partner={p.partners[0] ?? null} />
           </section>
           <section aria-labelledby="children" data-section="children">
             <h2 id="children" class={heading}>Children <Badge class="tracking-normal normal-case">{p.children.length}</Badge></h2>
             {p.children.length > 0 ? (
               <ol class="grid gap-2 sm:grid-cols-2">
-                {p.children.map((c) => <li><CoupleCard id={c} partner={person(c).partners[0] ?? null} /></li>)}
+                {p.children.map((c) => <li><CoupleCard context="person" id={c} partner={person(c).partners[0] ?? null} /></li>)}
               </ol>
             ) : (
               <p class="text-[13.5px] text-muted">None recorded.</p>
@@ -102,7 +102,7 @@ const crumb = "text-muted no-underline hover:text-ink hover:underline";
           <section aria-labelledby="siblings" data-section="siblings">
             <h2 id="siblings" class={heading}>Brothers and sisters <Badge class="tracking-normal normal-case">{brothers.length}</Badge></h2>
             {brothers.length > 0 ? (
-              <ol class="grid gap-2">{brothers.map((s) => <li><CoupleCard id={s} partner={null} /></li>)}</ol>
+              <ol class="grid gap-2">{brothers.map((s) => <li><CoupleCard context="person" id={s} partner={null} /></li>)}</ol>
             ) : (
               <p class="text-[13.5px] text-muted">None recorded.</p>
             )}

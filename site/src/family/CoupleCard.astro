@@ -9,9 +9,10 @@ import Card from "./ui/card/Card.astro";
 interface Props {
   id: string;
   partner: string | null;
+  context?: "tree" | "person";
 }
 
-const { id, partner } = Astro.props;
+const { id, partner, context = "tree" } = Astro.props;
 const ids = partner ? [id, partner] : [id];
 const tone = ids.some((x) => person(x).creator) ? "creator" : ids.some(onLine) ? "line" : "default";
 const sign = [
@@ -25,12 +26,12 @@ const sign = [
   {
     partner ? (
       <ul aria-label="Couple">
-        <li><PersonRow id={id} place="couple" /></li>
+        <li><PersonRow id={id} place="couple" context={context} /></li>
         <li aria-hidden="true" class={sign}><MarriageSign /></li>
-        <li><PersonRow id={partner} place="couple" /></li>
+        <li><PersonRow id={partner} place="couple" context={context} /></li>
       </ul>
     ) : (
-      <PersonRow id={id} place="child" />
+      <PersonRow id={id} place="child" context={context} />
     )
   }
 </Card>
