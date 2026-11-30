@@ -1,0 +1,27 @@
+---
+// Copied by hand from bejamas/ui (MIT, 2025 Bejamas Group sp. z o. o.), packages/registry/src/ui/breadcrumb/BreadcrumbSeparator.astro,
+// commit efdae3c3d2576149b3c1db3631473ad2a1f09f04, on 2026-11-30. Changed: the import of cn from this site's @/lib/utils; the default separator, a slash in place of upstream's icon set.
+import { cn } from "@/lib/utils";
+import type { HTMLAttributes } from "astro/types";
+
+interface Props extends HTMLAttributes<"li"> {
+  class?: string;
+}
+
+const {
+  class: className = "",
+  ...rest
+} = Astro.props as Props;
+---
+
+<li
+  {...rest}
+  role="presentation"
+  aria-hidden="true"
+  data-slot="breadcrumb-separator"
+  class={cn("cn-breadcrumb-separator", className)}
+>
+  <slot>
+    /
+  </slot>
+</li>

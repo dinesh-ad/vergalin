@@ -1,0 +1,30 @@
+---
+// Copied by hand from bejamas/ui (MIT, 2025 Bejamas Group sp. z o. o.), packages/registry/src/ui/separator/Separator.astro,
+// commit efdae3c3d2576149b3c1db3631473ad2a1f09f04, on 2026-11-30. Changed: the import of cn from this site's @/lib/utils; the upstream doc block (its previews link outside sites).
+import { cn } from "@/lib/utils";
+
+const {
+  class: className = "",
+  orientation = "horizontal",
+  decorative = true,
+  "data-slot": dataSlot = "separator",
+  ...props
+} = Astro.props;
+---
+
+<div
+  data-slot={dataSlot}
+  data-orientation={orientation}
+  data-horizontal={orientation === "horizontal" ? "" : undefined}
+  data-vertical={orientation === "vertical" ? "" : undefined}
+  aria-orientation={orientation}
+  aria-hidden={decorative ? "true" : undefined}
+  class={cn(
+    "cn-separator",
+    orientation === "vertical" ? "cn-separator-vertical" : "cn-separator-horizontal",
+    "shrink-0",
+    className,
+  )}
+  {...props}
+>
+</div>

@@ -1,0 +1,67 @@
+---
+// Copied by hand from bejamas/ui (MIT, 2025 Bejamas Group sp. z o. o.), packages/registry/src/ui/badge/Badge.astro,
+// commit efdae3c3d2576149b3c1db3631473ad2a1f09f04, on 2026-11-30. Changed: the import of cn from this site's @/lib/utils; the upstream doc block (its previews link outside sites);
+// a span only (no `as`), so no type suppression is needed.
+import type { HTMLAttributes } from "astro/types";
+import { cva } from "class-variance-authority";
+import { cn } from "@/lib/utils";
+
+type BadgeOwnProps = {
+  variant?: "default" | "secondary" | "destructive" | "outline";
+  class?: string;
+  shape?: "default" | "pill";
+  size?: "default" | "sm";
+};
+
+export type Props = HTMLAttributes<"span"> & BadgeOwnProps;
+
+const {
+  variant = "default",
+  class: className = "",
+  shape = "default",
+  size = "default",
+  ...props
+} = Astro.props as Props;
+
+const badgeVariants = cva(
+  [
+    "inline-flex w-fit shrink-0 items-center justify-center whitespace-nowrap overflow-hidden transition-[color,box-shadow]",
+    "gap-1 [&>svg]:pointer-events-none",
+  ],
+  {
+    variants: {
+      variant: {
+        default: "cn-badge-variant-default",
+        secondary: "cn-badge-variant-secondary",
+        destructive: "cn-badge-variant-destructive",
+        outline: "cn-badge-variant-outline",
+      },
+      shape: {
+        default: "rounded-xs",
+        pill: "rounded-full",
+      },
+      size: {
+        default: "text-sm h-6",
+        sm: "text-xs h-5",
+      },
+    },
+    defaultVariants: {
+      variant: "default",
+      shape: "default",
+      size: "default",
+    },
+  },
+);
+
+const classes = cn(badgeVariants({ variant, shape, size, className }));
+---
+
+<span
+  data-slot="badge"
+  data-variant={variant}
+  data-size={size}
+  class={cn("cn-badge", classes)}
+  {...props}
+>
+  <slot />
+</span>

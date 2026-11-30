@@ -1,0 +1,27 @@
+---
+// Copied by hand from bejamas/ui (MIT, 2025 Bejamas Group sp. z o. o.), packages/registry/src/ui/avatar/AvatarFallback.astro,
+// commit efdae3c3d2576149b3c1db3631473ad2a1f09f04, on 2026-11-30. Changed: the import of cn from this site's @/lib/utils.
+import { cn } from "@/lib/utils";
+import type { HTMLAttributes } from "astro/types";
+
+interface Props extends HTMLAttributes<"span"> {
+  class?: string;
+}
+
+const {
+  class: className = "",
+  ...rest
+} = Astro.props as Props;
+---
+
+<span
+  {...rest}
+  data-slot="avatar-fallback"
+  class={cn(
+    "cn-avatar-fallback",
+    "absolute inset-0 flex size-full items-center justify-center",
+    className,
+  )}
+>
+  <slot />
+</span>

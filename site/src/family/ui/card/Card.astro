@@ -1,0 +1,44 @@
+---
+// Copied by hand from bejamas/ui (MIT, 2025 Bejamas Group sp. z o. o.), packages/registry/src/ui/card/Card.astro,
+// commit efdae3c3d2576149b3c1db3631473ad2a1f09f04, on 2026-11-30. Changed: the import of cn from this site's @/lib/utils; the upstream doc block (its previews link outside sites).
+import { cva } from "class-variance-authority";
+import { cn } from "@/lib/utils";
+import type { HTMLAttributes } from "astro/types";
+
+type CardVariant = "default" | "ghost";
+
+interface Props extends HTMLAttributes<"div"> {
+  variant?: CardVariant;
+  class?: string;
+}
+
+const {
+  class: className = "",
+  variant = "default",
+  ...rest
+} = Astro.props as Props;
+
+const cardVariants = cva(
+  "group/card flex flex-col overflow-clip [&:has(>_[data-slot=card-media]:first-child_img)]:pt-0",
+  {
+    variants: {
+      variant: {
+        default: "",
+        ghost: "cn-card-variant-ghost data-[variant=ghost]",
+      },
+    },
+    defaultVariants: {
+      variant: "default",
+    },
+  },
+);
+---
+
+<div
+  {...rest}
+  data-slot="card"
+  data-variant={variant}
+  class={cn("cn-card", cardVariants({ variant }), className)}
+>
+  <slot />
+</div>

@@ -51,6 +51,13 @@ path = ["site/src/components/ui/Card.astro", "site/src/components/ui/button.ts"]
 SPDX-FileCopyrightText = "2023 shadcn"
 SPDX-License-Identifier = "MIT"
 
+# bejamas/ui's Card, Badge, Avatar, Separator and Breadcrumb, copied by hand into family mode's components at commit
+# efdae3c3d2576149b3c1db3631473ad2a1f09f04 on 2026-11-30, then restyled; each file's header says what changed.
+[[annotations]]
+path = "site/src/family/ui/**"
+SPDX-FileCopyrightText = "2025 Bejamas Group sp. z o. o."
+SPDX-License-Identifier = "MIT"
+
 # Google's "G" mark, from Google's sign-in assets, for family mode's Google button only
 # (docs/decisions/2026-11-29-family-sign-in-pages.md).
 [[annotations]]

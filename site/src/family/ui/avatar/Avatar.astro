@@ -1,0 +1,32 @@
+---
+// Copied by hand from bejamas/ui (MIT, 2025 Bejamas Group sp. z o. o.), packages/registry/src/ui/avatar/Avatar.astro,
+// commit efdae3c3d2576149b3c1db3631473ad2a1f09f04, on 2026-11-30. Changed: the import of cn from this site's @/lib/utils; the upstream doc block (its previews link outside sites).
+import { cn } from "@/lib/utils";
+import type { HTMLAttributes } from "astro/types";
+
+interface Props extends HTMLAttributes<"span"> {
+  class?: string;
+  size?: "default" | "sm" | "lg";
+}
+
+const {
+  class: className = "",
+  size = "default",
+  ...rest
+} = Astro.props as Props;
+---
+
+<span
+  {...rest}
+  data-slot="avatar"
+  data-size={size}
+  class={cn(
+    "cn-avatar",
+    "group/avatar relative flex shrink-0 select-none",
+    "after:absolute after:inset-0",
+    "z-1",
+    className,
+  )}
+>
+  <slot />
+</span>
