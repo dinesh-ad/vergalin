@@ -1,8 +1,12 @@
 ---
-// One person, or a couple, as one card. A couple is a list labelled "Couple" with the marriage sign between the two
-// rows, as on the public tree. The card is lifted for the creator's line and gold for the creator.
+// One person, or a couple (the second addendum of docs/decisions/2026-11-30-family-mode-tree-and-person-pages.md).
+// The person born into the family is the main card on the thread; their partner, who joined it, is an attached card
+// below: indented, lighter, with "Joined the family" and the family they come from. Kinship diagrams draw a
+// partnership apart from a blood tie, and descendancy charts keep the descendant as the entry with the spouse attached;
+// this does the same. A couple is a list labelled "Couple"; the main card is lifted for the creator's line and gold for
+// the creator.
 import MarriageSign from "../components/MarriageSign.astro";
-import { onLine, person } from "./model";
+import { bornIn, onLine, person } from "./model";
 import PersonRow from "./PersonRow.astro";
 import Card from "./ui/card/Card.astro";
 
@@ -14,25 +18,25 @@ interface Props {
 }
 
 const { id, partner, context = "tree", quiet = false } = Astro.props;
-const ids = partner ? [id, partner] : [id];
-const tone = ids.some((x) => person(x).creator) ? "creator" : ids.some(onLine) ? "line" : "default";
-const sign = [
-  "flex h-4 items-center gap-2 px-3 text-tree-tag",
-  "before:flex-1 before:border-t before:border-dashed before:border-[#e1c98f] before:content-['']",
-  "after:flex-1 after:border-t after:border-dashed after:border-[#e1c98f] after:content-['']",
-].join(" ");
+const [main, joined] = partner ? bornIn(id, partner) : [id, null];
+const tone = person(main).creator ? "creator" : onLine(main) ? "line" : "default";
 ---
 
-<Card tone={tone}>
-  {
-    partner ? (
-      <ul aria-label="Couple">
-        <li><PersonRow id={id} place="couple" context={context} quiet={quiet} /></li>
-        <li aria-hidden="true" class={sign}><MarriageSign /></li>
-        <li><PersonRow id={partner} place="couple" context={context} quiet={quiet} /></li>
-      </ul>
-    ) : (
-      <PersonRow id={id} place="child" context={context} quiet={quiet} />
-    )
-  }
-</Card>
+{
+  joined ? (
+    <ul aria-label="Couple" data-couple={main} class="grid">
+      <li data-card="born-in">
+        <Card tone={tone}><PersonRow id={main} place="born-in" context={context} quiet={quiet} /></Card>
+      </li>
+      <li data-card="joined" class="relative ms-8 mt-2 sm:ms-11">
+        <span aria-hidden="true" class="absolute -top-2 -left-[19px] h-[26px] border-l-2 border-dashed border-[#e1c98f]" />
+        <span aria-hidden="true" class="absolute top-[13px] -left-[29px] grid size-[22px] place-items-center rounded-full bg-card text-tree-tag ring-1 ring-[#e1c98f]"><MarriageSign class="h-[9px] w-[15px]" /></span>
+        <Card tone="joined"><PersonRow id={joined} place="joined" context={context} quiet={quiet} /></Card>
+      </li>
+    </ul>
+  ) : (
+    <div data-card="born-in">
+      <Card tone={tone}><PersonRow id={main} place="born-in" context={context} quiet={quiet} /></Card>
+    </div>
+  )
+}

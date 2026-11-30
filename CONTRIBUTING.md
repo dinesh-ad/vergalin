@@ -145,7 +145,11 @@ the tree page (through the `@tree-page` alias in `astro.config.mjs`), `/family-t
   a child in one and a partner with `from` in another, carries one id in both;
 - `"creator": true` on exactly one person, who never changes (the public format's `keeper` stands in until then);
 - `from` on any partner, any number of times. A family holding the creator or an ancestor is a section, and `from`
-  on a partner is a join listed there; any other family opens as a branch under the first partner from it;
+  on a partner is a join listed there; any other family opens as a branch under the first partner from it. The
+  entry is born into its family and its `partner` joined it;
+- `actualBorn` beside `born` where the actual birth year differs from the official one: cards show both, and the
+  living's "turns N this year" comes from the actual year and the build's year, so a yearly build moves it on;
+- `"childrenComplete": true` on an entry whose child list is complete; without it counts say "known";
 - `gender` on a living person may be `"man"` or `"woman"`, or absent: absent shows the neutral colour, "not
   recorded". One person's two entries agree on it. Family mode colours and shapes each card by it (the addendum of
   the decision record above). Public data never gives a living person a gender: the rules above and

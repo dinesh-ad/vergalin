@@ -42,7 +42,7 @@ const dot =
         <a href="/people" class={`${action} bg-card text-ink ring-1 ring-tree-edge hover:ring-tree-gold`}>Everyone</a>
         {creator && <a href={`/people/${creator.id}`} class={`${action} text-temple hover:bg-accent`}>Start from {creator.name}</a>}
       </p>
-      <nav aria-label="Families on this page" class="family-bar glass sticky top-[78px] z-10 mt-3 flex flex-wrap gap-1 rounded-[22px] p-1.5 sm:top-[96px]">
+      <nav aria-label="Families on this page" class="family-bar glass z-10 mt-3 flex flex-wrap gap-1 rounded-[22px] p-1.5 max-sm:sticky max-sm:top-[78px] lg:sticky lg:top-[96px]">
         {views.map(({ id, title }) => (
           <a href={`#${id}`} class={`${action} shrink-0 bg-card/70 text-ink ring-1 ring-tree-edge hover:bg-[#fff8ea] hover:ring-tree-gold`}>{title}</a>
         ))}
@@ -64,10 +64,11 @@ const dot =
               <ol>
                 {family.generations.map((generation) => (
                   <li class={dot}>
-                    <p class="mb-2 flex items-center gap-2 text-xs font-semibold tracking-widest text-muted uppercase">
+                    <p class="mb-2 flex flex-wrap items-center gap-2 text-xs font-semibold tracking-widest text-muted uppercase">
                       {generation.label}
-                      <Badge class="tracking-normal normal-case">{generation.members.length}</Badge>
+                      <Badge class="tracking-normal normal-case"><span data-count>{generation.complete === false ? `${generation.members.length} known` : generation.members.length}</span></Badge>
                     </p>
+                    {generation.complete === false && <p class="-mt-1 mb-2 text-[12.5px] text-muted">More may not be recorded.</p>}
                     <ol class="grid gap-2">
                       {generation.members.map((member) => (
                         <li><Branch member={member} open={all} /></li>

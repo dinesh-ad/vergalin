@@ -82,3 +82,34 @@ The design and its numbers: the addendum of
   its colour and shape (`::test_the_colour_legend_names_the_three`).
 - Each of the three colours has at least 3:1 against a card and against sand
   (`::test_the_three_colours_pass_non_text_contrast_on_a_card`).
+
+## The review of the live site (family mode)
+
+The design, its sources and its numbers: the second addendum of
+[docs/decisions/2026-11-30-family-mode-tree-and-person-pages.md](decisions/2026-11-30-family-mode-tree-and-person-pages.md).
+
+- No row on any family page reads "Husband", "Wife", "Son" or "Daughter"
+  (`::test_no_role_words_on_any_row`, `::test_no_role_words_on_any_person_page`); unknown years read "Years not
+  recorded" (`::test_unknown_years_read_years_not_recorded`).
+- The person born into a family is the main card and their partner an attached card with "Joined the family" and
+  their family, on both tree pages, in a partner's own family, on person pages and on Everyone
+  (`::test_the_born_in_person_is_the_main_card_and_the_partner_joined`, `::test_in_a_partners_own_family_they_are_born_in`,
+  `::test_a_person_page_marks_the_partner_joined`, `::test_everyone_lists_each_partner_with_the_person_they_joined`).
+- A child count says "known" unless the list is marked complete, in generation headings, branch pills, person pages
+  and "In numbers"; brothers and sisters follow the parents' list and are left out when there are none
+  (`::test_counts_say_known_unless_the_list_is_complete`, `::test_a_person_page_counts_children_the_same_way`,
+  `::test_brothers_and_sisters_are_left_out_when_there_are_none`,
+  `::test_brothers_and_sisters_say_known_unless_the_parents_list_is_complete`).
+- A card shows the actual birth year, the official one where it differs, and "turns N this year" on one line for the
+  living with an exact year (`::test_birth_years_show_the_actual_and_official_year_and_the_age`,
+  `::test_turns_n_this_year_never_breaks_across_lines`).
+- Name links and branch controls are 44 px tall on phones and at least 24 px elsewhere
+  (`::test_name_links_and_branch_controls_are_big_enough_to_tap`; the browser measurement is in the record).
+- The sign-in pages name the creator, never the keeper (`::test_the_sign_in_pages_name_the_creator`).
+- A person page says how the person relates to the creator, by blood, through the creator's partner, or as a partner,
+  and says nothing where nothing can be worked out (`::test_a_person_page_says_how_they_relate_to_the_creator`,
+  `::test_no_relation_line_where_none_can_be_worked_out`).
+- A person without a partner has no "On their own" heading
+  (`::test_someone_without_a_partner_shows_their_card_without_a_heading`).
+- The family bar is solid and sticks only below a one-row header
+  (`::test_the_family_bar_is_solid_and_sticks_only_below_a_one_row_header`).

@@ -7,19 +7,21 @@ import { cn } from "@/lib/utils";
 import type { HTMLAttributes } from "astro/types";
 
 interface Props extends HTMLAttributes<"div"> {
-  tone?: "default" | "line" | "creator";
+  tone?: "default" | "line" | "creator" | "joined";
   class?: string;
 }
 
 const { class: className = "", tone = "default", ...rest } = Astro.props as Props;
 
-// The creator's line is lifted with a gold ring; the creator's card is the site's gold keeper card.
+// The creator's line is lifted with a gold ring; the creator's card is the site's gold keeper card; a partner who
+// joined the family has a lighter, flatter card, attached under the person they joined.
 const cardVariants = cva("flex flex-col overflow-hidden rounded-2xl border", {
   variants: {
     tone: {
       default: "border-tree-edge bg-card shadow-[0_1px_2px_rgb(60_30_20/0.06),0_10px_24px_-20px_rgb(60_30_20/0.45)]",
       line: "border-tree-gold/70 bg-card shadow-[0_0_0_3px_rgb(240_199_102/0.22),0_12px_28px_-20px_rgb(120_80_20/0.5)]",
       creator: "keeper-card border-transparent",
+      joined: "border-dashed border-[#d9c7a3] bg-card/60",
     },
   },
   defaultVariants: { tone: "default" },

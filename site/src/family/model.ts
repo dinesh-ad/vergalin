@@ -11,8 +11,12 @@
 // - Every other member with children gets a branch, nested at most three deep; deeper, a link leads to that
 //   person's page.
 // - A former partner shows only with their consent, as on the public tree; without it, they are left out entirely.
-// - Anyone may have a gender, "man" or "woman"; without one it is "not recorded". Each shows by colour, with words
-//   for screen readers; only the deceased read "Husband", "Wife", "Son" or "Daughter".
+// - Anyone may have a gender, "man" or "woman"; without one it is "not recorded". Each shows by colour and ring
+//   shape, with words for screen readers. No one reads "Husband", "Wife", "Son" or "Daughter": not everyone marries.
+// - An entry is born into its family; its partner joined it. A family's child list is complete only where the data
+//   says "childrenComplete"; otherwise its children are the known ones.
+// - "born" is the official year; "actualBorn", only where the actual year differs. Ages come from the actual year and
+//   the build's year, so a yearly build moves them on.
 
 import data from "@tree-data";
 
@@ -21,6 +25,7 @@ interface Entry {
   en?: string | null;
   gender?: string;
   born?: number | null;
+  actualBorn?: number;
   died?: number | null;
   approx?: boolean;
   living?: boolean;
@@ -29,6 +34,7 @@ interface Entry {
   creator?: boolean;
   from?: string;
   birthOrder?: boolean;
+  childrenComplete?: boolean;
   unnamed?: boolean;
   former?: boolean;
   consent?: boolean;
@@ -57,12 +63,14 @@ export interface Person {
   unnamed: boolean;
   former: boolean; // a former partner, shown with their consent
   gender: "man" | "woman" | null; // null: not recorded
-  years: string; // "Born 1948", "About 1910 to 1980", "Years unknown", or ""
+  years: string; // "Born 1948 · turns 78 this year", "About 1910 to 1980" or "Years not recorded"
   parents: string[];
   partners: string[];
   children: string[];
   from: { id: string; title: string } | null; // the family a partner comes from
   places: Place[]; // each family the person is in, with their generation there
+  joined: { partner: string; family: { id: string; title: string } }[]; // each family they joined, and with whom
+  lists: boolean[]; // for each couple holding their children: is that child list complete?
 }
 
 export interface Member {
@@ -70,6 +78,7 @@ export interface Member {
   partner: string | null;
   branch: Member[] | null; // their children, in a fold
   more: boolean; // children too deep to nest: a link to their page instead
+  complete: boolean; // the data says their child list is complete
   family: FamilyBranch | null; // the partner's own family, when it is not a top-level section
   familyLink: { id: string; title: string } | null; // that family, already opened under an earlier partner
 }
@@ -86,6 +95,7 @@ export interface FamilyBranch {
 export interface Generation {
   label: string;
   members: Member[];
+  complete: boolean | null; // the parents' child list is complete; null for the first generation
 }
 
 export interface Join {
@@ -103,17 +113,37 @@ export interface FamilyView {
 
 export const MAX_DEPTH = 3; // nested branches; a fourth becomes a link to the person's page
 
+/** The year the site is built: ages are worked out from it, so the yearly build moves them on. */
+export const THIS_YEAR = new Date().getUTCFullYear();
+
 const tree = data.families as Family[];
 export const familyList = tree.map((f) => ({ id: f.id, title: f.title }));
 export const people = new Map<string, Person>();
 
+const NOT_RECORDED = "Years not recorded";
+
+/** The years as a card shows them: the actual birth year first, the official one where it differs, and for the
+ * living with an exact year, the age they turn this year. */
 function years(e: Entry): string {
-  if (e.unnamed) return "";
-  if (e.living) return e.born ? `Born ${e.born}` : "";
-  const known = [e.born, e.died].filter((y) => y != null).map(String);
+  const born = e.actualBorn ?? e.born ?? null;
+  const official =
+    e.actualBorn != null && e.born != null && e.actualBorn !== e.born
+      ? `officially ${e.born}`
+      : null;
+  if (e.living) {
+    if (born === null) return NOT_RECORDED;
+    // No-break spaces keep "turns N this year" on one line.
+    const age = e.approx ? null : `turns\u00a0${THIS_YEAR - born}\u00a0this\u00a0year`;
+    return [`${e.approx ? "Born about" : "Born"} ${born}`, official, age]
+      .filter(Boolean)
+      .join(" · ");
+  }
+  const known = [born, e.died ?? null].filter((y) => y !== null).map(String);
   const text = known.length === 2 ? `${known[0]} to ${known[1]}` : known[0];
-  if (text === undefined) return "Years unknown";
-  return e.approx ? `About ${text}` : text;
+  if (text === undefined) return NOT_RECORDED;
+  return [e.approx ? `About ${text}` : text, official ? `born ${official}` : null]
+    .filter(Boolean)
+    .join(" · ");
 }
 
 function add(list: string[], id: string): void {
@@ -141,6 +171,8 @@ function record(e: Entry, family: Family, generation: number): Person {
       children: [],
       from: null,
       places: [],
+      joined: [],
+      lists: [],
     };
     people.set(e.id, p);
   }
@@ -165,7 +197,11 @@ function walk(e: Entry, family: Family, generation: number, parents: string[]): 
   if (partner) {
     add(p.partners, partner.id);
     add(partner.partners, p.id);
+    if (!partner.joined.some((j) => j.partner === p.id))
+      partner.joined.push({ partner: p.id, family: { id: family.id, title: family.title } });
   }
+  if (e.children?.length || e.childrenComplete)
+    for (const q of partner ? [p, partner] : [p]) q.lists.push(e.childrenComplete === true);
   const couple = partner ? [p.id, partner.id] : [p.id];
   for (const child of e.children ?? []) {
     walk(child, family, generation + 1, couple);
@@ -281,6 +317,35 @@ export function descendants(id: string): number {
 export const count = (n: number, one: string, many: string): string =>
   `${n} ${n === 1 ? one : many}`;
 
+/** Whether a person's children are all recorded: every couple holding them says its list is complete. GEDCOM 7 keeps
+ * "none" apart from "unknown" the same way; without the mark, the children shown are the known ones. */
+export const childrenComplete = (p: Person): boolean =>
+  p.lists.length > 0 && p.lists.every(Boolean);
+
+/** "2 children" for a complete list, else "2 known children". */
+export const childCount = (n: number, complete: boolean): string =>
+  complete ? count(n, "child", "children") : count(n, "known child", "known children");
+
+/** A couple as [born into the family, joined it]: the one who joined is the data's partner. */
+export function bornIn(a: string, b: string): [string, string] {
+  return person(a).joined.some((j) => j.partner === b) ? [b, a] : [a, b];
+}
+
+/** A family's members by generation for Everyone: each born into it, with the partners who joined them. */
+export function roster(familyId: string): [number, { id: string; joined: string[] }[]][] {
+  const f = tree.find((x) => x.id === familyId);
+  const out = new Map<number, { id: string; joined: string[] }[]>();
+  const visit = (e: Entry, generation: number): void => {
+    const partner = shown(e.partner);
+    const list = out.get(generation) ?? [];
+    list.push({ id: e.id as string, joined: partner?.id ? [partner.id] : [] });
+    out.set(generation, list);
+    for (const c of e.children ?? []) visit(c, generation + 1);
+  };
+  if (f?.root) visit(f.root, 1);
+  return [...out.entries()].sort((x, y) => x[0] - y[0]);
+}
+
 /** Who is in each family, by id. */
 const membersOf = (f: Family): Set<string> =>
   new Set((f.root ? entries(f.root) : []).map((e) => e.id as string));
@@ -332,6 +397,7 @@ function member(e: Entry, followed: boolean, depth: number, build: Build): Membe
     partner: partner?.id ?? null,
     branch: nest ? kids.map((k) => member(k, false, depth + 1, build)) : null,
     more: kids.length > 0 && !nest,
+    complete: e.childrenComplete === true,
     family,
     familyLink: !first && source ? { id: source.id, title: source.title } : null,
   };
@@ -365,6 +431,7 @@ function generations(root: Entry, build: Build): Generation[] {
     out.push({
       label: number === 1 ? "Generation 1" : `Generation ${number} · ${words}`,
       members: level.map((e) => member(e, e === next, 0, build)),
+      complete: parent === null ? null : parent.childrenComplete === true,
     });
     if (next === undefined) break;
     parent = next;

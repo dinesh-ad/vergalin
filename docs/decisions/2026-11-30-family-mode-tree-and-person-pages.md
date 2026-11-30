@@ -193,3 +193,83 @@ shape, which Chromium's achromatopsia simulation shows clearly.
 - A new kind of person (another gender word, say) needs a colour and a shape of its own, its hidden words and its
   legend entry: a reviewed change to this addendum.
 - The rules and their tests: [docs/invariants.md](../invariants.md), "Men, women and not recorded".
+
+## Second addendum (2026-11-30): the review of the live site
+
+### Context
+
+The reviewer checked the live family site signed in and found seven things to fix, then four more on a second look:
+role words on cards, no way to tell who was born into a family from who joined it, child counts that claimed more
+than the data knows, birth years and ages, small tap targets, "keeper" on the sign-in pages, person pages that did not
+say how someone relates to the creator, an "On their own" heading, an empty "Brothers and sisters", a see-through
+family bar that slid under the header, and an age that broke across two lines.
+
+### Research (read 2026-11-30)
+
+- **Blood and marriage.** "kinship terminologies distinguish between relatives by blood and marriage"
+  ([Kinship terminology](https://en.wikipedia.org/wiki/Kinship_terminology)). In a family-history chart, "Spouses'
+  names join children's names and nuclear families of parents and children branch off to grandchildren", and "a
+  descendant chart, which depicts all the descendants of an individual, will be narrowest at the top"
+  ([Family tree](https://en.wikipedia.org/wiki/Family_tree)). No page read says in so many words how a chart draws a
+  partnership apart from descent; the design below follows the reviewer's description of that convention, and
+  WikiTree's help on descendant charts refused the fetch, so it is not cited.
+- **Child counts.** GEDCOM 7 (FamilySearch GEDCOM 7.0.18,
+  [specification](https://gedcom.io/specifications/FamilySearchGEDCOMv7.html)):
+  - in its family attributes, a family's `NCHI` is "The number of children that belong to this family", and in its
+    individual attributes, a person's is "The number of children that this person is known to be the parent of (all
+    marriages)";
+  - "An assertion that an event did not occur should be encoded using the NO structure" (3.3.1), and "Unlike events,
+    the presence of an attribute is sufficient to assert the attribute applied to the individual" (3.3.2).
+  - The specification has no sentence telling "no children" from "unknown" for `NCHI`. The reading here: a count is
+    a claim only when the data makes it, as an `NCHI` would; without one, the children shown are the known ones.
+- **Tap targets.** WCAG 2.2 SC 2.5.8: "The size of the target for pointer inputs is at least 24 by 24 CSS pixels,
+  except when:", among them "Inline": "The target is in a sentence or its size is otherwise constrained by the
+  line-height of non-target text;" ([2.5.8](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html)).
+- **Cousins.** "A cousin is a relative who is the child of a parent's sibling; this is more specifically referred to
+  as a first cousin", and "The removal is the difference between the number of generations from each cousin to the
+  common ancestor" ([Cousin](https://en.wikipedia.org/wiki/Cousin)).
+
+### Decision
+
+- **No role words.** No one reads "Husband", "Wife", "Son" or "Daughter", living or not: not everyone marries, and the
+  colours and ring shapes already say man or woman. "Former partner" stays. Years that are not known read "Years not
+  recorded"; the deceased keep their years.
+- **Born in, or joined.** In the data an entry is born into its family and its `partner` joined it, the ancestors'
+  partners included. The person born in is the main card on the thread; the partner is an attached card below it,
+  indented, lighter and smaller, joined by the marriage sign, with "Joined the family" and "from <family>" when known.
+  The same holds on the all-open page, inside a partner's own family (where they are the main card), on person pages
+  ("With their partner", and "Joined <family>" on the page of someone who joined) and on Everyone, where each partner
+  sits under the person they joined, never as a member of that generation. The line badge stays on the creator's
+  ancestors only.
+- **Counts.** `"childrenComplete": true` on the entry holding the children says the list is complete: "Their children
+  · 6", "6 children". Without it the count says "known" ("Their children · 1 known", "1 known child") with a quiet
+  "More may not be recorded." Generation headings, branch pills, person pages and "In numbers" follow it, and
+  "Brothers and sisters" follows the parents' list; the section is left out when there are none, as Children is.
+- **Years and ages.** `born` is the official year and `actualBorn` the actual one where they differ, as the owner's
+  family records keep them: "Born 1993 · officially 1994" (made-up years, from the test fixture). The living with an exact year add "turns N this year",
+  from the actual year and the build's UTC year, with no-break spaces so it never splits; the private deploy rebuilds
+  the site each 1 January so ages move on.
+- **Tap targets.** Name links are 44 px tall on phones and at least 24 px elsewhere; branch pills and "See" links 44
+  px on phones and 32 px from 640 px; "from" badges, breadcrumbs and the A to Z links at least 24 px. Measured in
+  Chromium (HeadlessChrome 156.0.8078.4) at 390 and 1440 on every family page: none under 24 px and no overflow.
+- **Sign-in pages** name "the creator of the family tree".
+- **How a person relates to the creator** (`site/src/family/kinship.ts`): the nearest common ancestor and the
+  generations from each side give parent, grandparent, child, sibling, nephew or niece, uncle or aunt with their
+  "great-" and "grand-" forms, and cousins by degree and removal ("cousin once removed"). An unrecorded gender takes
+  the neutral word ("parent's sibling"). The creator's partner reads "<creator>'s partner"; someone with no blood tie
+  to the creator relates to the creator's partner ("<partner>'s brother"); a partner of either side reads "<X>'s
+  <relation>'s partner"; where nothing can be worked out, the page says nothing.
+- **No "On their own".** A person without a partner shows their card with no heading.
+- **The family bar** keeps the glass rim and shadow on a solid card background, so the cards under it never show
+  through. It sticks only where the header is one row: 4 px below it under 640 px and 8 px below it from 1024 px
+  (measured after scrolling, at eight widths). In between the header wraps to two rows, so the bar scrolls with the
+  page instead of hiding under it. Only `max-sm:sticky` and `lg:sticky` are used: the site's stylesheet makes
+  `.sticky` too, in the same layer and later, so a plain `sticky` would win over a breakpoint's `static`.
+
+### Consequences
+
+- Family data may carry `actualBorn` and `childrenComplete` (CONTRIBUTING.md, "Build settings"); the public format
+  carries neither.
+- A child list says "known" until the data says it is complete, so marking a list complete is a deliberate act.
+- Ages are right for the year the site was built in; without a yearly build they would stop moving on.
+- The rules and their tests: [docs/invariants.md](../invariants.md), "The review of the live site".
