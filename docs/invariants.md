@@ -20,8 +20,8 @@ This file starts with family mode's tree (2026-11-30); the older rules are in CO
 
 ## Family mode's tree page
 
-- The heading is "Our family tree", the description names every family, and the family bar lists every family in the
-  data's order (`::test_the_heading_and_description_are_family_modes`, `::test_the_family_bar_lists_every_family_in_order`).
+- The heading is "Our family tree" and the description names every family
+  (`::test_the_heading_and_description_are_family_modes`).
 - A skip link leads to the families (`::test_a_skip_link_leads_to_the_families`).
 - The generations follow the creator's ancestors, even where an elder had several children
   (`::test_the_generations_follow_the_creators_line_where_an_elder_had_two_children`).
@@ -34,8 +34,14 @@ This file starts with family mode's tree (2026-11-30); the older rules are in CO
   (`::test_the_creator_card_and_never_the_keepers_words`).
 - Only the creator's ancestors carry the line badge (`::test_the_line_badge_is_on_the_creators_ancestors_only`).
 - A partner shows the family they come from (`::test_a_partner_shows_the_family_they_come_from`).
-- Every couple where a family joins is listed, with a link that reaches it, on `/family-tree/all` when it sits in a
-  closed branch (`::test_every_join_is_listed_and_links_to_its_couple`).
+- Only families holding the creator or an ancestor (or no partner's family) are sections in the bar; every couple
+  where one joins another is listed, with a link that reaches it (`::test_the_family_bar_lists_only_the_top_level_families`,
+  `::test_every_join_between_top_level_families_is_listed_and_links_to_its_couple`).
+- Any other family opens once, closed, under the card of the first partner from it, keeping the nesting rule; a later
+  partner links to it; a "from" badge and a breadcrumb lead to where it is (`::test_a_partners_own_family_opens_as_a_branch_under_their_card`,
+  `::test_a_second_partner_from_the_same_family_links_to_its_branch`, `::test_a_family_branch_keeps_the_nesting_rule`,
+  `::test_a_from_badge_links_to_the_family_or_its_roots_page`, `::test_a_breadcrumb_leads_to_a_branch_familys_branch`).
+- The family bar wraps, never scrolling sideways (`::test_the_family_bar_wraps_rather_than_scrolling_sideways`).
 - `/family-tree/all` opens every branch and links back (`::test_the_all_page_opens_every_branch_and_links_back`).
 - No page names a former partner without consent (`::test_no_page_names_a_former_partner_without_consent`).
 
@@ -45,8 +51,10 @@ This file starts with family mode's tree (2026-11-30); the older rules are in CO
 - A person page has a breadcrumb, "Back to <creator>" except on the creator's own, "See in the tree" and Everyone;
   then parents, the couple, children, and brothers and sisters (`::test_a_person_page_has_a_breadcrumb_and_the_ways_on`,
   `::test_a_person_page_shows_parents_couple_children_and_siblings`).
-- "In numbers" shows Children, Grandchildren, and Brothers and sisters, each only when not zero
-  (`::test_in_numbers_shows_only_what_is_not_zero`).
+- "In numbers" shows Children, Grandchildren, and Brothers and sisters, each only when not zero, and an empty
+  Children section is left out (`::test_in_numbers_shows_only_what_is_not_zero`, `::test_an_empty_children_section_is_left_out`).
+- On the creator's own page "Creator of the family tree" shows once
+  (`::test_the_creator_badge_shows_once_on_the_creators_own_page`).
 - Everyone lists each person once by family and generation, every named person from A to Z, and each letter of its
   index has its section (`::test_everyone_lists_each_person_once_with_a_working_letter_index`).
 - A family build passes the built-site check (`::test_the_family_build_passes_the_built_site_check`).

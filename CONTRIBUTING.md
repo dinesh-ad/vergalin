@@ -144,7 +144,8 @@ the tree page (through the `@tree-page` alias in `astro.config.mjs`), `/family-t
 - an `id` on everyone, the living too: stable and never reused, since addresses use it. One person in two families,
   a child in one and a partner with `from` in another, carries one id in both;
 - `"creator": true` on exactly one person, who never changes (the public format's `keeper` stands in until then);
-- `from` on any partner, any number of times: each is a join of that family, listed on its section.
+- `from` on any partner, any number of times. A family holding the creator or an ancestor is a section, and `from`
+  on a partner is a join listed there; any other family opens as a branch under the first partner from it.
 
 Family mode's stylesheet, `site/src/family/family.css`, names each folder it scans and keeps the site's layers; a new
 folder under `site/src/family/` needs its own `@source` line. The rules and their tests: [docs/invariants.md](docs/invariants.md).

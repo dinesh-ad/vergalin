@@ -74,8 +74,18 @@ The site runs no script and its policy forbids one. The public build must not ch
     branches may come later.
   - An unnamed person reads by relationship: "<Name>'s partner", never husband or wife.
   - The heading is "Our family tree".
-- **The family bar** lists every family in the data and stays under the header. A family that joins at any couple
-  lists each join, with a link to that couple.
+- **Top-level families and family branches** (after the maintainer's local check):
+  - A family is a section of its own when it holds the creator or one of the creator's ancestors, or when no partner
+    comes from it, so none is ever lost.
+  - Any other family, such as the one a partner comes from, opens as a closed branch under that partner's card. It
+    shows its people count, its root couple and children, its own branches, and the same nesting rule.
+  - A later partner from the same family links to that branch.
+  - Only top-level families have a section, a place in the family bar, and "Joins …" lines with a link to the couple.
+  - A "from" badge leads to the family's section, or else to the family root's page; on person pages, always to the
+    root's page.
+- **The family bar** stays under the header and wraps onto a second line on phones, so no family is cut off.
+- **Person pages** leave out an empty Children section, and on the creator's own page "Creator of the family tree"
+  shows once, in the header card.
 - **Components:** bejamas/ui's five CSS-only components, copied by hand at commit
   `efdae3c3d2576149b3c1db3631473ad2a1f09f04` into `site/src/family/ui/` and restyled. Each file says what changed.
   `REUSE.toml` records their MIT licence. No package is added.
@@ -97,7 +107,8 @@ The site runs no script and its policy forbids one. The public build must not ch
   a private list kept outside every repository, like its allow list; the pages stay as they are.
 - **Ids that last:** addresses use ids, so ids must never change or be reused. The private data's own checks enforce
   that.
-- **Any number of families joining at any couple:** joins are already a list.
+- **Any number of families joining at any couple:** joins are a list, and a family off the creator's line opens
+  where its partner is.
 - **A Tamil tree page:** it would need `ta` on the living in the private data, its own words for the generations, and
   a family-mode answer for `/ta/family-tree`, which public mode redirects to `/family-tree`.
 
