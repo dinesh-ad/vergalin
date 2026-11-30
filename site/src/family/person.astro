@@ -6,7 +6,8 @@
 import "./family.css";
 import Page from "../layouts/Page.astro";
 import CoupleCard from "./CoupleCard.astro";
-import { creator, familyHref, grandchildren, initial, label, onLine, people, person, siblings, treeAnchor } from "./model";
+import GenderLegend from "./GenderLegend.astro";
+import { creator, familyHref, genderOf, genderWords, grandchildren, initial, label, onLine, people, person, siblings, tone, treeAnchor } from "./model";
 import Avatar from "./ui/avatar/Avatar.astro";
 import AvatarFallback from "./ui/avatar/AvatarFallback.astro";
 import Badge from "./ui/badge/Badge.astro";
@@ -25,7 +26,6 @@ export function getStaticPaths() {
 const { id } = Astro.params as { id: string };
 const p = person(id);
 const name = label(p);
-const tone = p.creator ? "creator" : !p.living ? (p.gender ?? "unknown") : p.unnamed ? "unknown" : "living";
 const brothers = siblings(p);
 const anchor = treeAnchor(p.id);
 const home = p.places[0];
@@ -54,11 +54,12 @@ const crumb = "text-muted no-underline hover:text-ink hover:underline";
 
       <Card tone={p.creator ? "creator" : onLine(p.id) ? "line" : "default"} class="mt-4">
         <CardContent class="flex flex-wrap items-center gap-4">
-          <Avatar tone={tone} size="lg"><AvatarFallback>{initial(p)}</AvatarFallback></Avatar>
+          <Avatar tone={tone(p)} size="lg"><AvatarFallback>{initial(p)}</AvatarFallback></Avatar>
           <div class="flex min-w-0 flex-1 flex-col gap-1.5">
             {p.creator && <Badge variant="creator" class="self-start">Creator of the family tree</Badge>}
             <h1 class={`hero-title text-[clamp(30px,2.6vw+1.2rem,48px)] leading-[1.08] ${p.unnamed ? "italic" : ""}`}>{name}</h1>
             <div class="flex flex-wrap items-center gap-1.5 text-[13.5px] text-muted">
+              <span class="sr-only">{genderWords[genderOf(p)]}</span>
               {p.years && <span class="me-1">{p.years}</span>}
               {onLine(p.id) && creator && <Badge variant="line">{creator.name}'s line</Badge>}
               {p.places.map((x) => <Badge variant="outline">{x.title} · generation {x.generation}</Badge>)}
@@ -120,6 +121,7 @@ const crumb = "text-muted no-underline hover:text-ink hover:underline";
           )}
         </aside>
       </div>
+      <div class="mt-10"><GenderLegend /></div>
     </div>
   </div>
 </Page>

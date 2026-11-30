@@ -11,6 +11,8 @@
 // - Every other member with children gets a branch, nested at most three deep; deeper, a link leads to that
 //   person's page.
 // - A former partner shows only with their consent, as on the public tree; without it, they are left out entirely.
+// - Anyone may have a gender, "man" or "woman"; without one it is "not recorded". Each shows by colour, with words
+//   for screen readers; only the deceased read "Husband", "Wife", "Son" or "Daughter".
 
 import data from "@tree-data";
 
@@ -54,7 +56,7 @@ export interface Person {
   creator: boolean;
   unnamed: boolean;
   former: boolean; // a former partner, shown with their consent
-  gender: "man" | "woman" | null; // the deceased only
+  gender: "man" | "woman" | null; // null: not recorded
   years: string; // "Born 1948", "About 1910 to 1980", "Years unknown", or ""
   parents: string[];
   partners: string[];
@@ -143,6 +145,7 @@ function record(e: Entry, family: Family, generation: number): Person {
     people.set(e.id, p);
   }
   if (e.creator) p.creator = true;
+  if (p.gender === null && (e.gender === "man" || e.gender === "woman")) p.gender = e.gender;
   if (e.from) {
     const source = tree.find((f) => f.id === e.from);
     if (source === undefined)
@@ -214,6 +217,23 @@ if (creator) climb(creator.id);
 export const onLine = (id: string): boolean => ancestors.has(id);
 
 /** The words for an unnamed person, by relationship: never husband or wife (the owner's decision). */
+export type Gender = "man" | "woman" | "none";
+export const genderOf = (p: Person): Gender => p.gender ?? "none";
+export const genderWords: Record<Gender, string> = {
+  man: "man",
+  woman: "woman",
+  none: "gender not recorded",
+};
+
+// The avatar's look: the creator's gold; the deceased's tinted fill; the living's sand with a ring in their colour; a
+// dashed ring for someone whose gender is not recorded.
+export type Tone = "creator" | "man" | "woman" | "living-man" | "living-woman" | "unrecorded";
+export function tone(p: Person): Tone {
+  if (p.creator) return "creator";
+  if (p.gender === null) return "unrecorded";
+  return p.living ? `living-${p.gender}` : p.gender;
+}
+
 export function label(p: Person): string {
   if (p.name) return p.name;
   if (!p.unnamed) return "Name unknown";

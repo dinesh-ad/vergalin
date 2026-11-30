@@ -1,34 +1,38 @@
 ---
 // Copied by hand from bejamas/ui (MIT, 2025 Bejamas Group sp. z o. o.), packages/registry/src/ui/avatar/Avatar.astro,
 // commit efdae3c3d2576149b3c1db3631473ad2a1f09f04, on 2026-11-30. Changed: the import of cn from this site's @/lib/utils; the upstream doc block (its previews link outside sites).
-// Restyled for the site on 2026-11-30: its colours, fonts and depth, in place of upstream's cn-* theme classes.
+// Restyled for the site on 2026-11-30: its colours, fonts and depth, in place of upstream's cn-* theme classes; the
+// living's rings in their gender's colour added the same day (VG-13).
 import { cva } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 import type { HTMLAttributes } from "astro/types";
 
 interface Props extends HTMLAttributes<"span"> {
   class?: string;
-  size?: "default" | "sm" | "lg";
-  tone?: "man" | "woman" | "living" | "creator" | "unknown";
+  size?: "default" | "sm" | "lg" | "xs";
+  tone?: "man" | "woman" | "living-man" | "living-woman" | "creator" | "unrecorded";
 }
 
-const { class: className = "", size = "default", tone = "living", ...rest } = Astro.props as Props;
+const { class: className = "", size = "default", tone = "unrecorded", ...rest } = Astro.props as Props;
 
-// Initials only: the site keeps no photo of the living. The ring says who: green for a man and red for a woman who
-// have passed away, gold for the creator, a calm sand ring for the living, a dashed one for someone unnamed or whose
-// name is not known. Decorative: the name is always beside it.
+// Initials only: the site keeps no photo of the living. The ring says who: teal for a man and red for a woman (on a
+// tinted fill for those who have passed away, on sand for the living), gold for the creator, and a dashed stone ring
+// when the gender is not recorded. Shape says it without colour too: a man's ring is single, a woman's double (a thin
+// second ring inside, an outline pulled 4px in), "not recorded" dashed. Decorative: the name and the hidden gender
+// words are always beside it. The legend uses the xs size, with no initial.
 const avatarVariants = cva("relative grid shrink-0 place-items-center rounded-full font-heading font-semibold select-none", {
   variants: {
-    size: { sm: "size-8 text-[14px]", default: "size-10 text-[16px]", lg: "size-16 text-[26px]" },
+    size: { xs: "size-5", sm: "size-8 text-[14px]", default: "size-10 text-[16px]", lg: "size-16 text-[26px]" },
     tone: {
       man: "bg-man text-kaveri ring-2 ring-kaveri/70",
-      woman: "bg-woman text-temple ring-2 ring-temple/60",
-      living: "bg-linear-to-b from-[#fffaf0] to-sand text-ink ring-1 ring-[#d8c49b]",
+      woman: "bg-woman text-temple ring-2 ring-temple/60 outline-1 outline-temple -outline-offset-4",
+      "living-man": "bg-linear-to-b from-[#fffaf0] to-sand text-ink ring-2 ring-kaveri",
+      "living-woman": "bg-linear-to-b from-[#fffaf0] to-sand text-ink ring-2 ring-temple outline-1 outline-temple -outline-offset-4",
       creator: "keeper-ring text-[#7a4e14]",
-      unknown: "border border-dashed border-living bg-card text-muted",
+      unrecorded: "border-2 border-dashed border-unrecorded bg-card text-muted",
     },
   },
-  defaultVariants: { size: "default", tone: "living" },
+  defaultVariants: { size: "default", tone: "unrecorded" },
 });
 ---
 

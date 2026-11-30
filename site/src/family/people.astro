@@ -3,7 +3,8 @@
 // then each family by generation, then A to Z. No script, so no search box; the browser's find works on the page.
 import "./family.css";
 import Page from "../layouts/Page.astro";
-import { creator, familyList, initial, label, people, type Person } from "./model";
+import GenderLegend from "./GenderLegend.astro";
+import { creator, familyList, genderOf, genderWords, initial, label, people, type Person, tone } from "./model";
 import Avatar from "./ui/avatar/Avatar.astro";
 import AvatarFallback from "./ui/avatar/AvatarFallback.astro";
 import Badge from "./ui/badge/Badge.astro";
@@ -21,7 +22,6 @@ const byFamily = familyList.map((f) => {
 const named = all.filter((p) => p.name).sort((a, b) => (a.name ?? "").localeCompare(b.name ?? ""));
 const first = (p: Person) => (p.name ?? "").charAt(0).toUpperCase();
 const letters = [...new Set(named.map(first))];
-const tone = (p: Person) => (p.creator ? "creator" : !p.living ? (p.gender ?? "unknown") : p.unnamed ? "unknown" : "living");
 const chip =
   "inline-flex items-center gap-2 rounded-full border border-tree-edge bg-card py-1 ps-1 pe-3 text-[14px] text-ink no-underline shadow-[0_1px_2px_rgb(60_30_20/0.06)] transition-colors hover:border-tree-gold hover:bg-[#fff8ea]";
 const heading = "mb-2 flex items-center gap-2 text-xs font-semibold tracking-widest text-muted uppercase";
@@ -55,6 +55,7 @@ const button = "inline-flex rounded-full px-3.5 py-2 text-[13.5px] font-semibold
                       <a href={`/people/${p.id}`} class={chip}>
                         <Avatar tone={tone(p)} size="sm"><AvatarFallback>{initial(p)}</AvatarFallback></Avatar>
                         <span class={p.unnamed ? "italic" : ""}>{label(p)}</span>
+                        <span class="sr-only">{genderWords[genderOf(p)]}</span>
                       </a>
                     </li>
                   ))}
@@ -80,6 +81,7 @@ const button = "inline-flex rounded-full px-3.5 py-2 text-[13.5px] font-semibold
           ))}
         </div>
       </section>
+      <div class="mt-10"><GenderLegend /></div>
     </div>
   </div>
 </Page>

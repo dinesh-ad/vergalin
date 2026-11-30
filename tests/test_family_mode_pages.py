@@ -409,6 +409,155 @@ def test_everyone_lists_each_person_once_with_a_working_letter_index(family: Pat
     assert all(name in a_to_z for name in named)
 
 
+# Colours for men, women and not recorded (the addendum of the 2026-11-30 decision record)
+
+GENDERED = {"man": "p13", "woman": "p10", "none": "p41"}  # living: Pine, Ivy, Lovage
+COLOUR = {"man": "kaveri", "woman": "temple", "none": "unrecorded"}
+HIDDEN = {"man": "man", "woman": "woman", "none": "gender not recorded"}
+ROLE_WORDS = re.compile(r"\b(Husband|Wife|Son|Daughter)\b")
+
+
+def opening(html: str) -> str:
+    return html[: html.index(">") + 1]
+
+
+def avatar(html: str) -> str:
+    found = re.search(r'<span[^>]*data-slot="avatar"[^>]*>', html)
+    assert found is not None, "no avatar"
+    return found.group(0)
+
+
+def hidden(html: str) -> list[str]:
+    return [t.strip() for t in re.findall(r'<span class="sr-only">([^<]*)</span>', html)]
+
+
+@pytest.mark.parametrize("name", ["family-tree.html", "family-tree/all.html"])
+def test_each_row_shows_its_gender_by_edge_ring_and_hidden_text(family: Path, name: str) -> None:
+    html = page(family, name)
+    for gender, person in GENDERED.items():
+        rows = cards(html, person)
+        assert rows, person
+        for row in rows:
+            assert f'data-gender="{gender}"' in opening(row), person
+            assert f"var(--color-{COLOUR[gender]})" in opening(row), person
+            ring = avatar(row)
+            if gender == "none":
+                assert "border-dashed" in ring, person
+                assert "border-unrecorded" in ring, person
+            else:
+                assert f"ring-{COLOUR[gender]}" in ring, person
+                assert f"bg-{gender}" not in ring, person
+            assert HIDDEN[gender] in hidden(row), person
+
+
+def test_the_unnamed_partner_is_not_recorded(family: Path) -> None:
+    rows = cards(page(family, "family-tree/all.html"), "p07")
+    assert rows
+    for row in rows:
+        assert 'data-gender="none"' in opening(row)
+
+
+def test_the_deceased_keep_their_avatar_and_gain_the_edge(family: Path) -> None:
+    html = page(family, "family-tree.html")
+    for person, gender, role in (("a01", "man", "Husband"), ("a02", "woman", "Wife")):
+        row = cards(html, person)[0]
+        assert f'data-gender="{gender}"' in opening(row)
+        assert f"var(--color-{COLOUR[gender]})" in opening(row)
+        assert f"bg-{gender}" in avatar(row)
+        assert role in text(row)
+
+
+def test_the_creator_keeps_the_gold_ring_and_gains_the_edge(family: Path) -> None:
+    row = cards(page(family, "family-tree.html"), CREATOR)[0]
+    assert 'data-gender="man"' in opening(row)
+    assert "var(--color-kaveri)" in opening(row)
+    assert "keeper-ring" in avatar(row)
+
+
+def test_a_living_person_with_a_gender_carries_no_role_word(family: Path) -> None:
+    html = page(family, "family-tree/all.html")
+    for person in ("p13", "p10", CREATOR):
+        for row in cards(html, person):
+            assert not ROLE_WORDS.search(text(row)), person
+
+
+def test_the_person_page_and_everyone_say_the_gender_to_screen_readers(family: Path) -> None:
+    for gender, person in GENDERED.items():
+        header = element(page(family, f"people/{person}.html"), "data-slot", "card")
+        assert HIDDEN[gender] in hidden(header), person
+    everyone_page = page(family, "people.html")
+    for gender, person in GENDERED.items():
+        chip = re.search(rf'<a href="/people/{person}"[^>]*>.*?</a>', everyone_page, flags=re.S)
+        assert chip is not None, person
+        assert HIDDEN[gender] in hidden(chip.group(0)), person
+
+
+INNER_RING = ("outline-temple", "-outline-offset-4")  # a thin second ring inside the red one
+
+
+def shape(ring: str) -> str:
+    """What an avatar's outline says without colour: a double, a dashed or a single ring."""
+    if all(c in ring for c in INNER_RING):
+        return "double"
+    assert "outline-" not in ring, ring
+    return "dashed" if "border-dashed" in ring else "single"
+
+
+SHAPE = {"man": "single", "woman": "double", "none": "dashed"}
+
+
+def test_a_woman_has_a_double_ring_a_man_a_single_one_and_not_recorded_a_dashed_one(
+    family: Path,
+) -> None:
+    """Told apart without colour too (SC 1.4.1), the deceased (a01, a02) as the living."""
+    people = GENDERED | {"deceased man": "a01", "deceased woman": "a02"}
+    for name in ("family-tree.html", "family-tree/all.html"):
+        html = page(family, name)
+        for gender, person in people.items():
+            for row in cards(html, person):
+                assert shape(avatar(row)) == SHAPE[gender.split()[-1]], (name, person)
+    everyone_page = page(family, "people.html")
+    for gender, person in GENDERED.items():
+        header = element(page(family, f"people/{person}.html"), "data-slot", "card")
+        assert shape(avatar(header)) == SHAPE[gender], person
+        chip = re.search(rf'<a href="/people/{person}"[^>]*>.*?</a>', everyone_page, flags=re.S)
+        assert chip is not None, person
+        assert shape(avatar(chip.group(0))) == SHAPE[gender], person
+
+
+@pytest.mark.parametrize(
+    "name", ["family-tree.html", "family-tree/all.html", "people/p10.html", "people.html"]
+)
+def test_the_colour_legend_names_the_three(family: Path, name: str) -> None:
+    """Each word has a small avatar beside it with the ring of its kind: colour and shape."""
+    legend = element(page(family, name), "data-legend", "gender")
+    assert text(legend) == "Man Woman Not recorded"
+    marks = re.findall(r'<span[^>]*data-slot="avatar"[^>]*>', legend)
+    assert [next(c for c in COLOUR.values() if c in m) for m in marks] == list(COLOUR.values())
+    assert [shape(m) for m in marks] == list(SHAPE.values())
+
+
+def luminance(colour: str) -> float:
+    """WCAG 2.2's relative luminance of a #rrggbb colour."""
+    channels = [int(colour[i : i + 2], 16) / 255 for i in (1, 3, 5)]
+    r, g, b = (c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in channels)
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b
+
+
+def contrast(a: str, b: str) -> float:
+    high, low = sorted((luminance(a), luminance(b)), reverse=True)
+    return (high + 0.05) / (low + 0.05)
+
+
+def test_the_three_colours_pass_non_text_contrast_on_a_card(family: Path) -> None:
+    """WCAG 2.2 SC 1.4.11: a ring or an edge needs 3:1 against the card it sits on."""
+    own, site = own_and_site_stylesheets(family)
+    tokens = dict(re.findall(r"--color-([a-z-]+):\s*(#[0-9a-f]{6})\b", site + own))
+    for name in COLOUR.values():
+        for ground in ("card", "sand"):
+            assert contrast(tokens[name], tokens[ground]) >= 3, (name, ground)
+
+
 # The stylesheet and the build
 
 

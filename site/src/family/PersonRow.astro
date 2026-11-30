@@ -2,8 +2,10 @@
 // One person as a row inside a card (docs/decisions/2026-11-30-family-mode-tree-and-person-pages.md): the avatar's
 // initial, the name as a link to their page, the role and years, then badges: the creator's line, and in a couple the
 // family a partner comes from. The creator's row is larger and reads "Creator of the family tree". An unnamed person
-// reads by relationship, "<Name>'s partner".
-import { creator, fromHref, initial, label, onLine, person } from "./model";
+// reads by relationship, "<Name>'s partner". The row's left edge and the avatar's ring show the gender by colour (teal
+// for a man, red for a woman, stone when not recorded), with the words for screen readers; only the deceased read
+// "Husband", "Wife", "Son" or "Daughter".
+import { creator, fromHref, genderOf, genderWords, initial, label, onLine, person, tone } from "./model";
 import Avatar from "./ui/avatar/Avatar.astro";
 import AvatarFallback from "./ui/avatar/AvatarFallback.astro";
 import Badge from "./ui/badge/Badge.astro";
@@ -20,7 +22,7 @@ const p = person(id);
 const name = label(p);
 const role = p.former
   ? "Former partner"
-  : p.gender
+  : p.gender && !p.living
     ? place === "couple"
       ? p.gender === "woman"
         ? "Wife"
@@ -29,7 +31,12 @@ const role = p.former
         ? "Daughter"
         : "Son"
     : null;
-const tone = p.creator ? "creator" : !p.living ? (p.gender ?? "unknown") : p.unnamed ? "unknown" : "living";
+const gender = genderOf(p);
+const edge = {
+  man: "shadow-[inset_4px_0_0_var(--color-kaveri)]",
+  woman: "shadow-[inset_4px_0_0_var(--color-temple)]",
+  none: "shadow-[inset_4px_0_0_var(--color-unrecorded)]",
+}[gender];
 const meta = [role, p.years].filter(Boolean).join(" · ");
 const from = place === "couple" ? p.from : null;
 const line = onLine(id);
@@ -39,19 +46,21 @@ const link =
 
 {
   p.creator ? (
-    <div data-person={p.id} class="flex items-center gap-3.5 px-3.5 py-3.5">
+    <div data-person={p.id} data-gender={gender} class={`flex items-center gap-3.5 px-3.5 py-3.5 ${edge}`}>
       <Avatar tone="creator" size="lg"><AvatarFallback>{initial(p)}</AvatarFallback></Avatar>
       <div class="flex min-w-0 flex-col items-start gap-1.5">
         {!quiet && <Badge variant="creator">Creator of the family tree</Badge>}
         <a href={`/people/${p.id}`} class={`font-heading text-[28px] leading-[1.1] font-bold ${link}`}>{name}</a>
+        <span class="sr-only">{genderWords[gender]}</span>
         {meta && <span class="text-[12.5px] text-[#6a5848]">{meta}</span>}
       </div>
     </div>
   ) : (
-    <div data-person={p.id} class="flex items-center gap-3 px-3 py-2.5">
-      <Avatar tone={tone}><AvatarFallback>{initial(p)}</AvatarFallback></Avatar>
+    <div data-person={p.id} data-gender={gender} class={`flex items-center gap-3 px-3 py-2.5 ${edge}`}>
+      <Avatar tone={tone(p)}><AvatarFallback>{initial(p)}</AvatarFallback></Avatar>
       <div class="flex min-w-0 flex-1 flex-col gap-0.5">
         <a href={`/people/${p.id}`} class={`font-heading text-[16.5px] leading-tight font-semibold ${link} ${p.unnamed ? "text-lead italic" : ""}`}>{name}</a>
+        <span class="sr-only">{genderWords[gender]}</span>
         {(meta || line || from) && (
           <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-[12.5px] text-muted">
             {meta && <span>{meta}</span>}
