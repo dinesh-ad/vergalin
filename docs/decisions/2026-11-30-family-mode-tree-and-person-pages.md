@@ -1,0 +1,110 @@
+# Family mode's tree: everyone named, branches that open, and a page per person
+
+Date: 2026-11-30
+Status: accepted
+Supersedes: for family mode only, the lines of [The family tree on phones](2026-11-29-the-family-tree-on-phones.md)
+that show the living as "Living, kept private", follow one line per family, and fix the family bar to two families.
+The public tree keeps them.
+
+## Context
+
+A family build showed only each family's one line. Most relatives in the data never appeared, unnamed people read
+"Living, kept private", and the family bar knew two families. The maintainer asked for:
+- everyone shown;
+- branches that open and close, and one control that opens everything;
+- a design that still works as relatives are added, past 40 people today.
+
+The site runs no script and its policy forbids one. The public build must not change by a single byte.
+
+## Research (read 2026-11-30)
+
+- **Hover cannot open a branch.**
+  - MDN, `hover: none`: "The primary input mechanism cannot hover at all or cannot conveniently hover"
+    ([hover](https://developer.mozilla.org/en-US/docs/Web/CSS/@media/hover)).
+  - WCAG 2.2 SC 1.4.13: "Content which can be triggered via pointer hover should also be able to be triggered by
+    keyboard focus" ([1.4.13](https://www.w3.org/WAI/WCAG22/Understanding/content-on-hover-or-focus.html)).
+  - The APG disclosure opens on "Enter" and "Space"
+    ([Disclosure](https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/)).
+  - So hover only tints a branch, and a click, tap, Enter or Space opens it: a native `<details>` does all of it.
+- **One control to open everything.**
+  - NN/g: "Consider including an Expand All and Collapse All button"; accordions "diminish content visibility and
+    increase interaction cost" ([accordions on desktop](https://www.nngroup.com/articles/accordions-on-desktop/)).
+  - GOV.UK's accordion "uses JavaScript"
+    ([accordion](https://design-system.service.gov.uk/components/accordion/)).
+  - The site cannot use it.
+- **The icon.** NN/g: "The caret icon most clearly indicated to users that it would open an accordion in place"
+  ([accordion icons](https://www.nngroup.com/articles/accordion-icons/)). The site's fold already turns a caret.
+- **Large trees.**
+  - Ancestry's patent US 12,248,497, "Family tree interface": a vertically arranged tree "becomes difficult for a user
+    of a genealogical research service to understand or manage", and "a user can easily get "lost" in a large family
+    tree interface" ([patent](https://patents.google.com/patent/US12248497B2/en)).
+  - Gramps Web's "Hourglass Graph" "Combines ancestors above and descendants below the selected person in a single
+    view" ([tree charts](https://www.grampsweb.org/user-guide/tree/)).
+- **Native CSS, from MDN's Baseline notes:**
+  - `<details>` has been widely available since January 2020;
+  - `:has()` since December 2023;
+  - `::details-content` is newly available since September 2025;
+  - `interpolate-size` has limited availability, so branches open without animation.
+- **Components.**
+  - shadcn/ui: "This is not a component library. It is how you build your component library"
+    ([docs](https://ui.shadcn.com/docs)).
+  - bejamas/ui (MIT, Tailwind v4): Card, Badge, Avatar, Separator and Breadcrumb "are CSS-only and ship zero
+    JavaScript" ([docs](https://ui.bejamas.com/docs)). Its Accordion, like fulldotdev/ui's, needs `@data-slot`'s
+    script.
+  - A third candidate, emhamitay/astro-ui, has no licence file.
+- **Not read:** FamilySearch's help centre answers a "browser not supported" page to a fetch, so it is not cited here.
+
+## Decision
+
+- **Two views, family mode only.**
+  - **The tree page** follows the creator's line through every family. The line is worked out from the data, as the
+    creator's ancestors.
+  - **Branches:** every other member with children has a closed branch: "<Name>'s family", with the number of
+    children and of everyone below. Branches nest three deep. Deeper, a link leads to that person's page, so a branch
+    many generations deep stays readable on a phone.
+  - **Person pages:** each person has a page at `/people/<id>`: parents above, the couple, children below, and
+    brothers and sisters beside. The address holds an id, never a name.
+  - **Everyone:** one list by family and generation, then A to Z, with a letter index.
+- **"Open every branch" is a second page,** `/family-tree/all`, with every branch open and "Close every branch" back.
+  - A script would break the no-script policy.
+  - CSS with `:has()` would show a branch that a screen reader still hears as closed.
+  - A second page is open for every reader and prints in full.
+- **Words.**
+  - The creator's card reads "Creator of the family tree". The creator is one person and never changes; keepers of
+    branches may come later.
+  - An unnamed person reads by relationship: "<Name>'s partner", never husband or wife.
+  - The heading is "Our family tree".
+- **The family bar** lists every family in the data and stays under the header. A family that joins at any couple
+  lists each join, with a link to that couple.
+- **Components:** bejamas/ui's five CSS-only components, copied by hand at commit
+  `efdae3c3d2576149b3c1db3631473ad2a1f09f04` into `site/src/family/ui/` and restyled. Each file says what changed.
+  `REUSE.toml` records their MIT licence. No package is added.
+- **The public build stays byte for byte the same:**
+  - Family mode's code and stylesheet live only in `site/src/family/`, which the site's own stylesheet does not scan.
+  - The tree page reaches family code only through the `@tree-page` build alias. Importing a family component puts its
+    stylesheet on a page even when it is not shown, and a second `/family-tree` route collides.
+  - Family mode's stylesheet states the site's layer order and keeps its utilities in the site's `utilities` layer.
+    Unlayered, they overrode the header's `lg:hidden`.
+  - It names each folder it scans: a `**` glob silently left `site/src/family/ui/` out.
+  - `tests/test_public_build.py` compares the whole public build with a manifest of main's.
+
+## Built for later, none of it now
+
+- **Many generations under anyone:** branches stop at three, and person pages go any depth.
+- **More than one keeper:** `creator` is one person and never moves. Keepers per branch would be a separate field;
+  the line followed per family would be that family's keeper's.
+- **"Start from me":** a signed-in relative could open at their own page. The host would map an email to an id from
+  a private list kept outside every repository, like its allow list; the pages stay as they are.
+- **Ids that last:** addresses use ids, so ids must never change or be reused. The private data's own checks enforce
+  that.
+- **Any number of families joining at any couple:** joins are already a list.
+- **A Tamil tree page:** it would need `ta` on the living in the private data, its own words for the generations, and
+  a family-mode answer for `/ta/family-tree`, which public mode redirects to `/family-tree`.
+
+## Consequences
+
+- A family build has more pages: one per person, `/people` and `/family-tree/all`. A public build has none of them,
+  and the manifest test fails if one appears.
+- Family data needs an `id` on everyone, the living included (CONTRIBUTING.md, "Build settings").
+- The public tree still reads "Keeper of the roots". Changing it is a public change of its own, which updates the
+  manifest.

@@ -87,7 +87,11 @@ done
 | `tests/` | The tests of the checks, the gate and the copies |
 | `.gitleaks.toml` | The leak rules; its last link allowlist holds the hosts this site links to |
 | `REUSE.toml`, `LICENSES/` | Each file's copyright and licence |
+| `site/src/family/` | Family mode only: the sign-in pages, and the tree, person and Everyone pages with their model (`model.ts`) and stylesheet |
+| `site/src/family/ui/` | bejamas/ui's Card, Badge, Avatar, Separator and Breadcrumb, copied by hand and restyled (`REUSE.toml`) |
+| `tests/fixtures/tree/`, `tests/fixtures/public-build.sha256` | The made-up trees the build tests use; the public build's manifest |
 | `docs/decisions/` | Why each decision was made |
+| `docs/invariants.md` | The rules family mode's tree must keep, each with its test |
 
 ## Family tree data
 
@@ -131,6 +135,19 @@ family build runs the sign-in itself: it serves those pages without a session, a
 the site's own origin, and sends the headers that
 [docs/decisions/2026-11-29-family-sign-in-pages.md](docs/decisions/2026-11-29-family-sign-in-pages.md) lists. Family
 mode markup in `Page.astro` uses only classes the site already uses, so the public build does not change.
+
+Family mode's tree has its own pages and components in `site/src/family/`
+([docs/decisions/2026-11-30-family-mode-tree-and-person-pages.md](docs/decisions/2026-11-30-family-mode-tree-and-person-pages.md)):
+the tree page (through the `@tree-page` alias in `astro.config.mjs`), `/family-tree/all` with every branch open,
+`/people/<id>` per person, and `/people` for everyone. Its data needs, beyond the public format:
+
+- an `id` on everyone, the living too: stable and never reused, since addresses use it. One person in two families,
+  a child in one and a partner with `from` in another, carries one id in both;
+- `"creator": true` on exactly one person, who never changes (the public format's `keeper` stands in until then);
+- `from` on any partner, any number of times: each is a join of that family, listed on its section.
+
+Family mode's stylesheet, `site/src/family/family.css`, names each folder it scans and keeps the site's layers; a new
+folder under `site/src/family/` needs its own `@source` line. The rules and their tests: [docs/invariants.md](docs/invariants.md).
 
 The rules above and `tests/test_family_tree.py` apply to this repository's own tree file. The build tests, which the
 default pytest run leaves out and CI's Site job runs, are `uv run --locked pytest -q -m build`:
