@@ -1,0 +1,125 @@
+---
+// One person's family view, at /people/<id> (docs/decisions/2026-11-30-family-mode-tree-and-person-pages.md): a
+// breadcrumb; a header card with the name, years and badges and the ways on; then parents, the couple and children
+// down the gold thread, with brothers and sisters and "In numbers" beside on wide screens. Every name moves the centre
+// to that person. The address holds the id, never a name.
+import "./family.css";
+import Page from "../layouts/Page.astro";
+import CoupleCard from "./CoupleCard.astro";
+import { creator, familyHref, grandchildren, initial, label, onLine, people, person, siblings, treeAnchor } from "./model";
+import Avatar from "./ui/avatar/Avatar.astro";
+import AvatarFallback from "./ui/avatar/AvatarFallback.astro";
+import Badge from "./ui/badge/Badge.astro";
+import Breadcrumb from "./ui/breadcrumb/Breadcrumb.astro";
+import BreadcrumbItem from "./ui/breadcrumb/BreadcrumbItem.astro";
+import BreadcrumbList from "./ui/breadcrumb/BreadcrumbList.astro";
+import BreadcrumbSeparator from "./ui/breadcrumb/BreadcrumbSeparator.astro";
+import Card from "./ui/card/Card.astro";
+import CardContent from "./ui/card/CardContent.astro";
+import CardFooter from "./ui/card/CardFooter.astro";
+
+export function getStaticPaths() {
+  return [...people.keys()].map((id) => ({ params: { id } }));
+}
+
+const { id } = Astro.params as { id: string };
+const p = person(id);
+const name = label(p);
+const tone = p.creator ? "creator" : !p.living ? (p.gender ?? "unknown") : p.unnamed ? "unknown" : "living";
+const brothers = siblings(p);
+const anchor = treeAnchor(p.id);
+const home = p.places[0];
+const numbers = [
+  { term: "Children", value: p.children.length },
+  { term: "Grandchildren", value: grandchildren(p) },
+  { term: "Brothers and sisters", value: brothers.length },
+].filter((n) => n.value > 0);
+const heading = "mb-2 flex items-center gap-2 text-xs font-semibold tracking-widest text-muted uppercase";
+const button = "inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-[13.5px] font-semibold no-underline transition-colors";
+const crumb = "text-muted no-underline hover:text-ink hover:underline";
+---
+
+<Page lang="en" page="/family-tree" title={`${name} · Vergalin family tree`} description={`${name}'s family in the Vergalin family tree.`}>
+  <div class="tree-page relative isolate">
+    <div class="mx-auto max-w-6xl px-4 pt-8 pb-12 sm:px-5 sm:pt-12">
+      <Breadcrumb>
+        <BreadcrumbList>
+          <BreadcrumbItem><a href="/family-tree" class={crumb}>Family tree</a></BreadcrumbItem>
+          {home && <BreadcrumbSeparator />}
+          {home && <BreadcrumbItem><a href={familyHref(home.id)} class={crumb}>{home.title}</a></BreadcrumbItem>}
+          {home && <BreadcrumbSeparator />}
+          {home && <BreadcrumbItem><span aria-current="page" class="font-semibold text-ink">Generation {home.generation}</span></BreadcrumbItem>}
+        </BreadcrumbList>
+      </Breadcrumb>
+
+      <Card tone={p.creator ? "creator" : onLine(p.id) ? "line" : "default"} class="mt-4">
+        <CardContent class="flex flex-wrap items-center gap-4">
+          <Avatar tone={tone} size="lg"><AvatarFallback>{initial(p)}</AvatarFallback></Avatar>
+          <div class="flex min-w-0 flex-1 flex-col gap-1.5">
+            {p.creator && <Badge variant="creator" class="self-start">Creator of the family tree</Badge>}
+            <h1 class={`hero-title text-[clamp(30px,2.6vw+1.2rem,48px)] leading-[1.08] ${p.unnamed ? "italic" : ""}`}>{name}</h1>
+            <div class="flex flex-wrap items-center gap-1.5 text-[13.5px] text-muted">
+              {p.years && <span class="me-1">{p.years}</span>}
+              {onLine(p.id) && creator && <Badge variant="line">{creator.name}'s line</Badge>}
+              {p.places.map((x) => <Badge variant="outline">{x.title} · generation {x.generation}</Badge>)}
+            </div>
+          </div>
+        </CardContent>
+        <CardFooter>
+          {creator && creator.id !== p.id && <a href={`/people/${creator.id}`} class={`${button} bg-primary text-on-red shadow-sm hover:bg-[#7a2418]`}>Back to {creator.name}</a>}
+          {anchor && <a href={`/family-tree/all#${anchor}`} class={`${button} bg-card text-ink ring-1 ring-tree-edge hover:ring-tree-gold`}>See in the tree</a>}
+          <a href="/people" class={`${button} text-temple hover:bg-accent`}>Everyone</a>
+        </CardFooter>
+      </Card>
+
+      <div class="mt-7 grid gap-x-10 gap-y-7 min-[1000px]:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
+        <div class="relative grid gap-6 ps-[22px]">
+          <span class="absolute top-1.5 bottom-1.5 left-[7px] w-0.5 rounded-sm bg-linear-to-b from-[#d9ae57] to-[#b9832f]" aria-hidden="true" />
+          <section aria-labelledby="parents" data-section="parents">
+            <h2 id="parents" class={heading}>Parents</h2>
+            {p.parents.length > 0 ? (
+              <CoupleCard context="person" id={p.parents[0] as string} partner={p.parents[1] ?? null} />
+            ) : (
+              <p class="rounded-xl border border-dashed border-[#cdbfa6] bg-card/50 px-3 py-2.5 text-[13.5px] text-muted">Not recorded yet.</p>
+            )}
+          </section>
+          <section aria-labelledby="couple" data-section="couple">
+            <h2 id="couple" class={heading}>{p.partners.length > 0 ? "With their partner" : "On their own"}</h2>
+            <CoupleCard context="person" id={p.id} partner={p.partners[0] ?? null} quiet={p.creator} />
+          </section>
+          {p.children.length > 0 && (
+            <section aria-labelledby="children" data-section="children">
+              <h2 id="children" class={heading}>Children <Badge class="tracking-normal normal-case">{p.children.length}</Badge></h2>
+              <ol class="grid gap-2 sm:grid-cols-2">
+                {p.children.map((c) => <li><CoupleCard context="person" id={c} partner={person(c).partners[0] ?? null} /></li>)}
+              </ol>
+            </section>
+          )}
+        </div>
+        <aside class="grid content-start gap-6">
+          <section aria-labelledby="siblings" data-section="siblings">
+            <h2 id="siblings" class={heading}>Brothers and sisters <Badge class="tracking-normal normal-case">{brothers.length}</Badge></h2>
+            {brothers.length > 0 ? (
+              <ol class="grid gap-2">{brothers.map((s) => <li><CoupleCard context="person" id={s} partner={null} /></li>)}</ol>
+            ) : (
+              <p class="text-[13.5px] text-muted">None recorded.</p>
+            )}
+          </section>
+          {numbers.length > 0 && (
+            <section aria-labelledby="numbers" data-section="numbers" class="rounded-2xl border border-tree-edge bg-card/60 p-4">
+              <h2 id="numbers" class={heading}>In numbers</h2>
+              <dl class="grid grid-cols-3 gap-2 text-center">
+                {numbers.map((n) => (
+                  <div>
+                    <dt class="text-[12px] text-muted">{n.term}</dt>
+                    <dd class="font-heading text-[22px] font-semibold text-ink">{n.value}</dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
+          )}
+        </aside>
+      </div>
+    </div>
+  </div>
+</Page>

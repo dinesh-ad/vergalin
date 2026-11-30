@@ -1,0 +1,85 @@
+---
+// Everyone, two taps from anywhere (docs/decisions/2026-11-30-family-mode-tree-and-person-pages.md): a letter index,
+// then each family by generation, then A to Z. No script, so no search box; the browser's find works on the page.
+import "./family.css";
+import Page from "../layouts/Page.astro";
+import { creator, familyList, initial, label, people, type Person } from "./model";
+import Avatar from "./ui/avatar/Avatar.astro";
+import AvatarFallback from "./ui/avatar/AvatarFallback.astro";
+import Badge from "./ui/badge/Badge.astro";
+import Card from "./ui/card/Card.astro";
+
+const all = [...people.values()];
+const byFamily = familyList.map((f) => {
+  const generations = new Map<number, Person[]>();
+  for (const p of all) {
+    const at = p.places.find((x) => x.id === f.id);
+    if (at) generations.set(at.generation, [...(generations.get(at.generation) ?? []), p]);
+  }
+  return { ...f, generations: [...generations.entries()].sort((a, b) => a[0] - b[0]) };
+});
+const named = all.filter((p) => p.name).sort((a, b) => (a.name ?? "").localeCompare(b.name ?? ""));
+const first = (p: Person) => (p.name ?? "").charAt(0).toUpperCase();
+const letters = [...new Set(named.map(first))];
+const tone = (p: Person) => (p.creator ? "creator" : !p.living ? (p.gender ?? "unknown") : p.unnamed ? "unknown" : "living");
+const chip =
+  "inline-flex items-center gap-2 rounded-full border border-tree-edge bg-card py-1 ps-1 pe-3 text-[14px] text-ink no-underline shadow-[0_1px_2px_rgb(60_30_20/0.06)] transition-colors hover:border-tree-gold hover:bg-[#fff8ea]";
+const heading = "mb-2 flex items-center gap-2 text-xs font-semibold tracking-widest text-muted uppercase";
+const button = "inline-flex rounded-full px-3.5 py-2 text-[13.5px] font-semibold no-underline";
+---
+
+<Page lang="en" page="/family-tree" title="Everyone · Vergalin family tree" description="Everyone in the Vergalin family tree, by family and from A to Z.">
+  <div class="tree-page relative isolate">
+    <div class="mx-auto max-w-6xl px-4 pt-8 pb-12 sm:px-5 sm:pt-12">
+      <p class="eyebrow text-kaveri">Family tree</p>
+      <h1 class="hero-title mt-2 text-[clamp(32px,3vw+1.4rem,62px)] leading-[1.1]">Everyone</h1>
+      <p class="mt-3 text-[15px] text-lead sm:text-[17px]">{all.length} people in {familyList.length} families. Tap a name to see their family.</p>
+      <p class="mt-3 flex flex-wrap gap-1.5">
+        <a href="/family-tree" class={`${button} bg-primary text-on-red shadow-sm hover:bg-[#7a2418]`}>Back to the family tree</a>
+        {creator && <a href={`/people/${creator.id}`} class={`${button} bg-card text-ink ring-1 ring-tree-edge hover:ring-tree-gold`}>Back to {creator.name}</a>}
+      </p>
+      <nav aria-label="Letters" class="mt-5 flex flex-wrap gap-1">
+        {letters.map((l) => <a href={`#letter-${l}`} class="grid size-9 place-items-center rounded-lg border border-tree-edge bg-card text-[14px] font-semibold text-ink no-underline hover:border-tree-gold hover:bg-[#fff8ea]">{l}</a>)}
+      </nav>
+
+      <div data-section="by-family" class="mt-6 grid gap-4 min-[1100px]:grid-cols-3">
+        {byFamily.map((f) => (
+          <Card class="p-4">
+            <h2 class="mb-3 flex items-center gap-2 text-[22px]">{f.title}<Badge variant="outline">{f.generations.reduce((n, [, list]) => n + list.length, 0)}</Badge></h2>
+            {f.generations.map(([n, list]) => (
+              <div class="mb-3">
+                <h3 class={heading}>Generation {n}</h3>
+                <ul class="flex flex-wrap gap-1.5">
+                  {list.map((p) => (
+                    <li>
+                      <a href={`/people/${p.id}`} class={chip}>
+                        <Avatar tone={tone(p)} size="sm"><AvatarFallback>{initial(p)}</AvatarFallback></Avatar>
+                        <span class={p.unnamed ? "italic" : ""}>{label(p)}</span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </Card>
+        ))}
+      </div>
+
+      <section aria-labelledby="a-to-z" class="mt-10">
+        <h2 id="a-to-z" class="mb-3 text-[26px]">A to Z</h2>
+        <div id="a-to-z-list" class="grid gap-x-8 gap-y-4 sm:grid-cols-2 min-[1100px]:grid-cols-4">
+          {letters.map((l) => (
+            <div id={`letter-${l}`} class="scroll-mt-28">
+              <h3 class="mb-1.5 border-b border-tree-edge pb-1 font-heading text-[20px] font-semibold text-tree-tag">{l}</h3>
+              <ul class="grid gap-1">
+                {named.filter((p) => first(p) === l).map((p) => (
+                  <li><a href={`/people/${p.id}`} class="text-[15px] text-ink no-underline hover:underline">{p.name}</a> <span class="text-[12.5px] text-muted">{p.years}</span></li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </section>
+    </div>
+  </div>
+</Page>

@@ -1,0 +1,67 @@
+---
+// One person as a row inside a card (docs/decisions/2026-11-30-family-mode-tree-and-person-pages.md): the avatar's
+// initial, the name as a link to their page, the role and years, then badges: the creator's line, and in a couple the
+// family a partner comes from. The creator's row is larger and reads "Creator of the family tree". An unnamed person
+// reads by relationship, "<Name>'s partner".
+import { creator, fromHref, initial, label, onLine, person } from "./model";
+import Avatar from "./ui/avatar/Avatar.astro";
+import AvatarFallback from "./ui/avatar/AvatarFallback.astro";
+import Badge from "./ui/badge/Badge.astro";
+
+interface Props {
+  id: string;
+  place: "couple" | "child";
+  context?: "tree" | "person"; // where a "from <family>" badge leads: the tree, or the family root's page
+  quiet?: boolean; // leave out the creator's badge
+}
+
+const { id, place, context = "tree", quiet = false } = Astro.props;
+const p = person(id);
+const name = label(p);
+const role = p.former
+  ? "Former partner"
+  : p.gender
+    ? place === "couple"
+      ? p.gender === "woman"
+        ? "Wife"
+        : "Husband"
+      : p.gender === "woman"
+        ? "Daughter"
+        : "Son"
+    : null;
+const tone = p.creator ? "creator" : !p.living ? (p.gender ?? "unknown") : p.unnamed ? "unknown" : "living";
+const meta = [role, p.years].filter(Boolean).join(" · ");
+const from = place === "couple" ? p.from : null;
+const line = onLine(id);
+const link =
+  "rounded-sm text-ink no-underline decoration-tree-gold decoration-2 underline-offset-4 hover:underline focus-visible:underline";
+---
+
+{
+  p.creator ? (
+    <div data-person={p.id} class="flex items-center gap-3.5 px-3.5 py-3.5">
+      <Avatar tone="creator" size="lg"><AvatarFallback>{initial(p)}</AvatarFallback></Avatar>
+      <div class="flex min-w-0 flex-col items-start gap-1.5">
+        {!quiet && <Badge variant="creator">Creator of the family tree</Badge>}
+        <a href={`/people/${p.id}`} class={`font-heading text-[28px] leading-[1.1] font-bold ${link}`}>{name}</a>
+        {meta && <span class="text-[12.5px] text-[#6a5848]">{meta}</span>}
+      </div>
+    </div>
+  ) : (
+    <div data-person={p.id} class="flex items-center gap-3 px-3 py-2.5">
+      <Avatar tone={tone}><AvatarFallback>{initial(p)}</AvatarFallback></Avatar>
+      <div class="flex min-w-0 flex-1 flex-col gap-0.5">
+        <a href={`/people/${p.id}`} class={`font-heading text-[16.5px] leading-tight font-semibold ${link} ${p.unnamed ? "text-lead italic" : ""}`}>{name}</a>
+        {(meta || line || from) && (
+          <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-[12.5px] text-muted">
+            {meta && <span>{meta}</span>}
+            {line && creator && <Badge variant="line">{creator.name}'s line</Badge>}
+            {from && (
+              <a href={fromHref(from.id, context)} class="rounded-full border border-border bg-card/70 px-2 py-0.5 text-[11.5px] font-semibold text-kaveri no-underline hover:border-kaveri/50 hover:bg-man">from {from.title}</a>
+            )}
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}

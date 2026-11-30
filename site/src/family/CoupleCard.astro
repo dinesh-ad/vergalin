@@ -1,0 +1,38 @@
+---
+// One person, or a couple, as one card. A couple is a list labelled "Couple" with the marriage sign between the two
+// rows, as on the public tree. The card is lifted for the creator's line and gold for the creator.
+import MarriageSign from "../components/MarriageSign.astro";
+import { onLine, person } from "./model";
+import PersonRow from "./PersonRow.astro";
+import Card from "./ui/card/Card.astro";
+
+interface Props {
+  id: string;
+  partner: string | null;
+  context?: "tree" | "person";
+  quiet?: boolean; // no "Creator of the family tree" badge: the creator's own page shows it once, above
+}
+
+const { id, partner, context = "tree", quiet = false } = Astro.props;
+const ids = partner ? [id, partner] : [id];
+const tone = ids.some((x) => person(x).creator) ? "creator" : ids.some(onLine) ? "line" : "default";
+const sign = [
+  "flex h-4 items-center gap-2 px-3 text-tree-tag",
+  "before:flex-1 before:border-t before:border-dashed before:border-[#e1c98f] before:content-['']",
+  "after:flex-1 after:border-t after:border-dashed after:border-[#e1c98f] after:content-['']",
+].join(" ");
+---
+
+<Card tone={tone}>
+  {
+    partner ? (
+      <ul aria-label="Couple">
+        <li><PersonRow id={id} place="couple" context={context} quiet={quiet} /></li>
+        <li aria-hidden="true" class={sign}><MarriageSign /></li>
+        <li><PersonRow id={partner} place="couple" context={context} quiet={quiet} /></li>
+      </ul>
+    ) : (
+      <PersonRow id={id} place="child" context={context} quiet={quiet} />
+    )
+  }
+</Card>

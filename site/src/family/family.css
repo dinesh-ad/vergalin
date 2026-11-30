@@ -1,0 +1,32 @@
+/* Family mode's own stylesheet: only family pages import it, so the public stylesheet never changes
+   (docs/decisions/2026-11-30-family-mode-tree-and-person-pages.md). It reads the site's theme without writing it
+   again, and makes utilities only from the files below, which global.css's scan leaves out.
+   - The site's layer order comes first: this file loads before global.css, and a layer's place is fixed where it
+     first appears. Its utilities sit in the site's own "utilities" layer: unlayered, they would beat every layered
+     rule, such as the header's lg:hidden.
+   - Each folder is named on its own: a "**" glob left src/family/ui/ out, silently.
+   tests/test_family_mode_pages.py checks both. */
+@layer theme, base, components, utilities;
+@import "tailwindcss/utilities" layer(utilities) source(none);
+@reference "../styles/global.css";
+@source "./*.astro";
+@source "./ui/avatar/*.astro";
+@source "./ui/badge/*.astro";
+@source "./ui/breadcrumb/*.astro";
+@source "./ui/card/*.astro";
+@source "./ui/separator/*.astro";
+
+/* Print: every branch open where ::details-content is supported (Baseline 2025); /family-tree/all prints in full
+   everywhere. The family bar does not follow the paper. */
+@layer utilities {
+  @media print {
+    details::details-content {
+      content-visibility: visible;
+      display: block;
+    }
+
+    .family-bar {
+      position: static;
+    }
+  }
+}
