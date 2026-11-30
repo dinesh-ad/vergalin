@@ -132,9 +132,11 @@ the site's own origin, and sends the headers that
 [docs/decisions/2026-11-29-family-sign-in-pages.md](docs/decisions/2026-11-29-family-sign-in-pages.md) lists. Family
 mode markup in `Page.astro` uses only classes the site already uses, so the public build does not change.
 
-The rules above and `tests/test_family_tree.py` apply to this repository's own tree file. `tests/test_build_settings.py`
-builds a made-up tree in both modes: `uv run --locked pytest -q -m build tests/test_build_settings.py` (CI's Site job
-runs it; the default pytest run leaves it out).
+The rules above and `tests/test_family_tree.py` apply to this repository's own tree file. The build tests, which the
+default pytest run leaves out and CI's Site job runs, are `uv run --locked pytest -q -m build`:
+`tests/test_build_settings.py` builds a made-up tree in both modes, and `tests/test_public_build.py` checks the default
+public build byte for byte against `tests/fixtures/public-build.sha256`. A deliberate change to the public site
+regenerates that manifest in the same pull request: `uv run --locked python -B tests/test_public_build.py --write`.
 
 ## Boundaries
 
