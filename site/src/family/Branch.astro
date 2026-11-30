@@ -16,8 +16,9 @@ const { member, open } = Astro.props;
 const kids = member.branch?.length ?? 0;
 const all = descendants(member.id);
 const name = label(person(member.id));
+// w-fit, not w-max: a max-content pill is also its own narrowest width, so a deep branch could not shrink to a phone.
 const pill =
-  "inline-flex w-max max-w-full items-center gap-2 rounded-full border border-tree-edge bg-card/80 py-1 ps-2 pe-1.5 text-[13px] text-lead shadow-[0_1px_2px_rgb(60_30_20/0.06)] transition-colors hover:border-tree-gold hover:bg-[#fff8ea]";
+  "inline-flex w-fit max-w-full items-center gap-2 rounded-full border border-tree-edge bg-card/80 py-1 ps-2 pe-1.5 text-[13px] text-lead shadow-[0_1px_2px_rgb(60_30_20/0.06)] transition-colors hover:border-tree-gold hover:bg-[#fff8ea]";
 ---
 
 <div id={`person-${member.id}`} class="scroll-mt-40">

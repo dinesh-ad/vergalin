@@ -198,6 +198,22 @@ def test_branches_nest_three_deep_then_link_to_the_persons_page(family: Path) ->
     assert "Example Thyme" not in text(html)
 
 
+@pytest.mark.parametrize("name", ["family-tree.html", "family-tree/all.html"])
+def test_a_branch_pill_shrinks_to_its_column(family: Path, name: str) -> None:
+    """Each branch's pill and "See ..." link is fit-content, never max-content: a max-content
+    width is also its narrowest, so a deep branch's column could not shrink below the whole pill,
+    and at 390 px the third level ran past its card and the all-open page scrolled sideways."""
+    html = page(family, name)
+    pills = re.findall(r'<summary\b[^>]*data-slot="branch-summary"[^>]*>', html)
+    pills += re.findall(r"<a\b[^>]*>(?=\s*See )", html)
+    assert len(pills) > 5, name
+    for pill in pills:
+        classes = re.search(r'class="([^"]*)"', pill)
+        assert classes is not None, pill
+        assert "w-fit" in classes.group(1).split(), pill
+        assert "w-max" not in classes.group(1).split(), pill
+
+
 def test_an_unnamed_partner_reads_by_relationship_never_husband_or_wife(family: Path) -> None:
     html = page(family, "family-tree.html")
     words = text(html)

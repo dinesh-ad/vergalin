@@ -42,6 +42,8 @@ This file starts with family mode's tree (2026-11-30); the older rules are in CO
   `::test_a_second_partner_from_the_same_family_links_to_its_branch`, `::test_a_family_branch_keeps_the_nesting_rule`,
   `::test_a_from_badge_links_to_the_family_or_its_roots_page`, `::test_a_breadcrumb_leads_to_a_branch_familys_branch`).
 - The family bar wraps, never scrolling sideways (`::test_the_family_bar_wraps_rather_than_scrolling_sideways`).
+- A branch's pill and "See ..." link shrink to their column (fit-content, never max-content), so deep branches fit a
+  phone (`::test_a_branch_pill_shrinks_to_its_column`).
 - `/family-tree/all` opens every branch and links back (`::test_the_all_page_opens_every_branch_and_links_back`).
 - No page names a former partner without consent (`::test_no_page_names_a_former_partner_without_consent`).
 
