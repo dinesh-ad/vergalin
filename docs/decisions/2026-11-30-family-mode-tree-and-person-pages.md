@@ -119,3 +119,77 @@ The site runs no script and its policy forbids one. The public build must not ch
 - Family data needs an `id` on everyone, the living included (CONTRIBUTING.md, "Build settings").
 - The public tree still reads "Keeper of the roots". Changing it is a public change of its own, which updates the
   manifest.
+
+## Addendum (2026-11-30): men, women and not recorded
+
+### Context
+
+The maintainer asked for men and women to be told apart at a glance on every card in family mode, with a third,
+neutral colour for anyone whose gender is not recorded: today one unnamed partner, later anyone who prefers it or a
+new child not yet recorded. Until now only the deceased carried a gender, and the family data's own checks refused
+one on the living.
+
+### Decision
+
+- **Three colours from the site's palette.** The site's teal (kaveri, `#1e5a57`) for men and its red (temple,
+  `#8a2b1e`) for women, as the deceased cards already used, and a warm stone (`#8c7a64`) when not recorded. The stone
+  is a new token, `--color-unrecorded`, in `site/src/family/family.css` only. It is the site's living sand
+  (`#a8977a`) darkened, because that sand gives only 2.78:1 on a card.
+- **Where.** Every person's row in a card gets a 4 px left edge in its colour: the living, the deceased and the
+  creator. A couple card shows both colours. The avatars of the living get a ring in their colour. The deceased keep
+  their tinted avatars and role words ("Husband", "Wife"), and the creator keeps the gold ring. The living carry no
+  role words.
+- **Shape as well as colour.** A man's ring is single, a woman's double (a thin second ring inside the red one),
+  and "not recorded" is dashed. The double ring is a 1 px outline pulled 4 px inside the avatar: "A negative value
+  places the outline inside the element." ([outline-offset](https://developer.mozilla.org/en-US/docs/Web/CSS/outline-offset)).
+  The deceased women have it too, so the legend's shapes hold for everyone (the maintainer's choice, after the
+  mockup).
+  - Why: WCAG 2.2 SC 1.4.1 asks that "Color is not used as the only visual means of conveying information"
+    ([Use of Color](https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html)). In greyscale the teal and the
+    red are the same grey (CIELAB L\* 34.6 and 32.3; the stone is 52.3), so colour alone fails anyone who sees no
+    colour.
+- **Screen readers.** Each row, the person page's header and each entry on Everyone carry visually hidden "man",
+  "woman" or "gender not recorded".
+- **Legend.** Small avatars with "Man", "Woman" and "Not recorded", after "Years marked about..." on the tree page and
+  the all-open page, at the foot of person pages, and on Everyone, whose avatars carry the colours too.
+- **Data.** In family data, `gender` on a living person is `"man"` or `"woman"`, or absent (not recorded). Public
+  data never gives a living person a gender, and the public build does not change (the manifest test).
+
+### Numbers (2026-11-30)
+
+Worked out with coloraide 8.16 (installed pinned by its hash) and checked in Chromium's own colour-vision
+simulation (`Emulation.setEmulatedVisionDeficiency`, HeadlessChrome 156.0.8078.4).
+
+Non-text contrast: WCAG 2.2 SC 1.4.11 asks for "a contrast ratio of at least 3:1 against adjacent color(s)" for
+"Parts of graphics required to understand the content"
+([Non-text Contrast](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html)).
+
+| Colour | Card | Sand | Page (sandalwood) | Avatar fill, top | Creator's card |
+| --- | --- | --- | --- | --- | --- |
+| Man, kaveri `#1e5a57` | 7.72 | 6.39 | 7.09 | 7.60 | 7.25 |
+| Woman, temple `#8a2b1e` | 8.39 | 6.94 | 7.70 | 8.25 | 7.87 |
+| Not recorded, stone `#8c7a64` | 4.03 | 3.34 | 3.70 | 3.97 | 3.79 |
+
+The woman's inner ring against the fill it sits on: 8.26 (the living's fill, top), 6.94 (its foot, sand) and 7.09
+(the deceased women's tint).
+
+Colour-vision differences, CIEDE2000 between each pair (higher is further apart):
+
+| Vision | Man and woman | Man and not recorded | Woman and not recorded |
+| --- | --- | --- | --- |
+| Typical | 43.1 | 30.2 | 27.4 |
+| Protan (Brettel; Machado) | 16.9; 18.0 | 18.4; 18.4 | 22.4; 22.0 |
+| Deutan (Brettel; Machado) | 25.6; 25.8 | 24.7; 25.1 | 18.9; 18.6 |
+| Tritan (Brettel) | 43.4 | 35.3 | 24.5 |
+| None (achromatopsia), L\* apart | 2.3 | 17.7 | 20.0 |
+
+In the common deficiencies the three stay apart; with no colour vision, man and woman differ only by the ring's
+shape, which Chromium's achromatopsia simulation shows clearly.
+
+### Consequences
+
+- Family data may carry `gender` on the living (CONTRIBUTING.md, "Build settings"); the public format still refuses
+  it (`tests/test_family_tree.py`).
+- A new kind of person (another gender word, say) needs a colour and a shape of its own, its hidden words and its
+  legend entry: a reviewed change to this addendum.
+- The rules and their tests: [docs/invariants.md](../invariants.md), "Men, women and not recorded".
