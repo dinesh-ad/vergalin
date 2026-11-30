@@ -12,9 +12,10 @@ interface Props {
   id: string;
   place: "couple" | "child";
   context?: "tree" | "person"; // where a "from <family>" badge leads: the tree, or the family root's page
+  quiet?: boolean; // leave out the creator's badge
 }
 
-const { id, place, context = "tree" } = Astro.props;
+const { id, place, context = "tree", quiet = false } = Astro.props;
 const p = person(id);
 const name = label(p);
 const role = p.former
@@ -41,7 +42,7 @@ const link =
     <div data-person={p.id} class="flex items-center gap-3.5 px-3.5 py-3.5">
       <Avatar tone="creator" size="lg"><AvatarFallback>{initial(p)}</AvatarFallback></Avatar>
       <div class="flex min-w-0 flex-col items-start gap-1.5">
-        <Badge variant="creator">Creator of the family tree</Badge>
+        {!quiet && <Badge variant="creator">Creator of the family tree</Badge>}
         <a href={`/people/${p.id}`} class={`font-heading text-[28px] leading-[1.1] font-bold ${link}`}>{name}</a>
         {meta && <span class="text-[12.5px] text-[#6a5848]">{meta}</span>}
       </div>

@@ -342,6 +342,18 @@ def test_a_person_page_shows_parents_couple_children_and_siblings(family: Path) 
     assert "from Example Willow's family" in text(couple)
 
 
+def test_an_empty_children_section_is_left_out(family: Path) -> None:
+    assert 'data-section="children"' not in page(family, "people/p17.html")  # Tansy has none
+    assert 'data-section="children"' in page(family, "people/p12.html")
+
+
+def test_the_creator_badge_shows_once_on_the_creators_own_page(family: Path) -> None:
+    assert text(page(family, f"people/{CREATOR}.html")).count("Creator of the family tree") == 1
+    assert "Creator of the family tree" in text(page(family, "family-tree.html"))
+    parent = element(page(family, "people/p04.html"), "data-section", "children")
+    assert "Creator of the family tree" in text(parent)
+
+
 def test_in_numbers_shows_only_what_is_not_zero(family: Path) -> None:
     ivy = text(element(page(family, "people/p10.html"), "data-section", "numbers"))
     assert re.search(r"Children 2\b", ivy)

@@ -85,18 +85,16 @@ const crumb = "text-muted no-underline hover:text-ink hover:underline";
           </section>
           <section aria-labelledby="couple" data-section="couple">
             <h2 id="couple" class={heading}>{p.partners.length > 0 ? "With their partner" : "On their own"}</h2>
-            <CoupleCard context="person" id={p.id} partner={p.partners[0] ?? null} />
+            <CoupleCard context="person" id={p.id} partner={p.partners[0] ?? null} quiet={p.creator} />
           </section>
-          <section aria-labelledby="children" data-section="children">
-            <h2 id="children" class={heading}>Children <Badge class="tracking-normal normal-case">{p.children.length}</Badge></h2>
-            {p.children.length > 0 ? (
+          {p.children.length > 0 && (
+            <section aria-labelledby="children" data-section="children">
+              <h2 id="children" class={heading}>Children <Badge class="tracking-normal normal-case">{p.children.length}</Badge></h2>
               <ol class="grid gap-2 sm:grid-cols-2">
                 {p.children.map((c) => <li><CoupleCard context="person" id={c} partner={person(c).partners[0] ?? null} /></li>)}
               </ol>
-            ) : (
-              <p class="text-[13.5px] text-muted">None recorded.</p>
-            )}
-          </section>
+            </section>
+          )}
         </div>
         <aside class="grid content-start gap-6">
           <section aria-labelledby="siblings" data-section="siblings">
