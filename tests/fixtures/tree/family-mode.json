@@ -18,53 +18,53 @@
                 "partner": {"id": "a07", "en": "Example Holly", "ta": null, "gender": "woman", "born": 1938, "died": 2010, "approx": false, "photo": null}
               },
               {
-                "id": "p01", "living": true, "en": "Example Fennel", "born": 1940,
-                "partner": {"id": "p02", "living": true, "en": "Example Basil", "born": 1942},
-                "children": [{"id": "p03", "living": true, "en": "Example Clover", "born": 1968}]
+                "id": "p01", "living": true, "gender": "man", "en": "Example Fennel", "born": 1940,
+                "partner": {"id": "p02", "living": true, "gender": "man", "en": "Example Basil", "born": 1942},
+                "children": [{"id": "p03", "living": true, "gender": "woman", "en": "Example Clover", "born": 1968}]
               },
               {
-                "id": "p04", "living": true, "line": true, "en": "Example Garnet", "born": 1945,
-                "partner": {"id": "p05", "living": true, "en": "Example Hazel", "born": 1948, "from": "hawthorn"},
+                "id": "p04", "living": true, "gender": "man", "line": true, "en": "Example Garnet", "born": 1945,
+                "partner": {"id": "p05", "living": true, "gender": "woman", "en": "Example Hazel", "born": 1948, "from": "hawthorn"},
                 "children": [
-                  {"id": "p06", "living": true, "en": "Example Laurel", "born": 1972, "partner": {"id": "p07", "living": true, "unnamed": true}},
-                  {"id": "p08", "living": true, "keeper": true, "creator": true, "en": "Example Rowan", "partner": {"id": "p09", "living": true, "en": "Example Nettle", "born": 1976}}
+                  {"id": "p06", "living": true, "gender": "woman", "en": "Example Laurel", "born": 1972, "partner": {"id": "p07", "living": true, "unnamed": true}},
+                  {"id": "p08", "living": true, "gender": "man", "keeper": true, "creator": true, "en": "Example Rowan", "partner": {"id": "p09", "living": true, "gender": "man", "en": "Example Nettle", "born": 1976}}
                 ]
               },
               {
-                "id": "p10", "living": true, "en": "Example Ivy", "born": 1949,
-                "partner": {"id": "p11", "living": true, "en": "Example Juniper", "born": 1947},
+                "id": "p10", "living": true, "gender": "woman", "en": "Example Ivy", "born": 1949,
+                "partner": {"id": "p11", "living": true, "gender": "man", "en": "Example Juniper", "born": 1947},
                 "children": [
                   {
-                    "id": "p12", "living": true, "en": "Example Olive", "born": 1970,
-                    "partner": {"id": "p13", "living": true, "en": "Example Pine", "born": 1969, "from": "willow"},
+                    "id": "p12", "living": true, "gender": "woman", "en": "Example Olive", "born": 1970,
+                    "partner": {"id": "p13", "living": true, "gender": "man", "en": "Example Pine", "born": 1969, "from": "willow"},
                     "children": [
                       {
-                        "id": "p14", "living": true, "en": "Example Quince", "born": 1994,
-                        "partner": {"id": "p15", "living": true, "en": "Example Reed", "born": 1993},
+                        "id": "p14", "living": true, "gender": "woman", "en": "Example Quince", "born": 1994,
+                        "partner": {"id": "p15", "living": true, "gender": "man", "en": "Example Reed", "born": 1993},
                         "children": [
                           {
-                            "id": "p16", "living": true, "en": "Example Sorrel", "born": 2016,
-                            "children": [{"id": "p40", "living": true, "en": "Example Thyme", "born": 2040}]
+                            "id": "p16", "living": true, "gender": "woman", "en": "Example Sorrel", "born": 2016,
+                            "children": [{"id": "p40", "living": true, "gender": "man", "en": "Example Thyme", "born": 2040}]
                           }
                         ]
                       },
-                      {"id": "p17", "living": true, "en": "Example Tansy", "born": 1997}
+                      {"id": "p17", "living": true, "gender": "woman", "en": "Example Tansy", "born": 1997}
                     ]
                   },
-                  {"id": "p18", "living": true, "en": "Example Umber", "born": 1974}
+                  {"id": "p18", "living": true, "gender": "man", "en": "Example Umber", "born": 1974}
                 ]
               },
               {
-                "id": "p19", "living": true, "en": "Example Kale", "born": 1952,
-                "partner": {"id": "p39", "living": true, "en": "Example Cress", "born": 1976, "from": "willow"}
+                "id": "p19", "living": true, "gender": "man", "en": "Example Kale", "born": 1952,
+                "partner": {"id": "p39", "living": true, "gender": "man", "en": "Example Cress", "born": 1976, "from": "willow"}
               },
               {
                 "id": "p41", "living": true, "en": "Example Lovage", "born": 1955,
-                "partner": {"id": "p42", "living": true, "en": "Example Former", "born": 1950, "former": true, "consent": true}
+                "partner": {"id": "p42", "living": true, "gender": "woman", "en": "Example Former", "born": 1950, "former": true, "consent": true}
               },
               {
-                "id": "p43", "living": true, "en": "Example Mint", "born": 1957,
-                "partner": {"id": "p44", "living": true, "en": "Example Secret", "born": 1951, "former": true}
+                "id": "p43", "living": true, "gender": "man", "en": "Example Mint", "born": 1957,
+                "partner": {"id": "p44", "living": true, "gender": "woman", "en": "Example Secret", "born": 1951, "former": true}
               }
             ]
           },
@@ -77,30 +77,30 @@
       "note": "Earlier generations of this family are not recorded yet.",
       "root": {
         "id": "b01", "en": "Example Hawthorn", "ta": null, "gender": "man", "born": null, "died": 1999, "approx": false, "photo": null,
-        "partner": {"id": "p20", "living": true, "en": "Example Heather", "born": 1925},
+        "partner": {"id": "p20", "living": true, "gender": "woman", "en": "Example Heather", "born": 1925},
         "birthOrder": true,
         "children": [
-          {"id": "p05", "living": true, "line": true, "en": "Example Hazel", "born": 1948},
+          {"id": "p05", "living": true, "gender": "woman", "line": true, "en": "Example Hazel", "born": 1948},
           {
-            "id": "p21", "living": true, "en": "Example Iris", "born": 1950,
-            "partner": {"id": "p22", "living": true, "en": "Example Jasper", "born": 1949},
+            "id": "p21", "living": true, "gender": "woman", "en": "Example Iris", "born": 1950,
+            "partner": {"id": "p22", "living": true, "gender": "man", "en": "Example Jasper", "born": 1949},
             "children": [
-              {"id": "p23", "living": true, "en": "Example Kestrel", "born": 1975, "partner": {"id": "p24", "living": true, "en": "Example Lupin", "born": 1976, "from": "yew"}},
-              {"id": "p25", "living": true, "en": "Example Mallow", "born": 1978}
+              {"id": "p23", "living": true, "gender": "man", "en": "Example Kestrel", "born": 1975, "partner": {"id": "p24", "living": true, "gender": "man", "en": "Example Lupin", "born": 1976, "from": "yew"}},
+              {"id": "p25", "living": true, "gender": "woman", "en": "Example Mallow", "born": 1978}
             ]
           },
           {
             "id": "b02", "en": "Example Larch", "ta": null, "gender": "woman", "born": null, "died": null, "approx": false, "photo": null,
             "partner": {"id": "b03", "en": null, "ta": null, "gender": "man", "born": null, "died": null, "approx": false, "photo": null},
             "children": [
-              {"id": "p26", "living": true, "en": "Example Myrtle", "born": 1977, "partner": {"id": "p27", "living": true, "en": "Example Nutmeg", "born": 1975}},
-              {"id": "p28", "living": true, "en": "Example Oak", "born": 1980, "partner": {"id": "p29", "living": true, "en": "Example Primrose", "born": 1982}}
+              {"id": "p26", "living": true, "gender": "woman", "en": "Example Myrtle", "born": 1977, "partner": {"id": "p27", "living": true, "gender": "woman", "en": "Example Nutmeg", "born": 1975}},
+              {"id": "p28", "living": true, "gender": "man", "en": "Example Oak", "born": 1980, "partner": {"id": "p29", "living": true, "gender": "woman", "en": "Example Primrose", "born": 1982}}
             ]
           },
           {
-            "id": "p30", "living": true, "en": "Example Poppy", "born": 1955,
-            "partner": {"id": "p31", "living": true, "en": "Example Quill", "born": 1953},
-            "children": [{"id": "p32", "living": true, "en": "Example Rue", "born": 1985}]
+            "id": "p30", "living": true, "gender": "woman", "en": "Example Poppy", "born": 1955,
+            "partner": {"id": "p31", "living": true, "gender": "man", "en": "Example Quill", "born": 1953},
+            "children": [{"id": "p32", "living": true, "gender": "woman", "en": "Example Rue", "born": 1985}]
           }
         ]
       }
@@ -108,30 +108,30 @@
     {
       "id": "willow", "title": "Example Willow's family",
       "root": {
-        "id": "p33", "living": true, "en": "Example Willow", "born": 1944,
-        "partner": {"id": "p34", "living": true, "en": "Example Wren", "born": 1946},
+        "id": "p33", "living": true, "gender": "woman", "en": "Example Willow", "born": 1944,
+        "partner": {"id": "p34", "living": true, "gender": "woman", "en": "Example Wren", "born": 1946},
         "children": [
-          {"id": "p13", "living": true, "line": true, "en": "Example Pine", "born": 1969},
+          {"id": "p13", "living": true, "gender": "man", "line": true, "en": "Example Pine", "born": 1969},
           {
-            "id": "p35", "living": true, "en": "Example Yarrow", "born": 1972,
-            "partner": {"id": "p36", "living": true, "en": "Example Zinnia", "born": 1974},
+            "id": "p35", "living": true, "gender": "woman", "en": "Example Yarrow", "born": 1972,
+            "partner": {"id": "p36", "living": true, "gender": "woman", "en": "Example Zinnia", "born": 1974},
             "children": [
               {"id": "p37", "living": true, "en": "Example Aster", "born": 2001},
-              {"id": "p38", "living": true, "en": "Example Briar", "born": 2004}
+              {"id": "p38", "living": true, "gender": "man", "en": "Example Briar", "born": 2004}
             ]
           },
-          {"id": "p39", "living": true, "en": "Example Cress", "born": 1976}
+          {"id": "p39", "living": true, "gender": "man", "en": "Example Cress", "born": 1976}
         ]
       }
     },
     {
       "id": "yew", "title": "Example Yew's family",
       "root": {
-        "id": "p45", "living": true, "en": "Example Yew", "born": 1950,
-        "partner": {"id": "p46", "living": true, "en": "Example Sage", "born": 1952},
+        "id": "p45", "living": true, "gender": "man", "en": "Example Yew", "born": 1950,
+        "partner": {"id": "p46", "living": true, "gender": "man", "en": "Example Sage", "born": 1952},
         "children": [
-          {"id": "p24", "living": true, "line": true, "en": "Example Lupin", "born": 1976},
-          {"id": "p47", "living": true, "en": "Example Teasel", "born": 1979}
+          {"id": "p24", "living": true, "gender": "man", "line": true, "en": "Example Lupin", "born": 1976},
+          {"id": "p47", "living": true, "gender": "man", "en": "Example Teasel", "born": 1979}
         ]
       }
     }

@@ -1,0 +1,17 @@
+---
+// What the gender colours mean (docs/decisions/2026-11-30-family-mode-tree-and-person-pages.md, the addendum): a
+// small avatar of each kind with its word, on every family page that shows the colours. It repeats the avatars'
+// shapes as well as their colours: a single ring for a man, a double ring for a woman, a dashed ring for "not
+// recorded", so the three are told apart without colour too.
+import Avatar from "./ui/avatar/Avatar.astro";
+
+const items = [
+  { word: "Man", tone: "living-man" },
+  { word: "Woman", tone: "living-woman" },
+  { word: "Not recorded", tone: "unrecorded" },
+] as const;
+---
+
+<ul data-legend="gender" aria-label="What the colours mean" class="mt-1 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-[13px] text-muted sm:text-sm">
+  {items.map((i) => <li class="flex items-center gap-2"><Avatar size="xs" tone={i.tone} />{i.word}</li>)}
+</ul>

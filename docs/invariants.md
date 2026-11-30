@@ -60,3 +60,25 @@ This file starts with family mode's tree (2026-11-30); the older rules are in CO
 - Everyone lists each person once by family and generation, every named person from A to Z, and each letter of its
   index has its section (`::test_everyone_lists_each_person_once_with_a_working_letter_index`).
 - A family build passes the built-site check (`::test_the_family_build_passes_the_built_site_check`).
+
+## Men, women and not recorded (family mode)
+
+The design and its numbers: the addendum of
+[docs/decisions/2026-11-30-family-mode-tree-and-person-pages.md](decisions/2026-11-30-family-mode-tree-and-person-pages.md).
+
+- Every row on the tree and the all-open page carries `data-gender`, a left edge in its colour (teal for a man, red
+  for a woman, stone when not recorded), its avatar's ring, and hidden "man", "woman" or "gender not recorded"
+  (`::test_each_row_shows_its_gender_by_edge_ring_and_hidden_text`); an unnamed partner is not recorded
+  (`::test_the_unnamed_partner_is_not_recorded`).
+- The deceased keep their tinted avatar and role word and gain the edge; the creator keeps the gold ring and gains the
+  edge (`::test_the_deceased_keep_their_avatar_and_gain_the_edge`,
+  `::test_the_creator_keeps_the_gold_ring_and_gains_the_edge`).
+- A living person carries no role word (`::test_a_living_person_with_a_gender_carries_no_role_word`).
+- A person page's header and each Everyone entry say the gender to screen readers
+  (`::test_the_person_page_and_everyone_say_the_gender_to_screen_readers`).
+- A woman's ring is double, a man's single and "not recorded" dashed, living or deceased, on every page
+  (`::test_a_woman_has_a_double_ring_a_man_a_single_one_and_not_recorded_a_dashed_one`).
+- The tree, the all-open page, person pages and Everyone show the legend: "Man", "Woman", "Not recorded", each with
+  its colour and shape (`::test_the_colour_legend_names_the_three`).
+- Each of the three colours has at least 3:1 against a card and against sand
+  (`::test_the_three_colours_pass_non_text_contrast_on_a_card`).

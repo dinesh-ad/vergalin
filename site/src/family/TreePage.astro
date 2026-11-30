@@ -6,6 +6,7 @@ import "./family.css";
 import MarriageSign from "../components/MarriageSign.astro";
 import Page from "../layouts/Page.astro";
 import Branch from "./Branch.astro";
+import GenderLegend from "./GenderLegend.astro";
 import { creator, familyList, families, people } from "./model";
 import Badge from "./ui/badge/Badge.astro";
 
@@ -90,6 +91,7 @@ const dot =
       <p class="mt-1 flex items-center gap-1.5 text-[13px] text-muted sm:text-sm">
         <MarriageSign label="Two interlocking rings" class="text-tree-tag" /> joins a couple.
       </p>
+      <GenderLegend />
     </div>
   </div>
 </Page>

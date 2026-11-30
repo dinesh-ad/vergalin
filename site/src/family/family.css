@@ -16,6 +16,19 @@
 @source "./ui/card/*.astro";
 @source "./ui/separator/*.astro";
 
+/* The colour for "gender not recorded": the site's living sand (#a8977a), darkened to keep 3:1 on a card and on sand
+   (WCAG 2.2 SC 1.4.11), beside the site's own teal and red for men and women. @theme makes its utilities; the
+   variable itself is written in the theme layer here, because this file imports no theme of its own to write it. */
+@theme {
+  --color-unrecorded: #8c7a64;
+}
+
+@layer theme {
+  :root {
+    --color-unrecorded: #8c7a64;
+  }
+}
+
 /* Print: every branch open where ::details-content is supported (Baseline 2025); /family-tree/all prints in full
    everywhere. The family bar does not follow the paper. */
 @layer utilities {
