@@ -1,0 +1,49 @@
+---
+// A member, and their branch when they have children off the line: a native <details> (shadcn's Collapsible look,
+// with no script). The summary is a calm pill: a caret that turns when open, "<Name>'s family" and the counts. Hover
+// tints it; a click, tap, Enter or Space opens it; /family-tree/all opens every one. Branches nest MAX_DEPTH deep;
+// deeper, a link leads to that person's page, which shows their family in full.
+import { count, descendants, label, person, type Member } from "./model";
+import CoupleCard from "./CoupleCard.astro";
+import Badge from "./ui/badge/Badge.astro";
+
+interface Props {
+  member: Member;
+  open: boolean;
+}
+
+const { member, open } = Astro.props;
+const kids = member.branch?.length ?? 0;
+const all = descendants(member.id);
+const name = label(person(member.id));
+const pill =
+  "inline-flex w-max max-w-full items-center gap-2 rounded-full border border-tree-edge bg-card/80 py-1 ps-2 pe-1.5 text-[13px] text-lead shadow-[0_1px_2px_rgb(60_30_20/0.06)] transition-colors hover:border-tree-gold hover:bg-[#fff8ea]";
+---
+
+<div id={`person-${member.id}`} class="scroll-mt-40">
+  <CoupleCard id={member.id} partner={member.partner} />
+  {
+    member.branch && (
+      <details data-branch={member.id} class="group/branch mt-1.5 ms-3" open={open}>
+        <summary data-slot="branch-summary" class={`${pill} cursor-pointer list-none [&::-webkit-details-marker]:hidden`}>
+          <svg aria-hidden="true" viewBox="0 0 16 16" class="size-3.5 text-tree-tag transition-transform group-open/branch:rotate-90 motion-reduce:transition-none">
+            <path d="M6 3.5 10.5 8 6 12.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <span class="font-semibold">{name}'s family</span>
+          <Badge>{count(kids, "child", "children")}</Badge>
+          {all > kids && <Badge variant="outline">{all} in all</Badge>}
+        </summary>
+        <ol class="mt-2 mb-1 ms-[9px] grid gap-2 border-s-2 border-[#e6cf99] ps-3">
+          {member.branch.map((child) => (
+            <li><Astro.self member={child} open={open} /></li>
+          ))}
+        </ol>
+      </details>
+    )
+  }
+  {
+    member.more && (
+      <a href={`/people/${member.id}`} class={`${pill} mt-1.5 ms-3 font-semibold no-underline`}>See {name}'s family<svg aria-hidden="true" viewBox="0 0 16 16" class="size-3.5"><path d="M6 3.5 10.5 8 6 12.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg></a>
+    )
+  }
+</div>

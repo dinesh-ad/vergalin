@@ -3,7 +3,11 @@
   "include": [".astro/types.d.ts", "**/*"],
   "exclude": ["dist"],
   "compilerOptions": {
-    "paths": { "@/*": ["./src/*"], "@tree-data": ["./src/data/family-tree.json"] },
+    "paths": {
+      "@/*": ["./src/*"],
+      "@tree-data": ["./src/data/family-tree.json"],
+      "@tree-page": ["./src/components/FamilyTree.astro"]
+    },
     "strict": true,
     "noUncheckedIndexedAccess": true,
     "exactOptionalPropertyTypes": true,

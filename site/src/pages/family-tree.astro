@@ -1,5 +1,6 @@
 ---
-import FamilyTree from "../components/FamilyTree.astro";
+// The tree page: the public tree, or family mode's (astro.config.mjs's "@tree-page" chooses by SITE_MODE).
+import TreePage from "@tree-page";
 ---
 
-<FamilyTree lang="en" />
+<TreePage lang="en" />

@@ -1,0 +1,335 @@
+// Family mode's tree, read once from the data (docs/decisions/2026-11-30-family-mode-tree-and-person-pages.md).
+// Only family pages import this module, through astro.config.mjs's "@tree-page" and the family routes; the public
+// data has no ids for the living, so a public build must never reach it.
+//
+// - Everyone is a person by id. One person may appear twice under one id: a child in their own family and a partner,
+//   with "from", in another. Both entries say the same.
+// - The creator is one person and never changes: "creator": true, or the public format's "keeper" until the data
+//   says "creator". Keepers per branch may come later; the line here is the creator's.
+// - The line is worked out from the data: the creator's ancestors, through every family; a family the creator is
+//   not in follows its "line" child.
+// - Every other member with children gets a branch, nested at most three deep; deeper, a link leads to that
+//   person's page.
+// - A former partner shows only with their consent, as on the public tree; without it, they are left out entirely.
+
+import data from "@tree-data";
+
+interface Entry {
+  id?: string;
+  en?: string | null;
+  gender?: string;
+  born?: number | null;
+  died?: number | null;
+  approx?: boolean;
+  living?: boolean;
+  line?: boolean;
+  keeper?: boolean;
+  creator?: boolean;
+  from?: string;
+  birthOrder?: boolean;
+  unnamed?: boolean;
+  former?: boolean;
+  consent?: boolean;
+  partner?: Entry;
+  children?: Entry[];
+}
+
+interface Family {
+  id: string;
+  title: string;
+  note?: string;
+  root?: Entry;
+}
+
+export interface Place {
+  id: string;
+  title: string;
+  generation: number;
+}
+
+export interface Person {
+  id: string;
+  name: string | null; // null: unnamed, or a deceased person whose name is not known
+  living: boolean;
+  creator: boolean;
+  unnamed: boolean;
+  former: boolean; // a former partner, shown with their consent
+  gender: "man" | "woman" | null; // the deceased only
+  years: string; // "Born 1948", "About 1910 to 1980", "Years unknown", or ""
+  parents: string[];
+  partners: string[];
+  children: string[];
+  from: { id: string; title: string } | null; // the family a partner comes from
+  places: Place[]; // each family the person is in, with their generation there
+}
+
+export interface Member {
+  id: string;
+  partner: string | null;
+  branch: Member[] | null; // their children, in a fold
+  more: boolean; // children too deep to nest: a link to their page instead
+}
+
+export interface Generation {
+  label: string;
+  members: Member[];
+}
+
+export interface Join {
+  text: string;
+  href: string;
+}
+
+export interface FamilyView {
+  id: string;
+  title: string;
+  note: string | null;
+  generations: Generation[];
+  joins: Join[];
+}
+
+export const MAX_DEPTH = 3; // nested branches; a fourth becomes a link to the person's page
+
+const tree = data.families as Family[];
+export const familyList = tree.map((f) => ({ id: f.id, title: f.title }));
+export const people = new Map<string, Person>();
+
+function years(e: Entry): string {
+  if (e.unnamed) return "";
+  if (e.living) return e.born ? `Born ${e.born}` : "";
+  const known = [e.born, e.died].filter((y) => y != null).map(String);
+  const text = known.length === 2 ? `${known[0]} to ${known[1]}` : known[0];
+  if (text === undefined) return "Years unknown";
+  return e.approx ? `About ${text}` : text;
+}
+
+function add(list: string[], id: string): void {
+  if (!list.includes(id)) list.push(id);
+}
+
+const shown = (partner: Entry | undefined): Entry | null =>
+  partner === undefined || (partner.former && !partner.consent) ? null : partner;
+
+function record(e: Entry, family: Family, generation: number): Person {
+  if (e.id === undefined) throw new Error(`family-tree.json: everyone in ${family.id} needs an id`);
+  let p = people.get(e.id);
+  if (p === undefined) {
+    p = {
+      id: e.id,
+      name: e.unnamed ? null : (e.en ?? null),
+      living: e.living === true,
+      creator: e.creator === true,
+      unnamed: e.unnamed === true,
+      former: e.former === true,
+      gender: e.gender === "man" || e.gender === "woman" ? e.gender : null,
+      years: years(e),
+      parents: [],
+      partners: [],
+      children: [],
+      from: null,
+      places: [],
+    };
+    people.set(e.id, p);
+  }
+  if (e.creator) p.creator = true;
+  if (e.from) {
+    const source = tree.find((f) => f.id === e.from);
+    if (source === undefined)
+      throw new Error(`family-tree.json: ${e.id} comes from "${e.from}", no such family`);
+    p.from = { id: source.id, title: source.title };
+  }
+  if (!p.places.some((x) => x.id === family.id))
+    p.places.push({ id: family.id, title: family.title, generation });
+  return p;
+}
+
+function walk(e: Entry, family: Family, generation: number, parents: string[]): void {
+  const p = record(e, family, generation);
+  for (const id of parents) add(p.parents, id);
+  const partnerEntry = shown(e.partner);
+  const partner = partnerEntry ? record(partnerEntry, family, generation) : null;
+  if (partner) {
+    add(p.partners, partner.id);
+    add(partner.partners, p.id);
+  }
+  const couple = partner ? [p.id, partner.id] : [p.id];
+  for (const child of e.children ?? []) {
+    walk(child, family, generation + 1, couple);
+    const id = child.id as string;
+    add(p.children, id);
+    if (partner) add(partner.children, id);
+  }
+}
+
+for (const family of tree) if (family.root) walk(family.root, family, 1, []);
+
+// The creator: "creator", else the public format's "keeper".
+function findCreator(): Person | null {
+  const all = [...people.values()];
+  const marked = all.filter((p) => p.creator);
+  if (marked.length > 1) throw new Error("family-tree.json: more than one creator");
+  if (marked.length === 1) return marked[0] ?? null;
+  const keeper = tree.flatMap((f) => (f.root ? entries(f.root) : [])).find((e) => e.keeper);
+  const p = keeper?.id ? people.get(keeper.id) : undefined;
+  if (p) p.creator = true;
+  return p ?? null;
+}
+
+function entries(e: Entry): Entry[] {
+  const partner = shown(e.partner);
+  return [e, ...(partner ? [partner] : []), ...(e.children ?? []).flatMap(entries)];
+}
+
+export const creator = findCreator();
+
+export const person = (id: string): Person => {
+  const p = people.get(id);
+  if (p === undefined) throw new Error(`family mode: no person ${id}`);
+  return p;
+};
+
+const ancestors = new Set<string>();
+function climb(id: string): void {
+  for (const parent of person(id).parents) {
+    if (!ancestors.has(parent)) {
+      ancestors.add(parent);
+      climb(parent);
+    }
+  }
+}
+if (creator) climb(creator.id);
+
+/** On the creator's line: one of the creator's ancestors. */
+export const onLine = (id: string): boolean => ancestors.has(id);
+
+/** The words for an unnamed person, by relationship: never husband or wife (the owner's decision). */
+export function label(p: Person): string {
+  if (p.name) return p.name;
+  if (!p.unnamed) return "Name unknown";
+  const partner = p.partners.map(person).find((q) => q.name);
+  if (partner) return `${partner.name}'s partner`;
+  const parents = p.parents.map(person).filter((q) => q.name);
+  if (parents.length) return `Child of ${parents.map((q) => q.name).join(" and ")}`;
+  return "Not named here";
+}
+
+export function initial(p: Person): string {
+  if (!p.name) return "";
+  const first = new Intl.Segmenter("en", { granularity: "grapheme" })
+    .segment(p.name)
+    [Symbol.iterator]()
+    .next();
+  return first.done ? "" : first.value.segment;
+}
+
+export function siblings(p: Person): string[] {
+  const out: string[] = [];
+  for (const parent of p.parents)
+    for (const c of person(parent).children) if (c !== p.id) add(out, c);
+  return out;
+}
+
+export function grandchildren(p: Person): number {
+  return new Set(p.children.flatMap((c) => person(c).children)).size;
+}
+
+export function descendants(id: string): number {
+  const seen = new Set<string>();
+  const down = (x: string): void => {
+    for (const c of person(x).children) {
+      if (!seen.has(c)) {
+        seen.add(c);
+        down(c);
+      }
+    }
+  };
+  down(id);
+  return seen.size;
+}
+
+export const count = (n: number, one: string, many: string): string =>
+  `${n} ${n === 1 ? one : many}`;
+
+function member(e: Entry, followed: boolean, depth: number): Member {
+  const kids = followed ? [] : (e.children ?? []);
+  const nest = kids.length > 0 && depth < MAX_DEPTH;
+  return {
+    id: e.id as string,
+    partner: shown(e.partner)?.id ?? null,
+    branch: nest ? kids.map((k) => member(k, false, depth + 1)) : null,
+    more: kids.length > 0 && !nest,
+  };
+}
+
+function generations(root: Entry): Generation[] {
+  const out: Generation[] = [];
+  let level: Entry[] = [root];
+  let parent: Entry | null = null;
+  for (let number = 1; level.length > 0; number++) {
+    const next =
+      level.find(
+        (c) =>
+          c.id !== undefined && (onLine(c.id) || people.get(c.id)?.creator) && c.children?.length,
+      ) ??
+      level.find((c) => c.line && c.children?.length) ??
+      (level.length === 1 && level[0]?.children?.length ? level[0] : undefined);
+    const words = parent?.birthOrder ? "their children, oldest first" : "their children";
+    out.push({
+      label: number === 1 ? "Generation 1" : `Generation ${number} · ${words}`,
+      members: level.map((e) => member(e, e === next, 0)),
+    });
+    if (next === undefined) break;
+    parent = next;
+    level = next.children ?? [];
+  }
+  return out;
+}
+
+/** Where a person is on the tree page as it opens, and in which branch, if any. */
+function locate(views: FamilyView[], id: string): { anchor: string; closed: boolean } | null {
+  const find = (list: Member[], closed: boolean): { anchor: string; closed: boolean } | null => {
+    for (const m of list) {
+      if (m.id === id || m.partner === id) return { anchor: `person-${m.id}`, closed };
+      const inner = m.branch ? find(m.branch, true) : null;
+      if (inner) return inner;
+    }
+    return null;
+  };
+  for (const f of views)
+    for (const g of f.generations) {
+      const hit = find(g.members, false);
+      if (hit) return hit;
+    }
+  return null;
+}
+
+export function families(): FamilyView[] {
+  const views: FamilyView[] = tree.map((f) => ({
+    id: f.id,
+    title: f.title,
+    note: f.note ?? null,
+    generations: f.root ? generations(f.root) : [],
+    joins: [],
+  }));
+  // Every couple whose partner comes from another family is a join of that family, in the data's order.
+  for (const host of tree) {
+    for (const e of host.root ? entries(host.root) : []) {
+      const partner = shown(e.partner);
+      if (!partner?.from || e.id === undefined) continue;
+      const view = views.find((v) => v.id === partner.from);
+      const at = locate(views, e.id);
+      if (view === undefined || at === null) continue;
+      const names = [label(person(e.id)), label(person(partner.id as string))].join(" and ");
+      view.joins.push({
+        text: `Joins ${host.title} at ${names}`,
+        href: `${at.closed ? "/family-tree/all" : ""}#${at.anchor}`,
+      });
+    }
+  }
+  return views;
+}
+
+/** The anchor of a person on /family-tree/all, where every branch is open. */
+export function treeAnchor(id: string): string | null {
+  return locate(families(), id)?.anchor ?? null;
+}
