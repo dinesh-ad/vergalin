@@ -41,7 +41,7 @@ const dot =
         <a href="/people" class={`${action} bg-card text-ink ring-1 ring-tree-edge hover:ring-tree-gold`}>Everyone</a>
         {creator && <a href={`/people/${creator.id}`} class={`${action} text-temple hover:bg-accent`}>Start from {creator.name}</a>}
       </p>
-      <nav aria-label="Families on this page" class="family-bar glass sticky top-[78px] z-10 mt-3 flex gap-1 overflow-x-auto rounded-[22px] p-1.5 sm:top-[96px]">
+      <nav aria-label="Families on this page" class="family-bar glass sticky top-[78px] z-10 mt-3 flex flex-wrap gap-1 rounded-[22px] p-1.5 sm:top-[96px]">
         {views.map(({ id, title }) => (
           <a href={`#${id}`} class={`${action} shrink-0 bg-card/70 text-ink ring-1 ring-tree-edge hover:bg-[#fff8ea] hover:ring-tree-gold`}>{title}</a>
         ))}

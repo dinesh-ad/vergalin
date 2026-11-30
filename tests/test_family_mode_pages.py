@@ -148,6 +148,15 @@ def test_the_family_bar_lists_only_the_top_level_families(family: Path) -> None:
     assert "sticky" in bar
 
 
+def test_the_family_bar_wraps_rather_than_scrolling_sideways(family: Path) -> None:
+    """On a phone every family's name stays in view: the bar wraps onto a second line."""
+    bar = element(page(family, "family-tree.html"), "aria-label", "Families on this page")
+    classes = re.search(r'class="([^"]*)"', bar)
+    assert classes is not None
+    assert "flex-wrap" in classes.group(1).split()
+    assert "overflow-x-auto" not in classes.group(1).split()
+
+
 def test_a_skip_link_leads_to_the_families(family: Path) -> None:
     html = page(family, "family-tree.html")
     assert re.search(r'<a href="#families"[^>]*>Skip to the families</a>', html)
