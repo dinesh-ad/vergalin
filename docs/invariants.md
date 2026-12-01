@@ -80,7 +80,7 @@ The design and its numbers: the addendum of
   (`::test_a_woman_has_a_double_ring_a_man_a_single_one_and_not_recorded_a_dashed_one`).
 - The tree, the all-open page, person pages and Everyone show the legend: "Man", "Woman", "Not recorded", each with
   its colour and shape (`::test_the_colour_legend_names_the_three`).
-- Each of the three colours has at least 3:1 against a card and against sand
+- Each of the three colours has at least 3:1 against a card and against sand, in light and in dark
   (`::test_the_three_colours_pass_non_text_contrast_on_a_card`).
 
 ## The review of the live site (family mode)
@@ -113,3 +113,26 @@ The design, its sources and its numbers: the second addendum of
   (`::test_someone_without_a_partner_shows_their_card_without_a_heading`).
 - The family bar is solid and sticks only below a one-row header
   (`::test_the_family_bar_is_solid_and_sticks_only_below_a_one_row_header`).
+
+## Space, light and dark, and the switch
+
+The design, its sources and its numbers: [docs/decisions/2026-12-01-space-glass-and-two-schemes.md](decisions/2026-12-01-space-glass-and-two-schemes.md).
+
+- Every colour token is written once for light and dark, the page follows the device (`color-scheme: light dark`),
+  and `data-scheme` fixes one scheme (`test_colour_contrast.py::test_every_colour_is_written_once_for_both_schemes`).
+- Every listed text pair keeps 4.5:1 and every ring, meaning-carrying edge and focus ring 3:1, in both schemes, the
+  decorative surfaces included: the hero, the green band, the header's glass and the place tag, and the buttons
+  (`test_colour_contrast.py::test_text_keeps_aa`, `::test_rings_and_focus_keep_three_to_one`).
+- Every family page, the sign-in pages included, has the Device, Light and Dark switch, built with Device pressed, and
+  posts back to the page's own address, without `.html` (`test_family_mode_pages.py::test_every_family_page_has_the_switch_posting_back_to_its_own_address`).
+- On phones the switch is in the footer only, and the header stays one row
+  (`::test_the_switch_on_phones_is_in_the_footer_only`); a public page has no switch (`::test_a_public_page_has_no_switch`).
+- A family page's forms are its switch's (once on a sign-in page, in the header and the footer elsewhere) and, on the
+  sign-out page, the sign-out form (`test_build_settings.py::test_the_forms_are_the_sign_out_page_s_and_each_page_s_scheme_switch`);
+  the built-site check allows the switch's forms only in a family build, at most two per page
+  (`test_check_built_site.py::test_a_family_page_may_hold_the_scheme_switch_in_its_header_and_footer`,
+  `::test_any_other_scheme_form_on_a_family_page_fails`, `::test_a_public_build_holds_no_scheme_switch`).
+- Family pages need `form-action 'self'` from the host that serves them; the public site keeps `form-action 'none'`
+  (`scripts/check-headers.py` pins the public policy; the host's own tests pin the family one).
+- Every footer link is a 44 px target on phones and at least 24 px from 640 px, in both builds
+  (`test_family_mode_pages.py::test_every_footer_link_is_a_44px_target_on_phones_and_24px_elsewhere`).
