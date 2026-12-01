@@ -16,19 +16,6 @@
 @source "./ui/card/*.astro";
 @source "./ui/separator/*.astro";
 
-/* The colour for "gender not recorded": the site's living sand (#a8977a), darkened to keep 3:1 on a card and on sand
-   (WCAG 2.2 SC 1.4.11), beside the site's own teal and red for men and women. @theme makes its utilities; the
-   variable itself is written in the theme layer here, because this file imports no theme of its own to write it. */
-@theme {
-  --color-unrecorded: #8c7a64;
-}
-
-@layer theme {
-  :root {
-    --color-unrecorded: #8c7a64;
-  }
-}
-
 /* The family bar keeps the glass rim and shadow on a solid card, so the cards scrolling under it never show through.
    It sticks just below the header only where the header is one row (TreePage.astro), with max-sm: and lg: only: a
    plain "sticky" would win over them, since the site's stylesheet makes .sticky too, in the same layer, and loads

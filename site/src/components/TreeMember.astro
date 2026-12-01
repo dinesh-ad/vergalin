@@ -12,12 +12,12 @@ interface Props {
 
 const { member } = Astro.props;
 const couple =
-  "overflow-hidden rounded-2xl border border-tree-edge bg-card shadow-[0_10px_24px_-20px_rgb(60_30_20/0.5)] has-[.tree-ours]:border-[1.5px] has-[.tree-ours]:border-tree-gold has-[.tree-ours]:shadow-[0_0_0_3px_rgb(240_199_102/0.22)]";
+  "overflow-hidden rounded-2xl border border-tree-edge bg-card shadow-(--shadow-paper) has-[.tree-ours]:border-[1.5px] has-[.tree-ours]:border-tree-gold has-[.tree-ours]:shadow-(--shadow-line)";
 // The dashed rule on each side of the sign; written out in full so Tailwind finds every class.
 const join = [
   "flex h-5 items-center gap-2 px-3 text-tree-tag",
-  "before:flex-1 before:border-t before:border-dashed before:border-[#e1c98f] before:content-['']",
-  "after:flex-1 after:border-t after:border-dashed after:border-[#e1c98f] after:content-['']",
+  "before:flex-1 before:border-t before:border-dashed before:border-tag-border before:content-['']",
+  "after:flex-1 after:border-t after:border-dashed after:border-tag-border after:content-['']",
 ].join(" ");
 ---
 
@@ -41,8 +41,8 @@ const join = [
 {
   member.family !== null && (
     <details class="tree-fold mt-1 ms-[18px]">
-      <summary class="flex w-max max-w-full cursor-pointer items-center gap-2 rounded-full border border-tree-edge bg-white/60 px-3 py-[7px] text-[12.5px] text-lead">Their family · {member.family} living, kept private</summary>
-      <ol class="mt-1.5 mb-1 ms-1.5 grid gap-1.5 border-l-2 border-[#e1c98f] pt-2 pb-1 ps-3">
+      <summary class="flex w-max max-w-full cursor-pointer items-center gap-2 rounded-full border border-tree-edge bg-card/60 px-3 py-[7px] text-(length:--step--1) text-lead">Their family · {member.family} living, kept private</summary>
+      <ol class="mt-1.5 mb-1 ms-1.5 grid gap-1.5 border-l-2 border-tag-border pt-2 pb-1 ps-3">
         {Array.from({ length: member.family }, () => (
           <li>
             <TreeCard card={{ kind: "living", line: false, from: null, name: null, born: null, former: false }} />

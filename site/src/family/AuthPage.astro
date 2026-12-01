@@ -3,9 +3,11 @@
 // home page's light, with the logo and the "Family" label, one heading, a sentence or two, one action and at most
 // one quieter link. No site nav (the visitor may not be signed in), no script, no comment, English only. Tailwind
 // does not read this folder (global.css), so only classes the rest of the site already uses work here; the rest of
-// the look is the scoped style below.
+// the look is the scoped style below. The colour scheme switch sits under the card, never on its glass; the page and
+// its logo follow the scheme (docs/decisions/2026-12-01-space-glass-and-two-schemes.md).
 import "../styles/global.css";
 import mark from "./google-mark.png";
+import SchemeSwitch from "./SchemeSwitch.astro";
 
 interface Props {
   heading: string;
@@ -26,7 +28,7 @@ const red = "btn-red inline-flex items-center gap-3 rounded-full px-7 py-3.5 tex
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="color-scheme" content="light" />
+    <meta name="color-scheme" content="light dark" />
     <title>{heading} · Vergalin family</title>
     <meta name="description" content={description} />
     <meta name="robots" content="noindex, nofollow" />
@@ -41,7 +43,8 @@ const red = "btn-red inline-flex items-center gap-3 rounded-full px-7 py-3.5 tex
       <span class="hero-spot top-[10%] left-[70%] size-[70px]" aria-hidden="true"></span>
       <section class="glass card" aria-labelledby="heading">
         <p class="brand">
-          <img src="/logo.svg" width="390" height="400" alt="" class="logo" />
+          <img src="/logo.svg" width="390" height="400" alt="" class="logo logo-light" />
+          <img src="/logo-on-dark.svg" width="390" height="400" alt="" class="logo logo-dark" />
           <span class="wordmark name">Vergalin</span>
           <span class="eyebrow label">Family</span>
         </p>
@@ -70,6 +73,7 @@ const red = "btn-red inline-flex items-center gap-3 rounded-full px-7 py-3.5 tex
         {note && <p class="note">{note}</p>}
         {secondary && <p class="secondary"><a href={secondary.href}>{secondary.label}</a></p>}
       </section>
+      <SchemeSwitch place="page" />
     </main>
   </body>
 </html>
@@ -78,15 +82,18 @@ const red = "btn-red inline-flex items-center gap-3 rounded-full px-7 py-3.5 tex
   /* The light and the sphere stay inside the page, so it never scrolls past the card. */
   main {
     display: grid;
-    place-items: center;
-    padding: 32px 16px 48px;
+    grid-template-columns: minmax(0, 460px);
+    place-content: center;
+    justify-items: center;
+    gap: var(--space-m);
+    padding: var(--space-l) var(--space-s) var(--space-xl);
     overflow: clip;
   }
 
   .card {
     width: 100%;
-    max-width: 440px;
-    padding: 32px 22px;
+    max-width: 460px;
+    padding: var(--space-l) var(--space-m);
     border-radius: 32px;
     text-align: center;
   }
@@ -120,18 +127,18 @@ const red = "btn-red inline-flex items-center gap-3 rounded-full px-7 py-3.5 tex
   }
 
   h1 {
-    margin-top: 24px;
-    font-size: clamp(26px, 7.5vw, 34px);
+    margin-top: var(--space-m);
+    font-size: var(--step-3);
     text-wrap: balance;
   }
 
   .text {
-    margin-top: 12px;
+    margin-top: var(--space-xs);
     color: var(--color-lead);
   }
 
   .action {
-    margin-top: 28px;
+    margin-top: var(--space-l);
   }
 
   button {
@@ -175,14 +182,14 @@ const red = "btn-red inline-flex items-center gap-3 rounded-full px-7 py-3.5 tex
   }
 
   .note {
-    margin-top: 16px;
+    margin-top: var(--space-s);
     color: var(--color-muted);
-    font-size: 14px;
+    font-size: var(--step--1);
   }
 
   .secondary {
-    margin-top: 12px;
-    font-size: 15px;
+    margin-top: var(--space-xs);
+    font-size: var(--step--1);
   }
 
   .secondary a {
@@ -192,7 +199,7 @@ const red = "btn-red inline-flex items-center gap-3 rounded-full px-7 py-3.5 tex
 
   @media (min-width: 640px) {
     .card {
-      padding: 44px 40px;
+      padding: var(--space-xl) var(--space-l);
       border-radius: 40px;
     }
   }

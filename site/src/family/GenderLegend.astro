@@ -12,6 +12,6 @@ const items = [
 ] as const;
 ---
 
-<ul data-legend="gender" aria-label="What the colours mean" class="mt-1 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-[13px] text-muted sm:text-sm">
+<ul data-legend="gender" aria-label="What the colours mean" class="mt-1 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-(length:--step--1) text-muted">
   {items.map((i) => <li class="flex items-center gap-2"><Avatar size="xs" tone={i.tone} />{i.word}</li>)}
 </ul>

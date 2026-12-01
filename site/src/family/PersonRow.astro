@@ -34,27 +34,27 @@ const from = joined ? p.from : null;
 const line = onLine(id);
 const link =
   "inline-flex min-h-11 items-center rounded-sm text-ink no-underline decoration-tree-gold decoration-2 underline-offset-4 hover:underline focus-visible:underline sm:min-h-6";
-const chip = "inline-flex min-h-6 items-center rounded-full border px-2 text-[11.5px] font-semibold";
+const chip = "inline-flex min-h-6 items-center rounded-full border px-2 text-(length:--step--2) font-semibold";
 ---
 
 {
   p.creator ? (
-    <div data-person={p.id} data-gender={gender} class={`flex items-center gap-3.5 px-3.5 py-3.5 ${edge}`}>
+    <div data-person={p.id} data-gender={gender} class={`flex items-center gap-(--space-s) p-(--space-s) ${edge}`}>
       <Avatar tone="creator" size="lg"><AvatarFallback>{initial(p)}</AvatarFallback></Avatar>
       <div class="flex min-w-0 flex-col items-start gap-1.5">
         {!quiet && <Badge variant="creator">Creator of the family tree</Badge>}
-        <a href={`/people/${p.id}`} class={`font-heading text-[28px] leading-[1.1] font-bold ${link}`}>{name}</a>
+        <a href={`/people/${p.id}`} class={`font-heading text-(length:--step-3) leading-[1.1] font-bold ${link}`}>{name}</a>
         <span class="sr-only">{genderWords[gender]}</span>
-        {meta && <span class="text-[12.5px] text-[#6a5848]">{meta}</span>}
+        {meta && <span class="text-(length:--step--1) text-meta">{meta}</span>}
       </div>
     </div>
   ) : (
-    <div data-person={p.id} data-gender={gender} data-place={place} class={`flex items-center gap-3 px-3 ${joined ? "py-2" : "py-2.5"} ${edge}`}>
+    <div data-person={p.id} data-gender={gender} data-place={place} class={`flex items-center gap-(--space-xs) px-(--space-xs) sm:px-(--space-s) ${joined ? "py-(--space-2xs)" : "py-(--space-xs)"} ${edge}`}>
       <Avatar tone={tone(p)} size={joined ? "sm" : "default"}><AvatarFallback>{initial(p)}</AvatarFallback></Avatar>
-      <div class="flex min-w-0 flex-1 flex-col gap-0.5">
-        <a href={`/people/${p.id}`} class={`font-heading leading-tight font-semibold ${joined ? "text-[15px]" : "text-[16.5px]"} ${link} ${p.unnamed ? "text-lead italic" : ""}`}>{name}</a>
+      <div class="flex min-w-0 flex-1 flex-col gap-1">
+        <a href={`/people/${p.id}`} class={`font-heading leading-tight font-semibold ${joined ? "text-(length:--step--1)" : "text-(length:--step-0)"} ${link} ${p.unnamed ? "text-lead italic" : ""}`}>{name}</a>
         <span class="sr-only">{genderWords[gender]}</span>
-        <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-[12.5px] text-muted">
+        <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-(length:--step--1) text-muted">
           {meta && <span>{meta}</span>}
           {line && creator && <Badge variant="line">{creator.name}'s line</Badge>}
           {joined && <span class={`${chip} border-tree-edge bg-sand/60 text-lead`}>Joined the family</span>}

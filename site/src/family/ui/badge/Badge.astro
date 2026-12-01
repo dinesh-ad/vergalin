@@ -19,15 +19,15 @@ const { variant = "secondary", class: className = "", ...props } = Astro.props a
 // A small pill. The line and creator words are upper case with a little tracking: 0.06em keeps "FAMILY TREE" even at
 // this size (0.12em spaced it unevenly).
 const badgeVariants = cva(
-  "inline-flex w-fit shrink-0 items-center gap-1 rounded-full border px-2 py-0.5 text-[11.5px] leading-4 font-semibold whitespace-nowrap",
+  "inline-flex w-fit shrink-0 items-center gap-1 rounded-full border px-2 py-0.5 text-(length:--step--2) leading-4 font-semibold whitespace-nowrap",
   {
     variants: {
       variant: {
         secondary: "border-transparent bg-accent text-accent-foreground",
         outline: "border-border bg-card/70 text-muted",
-        line: "border-[#e1c98f] bg-[#fff4de] text-[10.5px] tracking-[0.06em] text-tree-tag uppercase",
+        line: "border-tag-border bg-tag-fill text-(length:--step--2) tracking-[0.06em] text-tree-tag uppercase",
         creator:
-          "border-transparent bg-linear-to-r from-temple to-[#a8402c] text-[10.5px] tracking-[0.06em] text-on-red uppercase shadow-sm",
+          "max-w-full border-transparent bg-linear-to-r from-red to-red-end text-(length:--step--2) tracking-[0.06em] whitespace-normal text-on-red uppercase shadow-sm",
       },
     },
     defaultVariants: { variant: "secondary" },

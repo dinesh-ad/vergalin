@@ -23,16 +23,16 @@ const bar = [
   description="The Vergalin family tree: the families of Vahuran and Chinnathambi, followed down the line to Dinesh, with living family kept private."
 >
   <div class="tree-page relative isolate">
-    <div class="mx-auto max-w-6xl px-4 pt-8 pb-12 sm:px-5 sm:pt-12">
+    <div class="mx-auto max-w-6xl px-(--space-s-m) pt-(--space-l-xl) pb-(--space-xl-2xl)">
       <p class="eyebrow text-kaveri">Family tree</p>
-      <h1 class="hero-title mt-2 text-[clamp(32px,3vw+1.4rem,62px)] leading-[1.1]">The ones who came before</h1>
-      <p class="mt-3 max-w-[46rem] text-[15px] text-lead sm:text-[17px]">
+      <h1 class="page-title mt-(--space-2xs) text-(length:--step-5) leading-[1.08]">The ones who came before</h1>
+      <p class="measure mt-(--space-s) text-(length:--step-0) text-lead">
         The gold thread follows the line down to Dinesh, who keeps this tree. Tap a family to open it.
       </p>
-      <nav aria-label="Families on this page" class="tree-bar mt-4 flex max-w-[34rem] gap-1 rounded-full border border-tree-edge bg-white/55 p-1">
+      <nav aria-label="Families on this page" class="tree-bar mt-(--space-m) flex max-w-[34rem] gap-1 rounded-full border border-tree-edge bg-card/60 p-1">
         {
           bar.map(({ href, label }) => (
-            <a href={href} class="flex-1 rounded-full px-1 py-2 text-center text-[13.5px] leading-tight no-underline">
+            <a href={href} class="flex-1 rounded-full px-1 py-2 text-center text-(length:--step--1) leading-tight no-underline">
               {label}
             </a>
           ))
@@ -43,17 +43,17 @@ const bar = [
         {
           all.map((family) => (
             <section id={family.id} aria-labelledby={`${family.id}-title`}>
-              <h2 id={`${family.id}-title`} class="mt-7 mb-3 text-2xl after:mt-2 after:block after:h-0.5 after:w-12 after:bg-linear-to-r after:from-tree-gold after:content-['']">{family.title}</h2>
+              <h2 id={`${family.id}-title`} class="mt-(--space-xl) mb-(--space-m) text-(length:--step-3) after:mt-2 after:block after:h-0.5 after:w-12 after:bg-linear-to-r after:from-tree-gold after:content-['']">{family.title}</h2>
               <div class="relative ps-[22px]">
-                <span class="absolute top-1.5 bottom-1.5 left-[7px] w-0.5 rounded-sm bg-linear-to-b from-[#d9ae57] to-[#b9832f]" aria-hidden="true" />
-                {family.note && <p class="mb-3 rounded-[14px] border-[1.5px] border-dashed border-[#cdbfa6] px-3 py-2.5 text-[13.5px] text-muted">{family.note}</p>}
+                <span class="absolute top-1.5 bottom-1.5 left-[7px] w-0.5 rounded-sm bg-linear-to-b from-thread-start to-thread-end" aria-hidden="true" />
+                {family.note && <p class="measure mb-(--space-m) rounded-[14px] border-[1.5px] border-dashed border-note-border px-(--space-s) py-(--space-xs) text-(length:--step--1) text-muted">{family.note}</p>}
                 {family.generations.length > 0 && (
                   <ol>
                     {family.generations.map((generation) => (
-                      <li class="relative mb-4 before:absolute before:top-1 before:-left-5 before:size-2.5 before:rounded-full before:border-2 before:border-tree-gold before:bg-card before:content-[''] last:before:bg-tree-gold">
-                        <p class="mb-1.5 text-xs font-semibold tracking-widest text-muted uppercase">{generation.label}</p>
+                      <li class="relative mb-(--space-m) before:absolute before:top-1.5 before:-left-5 before:size-2.5 before:rounded-full before:border-2 before:border-tree-gold before:bg-card before:content-[''] last:before:bg-tree-gold">
+                        <p class="mb-(--space-xs) text-(length:--step--2) font-semibold tracking-widest text-muted uppercase">{generation.label}</p>
                         {generation.list ? (
-                          <ol class="grid gap-1.5">
+                          <ol class="grid gap-(--space-xs)">
                             {generation.members.map((member) => (
                               <li id={member.id ?? undefined}>
                                 <TreeMember member={member} />
@@ -68,7 +68,7 @@ const bar = [
                   </ol>
                 )}
                 {family.join && (
-                  <p class="mt-1 text-[13px] text-tree-tag">
+                  <p class="mt-1 text-(length:--step--1) text-tree-tag">
                     <a href={family.join.href} class="text-inherit">{family.join.text}</a>
                   </p>
                 )}
@@ -80,14 +80,14 @@ const bar = [
       {/* Family mode shows living people by name, so its footnote leaves out the sentence about private cards. */}
       {
         SITE_MODE === "family" ? (
-          <p class="mt-8 text-[13px] text-muted sm:text-sm">Years marked "about" are estimates.</p>
+          <p class="mt-(--space-xl) text-(length:--step--1) text-muted">Years marked "about" are estimates.</p>
         ) : (
-          <p class="mt-8 text-[13px] text-muted sm:text-sm">
+          <p class="mt-(--space-xl) text-(length:--step--1) text-muted">
             Living family are shown only as private cards. Years marked "about" are estimates.
           </p>
         )
       }
-      <p class="mt-1 flex items-center gap-1.5 text-[13px] text-muted sm:text-sm">
+      <p class="mt-1 flex items-center gap-1.5 text-(length:--step--1) text-muted">
         <MarriageSign label="Two interlocking rings" class="text-tree-tag" /> joins a couple.
       </p>
     </div>

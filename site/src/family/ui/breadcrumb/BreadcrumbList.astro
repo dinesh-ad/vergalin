@@ -12,6 +12,6 @@ interface Props extends HTMLAttributes<"ol"> {
 const { class: className = "", ...rest } = Astro.props as Props;
 ---
 
-<ol {...rest} data-slot="breadcrumb-list" class={cn("flex flex-wrap items-center gap-1.5 text-[13.5px] text-muted", className)}>
+<ol {...rest} data-slot="breadcrumb-list" class={cn("flex flex-wrap items-center gap-1.5 text-(length:--step--1) text-muted", className)}>
   <slot />
 </ol>

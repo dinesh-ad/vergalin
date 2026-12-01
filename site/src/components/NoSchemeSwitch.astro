@@ -1,0 +1,9 @@
+---
+// The public site's stand-in for family mode's colour scheme switch (astro.config.mjs's "@scheme-switch"): it writes
+// nothing, because the public site serves static files and follows the device's scheme
+// (docs/decisions/2026-12-01-space-glass-and-two-schemes.md).
+interface Props {
+  place: "header" | "footer" | "page";
+  class?: string;
+}
+---

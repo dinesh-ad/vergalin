@@ -6,7 +6,8 @@
     "paths": {
       "@/*": ["./src/*"],
       "@tree-data": ["./src/data/family-tree.json"],
-      "@tree-page": ["./src/components/FamilyTree.astro"]
+      "@tree-page": ["./src/components/FamilyTree.astro"],
+      "@scheme-switch": ["./src/family/SchemeSwitch.astro"]
     },
     "strict": true,
     "noUncheckedIndexedAccess": true,

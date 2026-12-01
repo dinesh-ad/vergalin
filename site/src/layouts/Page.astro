@@ -2,10 +2,12 @@
 // Every page: the head, the floating glass header with the language switch, and the footer with every page.
 // Below 640 px the header is one row: the logo, the wordmark, the language switch and a Menu link down to the
 // footer's list of pages (no details/summary: docs/decisions/2026-11-29-the-family-tree-on-phones.md).
-// Family mode adds a "Family" label to the wordmark and a Sign out link, last in the header and in the footer's list
-// (docs/decisions/2026-11-29-family-sign-in-pages.md). They use only classes the rest of the site already uses, so the
-// public build's stylesheet stays the same.
+// Family mode adds a "Family" label to the wordmark, a Sign out link, last in the header and in the footer's list
+// (docs/decisions/2026-11-29-family-sign-in-pages.md), and the colour scheme switch beside it ("@scheme-switch", which
+// writes nothing in a public build). Every page follows the device's light or dark scheme; the header's logo follows
+// the page's (docs/decisions/2026-12-01-space-glass-and-two-schemes.md).
 import { SITE_MODE } from "astro:env/server";
+import SchemeSwitch from "@scheme-switch";
 import "../styles/global.css";
 import { englishOnly, type Lang, layout, type Page, url } from "../i18n";
 
@@ -20,6 +22,8 @@ const { lang, page, title, description } = Astro.props;
 const s = layout[lang];
 const site = "https://vergalin.com";
 const family = SITE_MODE === "family";
+// The footer's links: 44 px tall targets on phones, at least 24 px from 640 px (WCAG 2.2 SC 2.5.8 asks 24).
+const footLink = "inline-flex min-h-11 items-center sm:min-h-6";
 const label = "eyebrow rounded-full border border-tree-gold bg-card px-2 py-1 leading-none text-tree-tag";
 // On an English-only page the Tamil switch goes to the Tamil home page, since there is no Tamil copy.
 const switchTo = (code: Lang): Page => (page === null || (code === "ta" && englishOnly(page)) ? "/" : page);
@@ -38,7 +42,7 @@ const languages = [
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="color-scheme" content="light" />
+    <meta name="color-scheme" content="light dark" />
     <title>{title}</title>
     <meta name="description" content={description} />
     {SITE_MODE === "family" && <meta name="robots" content="noindex, nofollow" />}
@@ -51,10 +55,11 @@ const languages = [
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
   </head>
   <body class="flex min-h-screen flex-col">
-    <header class="glass sticky top-3 z-20 mx-3 mt-3 rounded-[28px] sm:mx-6 lg:rounded-full">
+    <header class="glass glass-nav sticky top-3 z-20 mx-3 mt-3 rounded-[28px] sm:mx-6 lg:rounded-full">
       <div class="mx-auto flex max-w-6xl items-center gap-x-2 gap-y-2 px-2.5 py-2 sm:flex-wrap sm:gap-x-8 sm:px-4 lg:px-6">
         <a href={url(lang, "/")} class="flex min-w-0 items-center gap-2 text-ink no-underline sm:gap-3">
-          <img src="/logo.svg" width="390" height="400" alt="" class="h-[33px] w-auto sm:h-[46px] md:h-[58px]" />
+          <img src="/logo.svg" width="390" height="400" alt="" class="logo-light h-[33px] w-auto sm:h-[46px] md:h-[58px]" />
+          <img src="/logo-on-dark.svg" width="390" height="400" alt="" class="logo-dark h-[33px] w-auto sm:h-[46px] md:h-[58px]" />
           <span class={family ? "flex flex-col items-start" : "flex flex-col"}>
             <span class="wordmark text-[17px] leading-none sm:text-[21px] md:text-[26px]" lang="en">Vergalin</span>
             {lang === "ta" && <span class="mt-1 text-xs leading-tight text-lead sm:text-[13px]">வேர்களின்</span>}
@@ -62,7 +67,7 @@ const languages = [
           </span>
           {family && <span class={`hidden sm:flex ${label}`} lang="en">Family</span>}
         </a>
-        <nav aria-label={s.nav} class="ms-auto hidden flex-wrap items-center gap-x-6 gap-y-2 text-[15px] sm:flex">
+        <nav aria-label={s.nav} class="ms-auto hidden flex-wrap items-center gap-x-6 gap-y-2 text-(length:--step--1) sm:flex">
           <a href={url(lang, "/", "name")} class="text-ink no-underline hover:underline">{s.name}</a>
           <a href={url(lang, "/", "place")} class="text-ink no-underline hover:underline">{s.place}</a>
           <a
@@ -87,6 +92,7 @@ const languages = [
             }
           </span>
           {family && <a href="/auth/sign-out" lang="en" class="text-ink no-underline hover:underline">Sign out</a>}
+          <SchemeSwitch place="header" />
         </nav>
         <span class="ms-auto flex shrink-0 items-center gap-1.5 sm:hidden">
           <span class="lang-switch flex rounded-full p-[3px]" role="group" aria-label={s.language}>
@@ -97,7 +103,7 @@ const languages = [
                   lang={code}
                   hreflang={code}
                   aria-current={code === lang ? "true" : undefined}
-                  class={`rounded-full px-2.5 py-1 text-sm no-underline ${code === lang ? "lang-on font-semibold" : "text-ink"}`}
+                  class={`rounded-full px-2.5 py-1 text-(length:--step--1) no-underline ${code === lang ? "lang-on font-semibold" : "text-ink"}`}
                 >
                   {short}
                 </a>
@@ -118,27 +124,28 @@ const languages = [
       <slot />
     </main>
 
-    <footer class="mx-auto w-full max-w-6xl px-5 pt-10 pb-8 text-sm text-muted">
+    <footer class="mx-auto w-full max-w-6xl px-(--space-s-m) pt-(--space-xl) pb-(--space-l) text-(length:--step--1) text-muted">
       <p>{s.gather}</p>
-      <nav id="site-nav" aria-label={s.pages} class="mt-6">
-        <ul class="flex flex-wrap gap-x-6 gap-y-3">
-          <li><a href={url(lang, "/")} aria-current={page === "/" ? "page" : undefined}>{s.home}</a></li>
-          <li><a href={url(lang, "/", "name")}>{s.name}</a></li>
-          <li><a href={url(lang, "/", "place")}>{s.place}</a></li>
+      <nav id="site-nav" aria-label={s.pages} class="mt-(--space-m)">
+        <ul class="flex flex-wrap items-center gap-x-(--space-m) gap-y-1 sm:gap-y-(--space-2xs)">
+          <li><a class={footLink} href={url(lang, "/")} aria-current={page === "/" ? "page" : undefined}>{s.home}</a></li>
+          <li><a class={footLink} href={url(lang, "/", "name")}>{s.name}</a></li>
+          <li><a class={footLink} href={url(lang, "/", "place")}>{s.place}</a></li>
           <li>
-            <a
+            <a class={footLink}
               href={url(lang, "/family-tree")}
               hreflang={lang === "en" ? undefined : "en"}
               aria-current={page === "/family-tree" ? "page" : undefined}>{s.tree}</a
             >
           </li>
-          <li><a href={url(lang, "/privacy")} aria-current={page === "/privacy" ? "page" : undefined}>{s.privacy}</a></li>
-          <li><a href={url(lang, "/", "backup")} lang="en">{s.backup}</a></li>
-          <li><a href="#top">{s.top}</a></li>
-          {family && <li><a href="/auth/sign-out" lang="en">Sign out</a></li>}
+          <li><a class={footLink} href={url(lang, "/privacy")} aria-current={page === "/privacy" ? "page" : undefined}>{s.privacy}</a></li>
+          <li><a class={footLink} href={url(lang, "/", "backup")} lang="en">{s.backup}</a></li>
+          <li><a class={footLink} href="#top">{s.top}</a></li>
+          {family && <li><a class={footLink} href="/auth/sign-out" lang="en">Sign out</a></li>}
+          {family && <li class="sm:hidden"><SchemeSwitch place="footer" /></li>}
         </ul>
       </nav>
-      <p class="mt-6 border-t pt-6">{s.copyright}</p>
+      <p class="mt-(--space-m) border-t pt-(--space-m)">{s.copyright}</p>
     </footer>
   </body>
 </html>

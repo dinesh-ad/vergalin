@@ -114,3 +114,44 @@ def test_any_other_form_on_the_sign_out_page_fails(throwaway: Path, form: str) -
     (folder / "auth" / "sign-out.html").write_text(PAGE.format(lang="en", body=form))
     code, output = check(folder)
     assert (code, "auth/sign-out.html: line 1: a <form> element" in output) == (1, True)
+
+
+THEME = (
+    '<form method="post" action="/prefs/theme"><input type="hidden" name="back" value="/">'
+    '<button name="scheme" value="dark">Dark</button></form>'
+)
+
+
+def family_build(throwaway: Path, body: str) -> Path:
+    """A family build: it has the sign-out page, and its home page holds the given body."""
+    folder = built(throwaway, body=body)
+    (folder / "auth").mkdir()
+    (folder / "auth" / "sign-out.html").write_text(PAGE.format(lang="en", body=SIGN_OUT + THEME))
+    return folder
+
+
+@pytest.mark.parametrize("body", [THEME, THEME * 2])
+def test_a_family_page_may_hold_the_scheme_switch_in_its_header_and_footer(
+    throwaway: Path, body: str
+) -> None:
+    code, output = check(family_build(throwaway, body))
+    assert code == 0, output
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        THEME * 3,
+        THEME.replace("post", "get"),
+        THEME.replace(' method="post"', ""),
+        THEME.replace("/prefs/theme", "/prefs/other"),
+    ],
+)
+def test_any_other_scheme_form_on_a_family_page_fails(throwaway: Path, body: str) -> None:
+    code, output = check(family_build(throwaway, body))
+    assert (code, "index.html: line 1: a <form> element" in output) == (1, True)
+
+
+def test_a_public_build_holds_no_scheme_switch(throwaway: Path) -> None:
+    code, output = check(built(throwaway, body=THEME))
+    assert (code, "index.html: line 1: a <form> element" in output) == (1, True)
