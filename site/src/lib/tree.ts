@@ -1,8 +1,8 @@
 // The family tree from src/data/family-tree.json: families named after their earliest known ancestor, each
 // counted from Generation 1 and followed down Dinesh's line. The living are private cards: the data holds no name,
-// years, gender or photo for them (tests/test_family_tree.py), only the keeper's name. The tree page is in English;
-// the home pages' preview shows two couples in either language. Each card's word comes from the person's own
-// place (husband or wife in a couple, son or daughter among children), never from anyone's point of view.
+// years, gender or photo for them (tests/test_family_tree.py), only the creator's name. The tree page is in English;
+// the home pages' preview shows two couples in either language. No card has a role word: gender shows by colour, ring
+// shape and hidden words, and someone unnamed reads "<Name>'s partner", as in family mode.
 
 import { getImage } from "astro:assets";
 import { SITE_MODE } from "astro:env/server";
@@ -13,17 +13,21 @@ import type { Lang } from "../i18n";
 const words = {
   en: {
     nameUnknown: "Name unknown",
+    partnerOf: (name: string) => `${name}'s partner`,
     yearsUnknown: "Years unknown",
     range: (from: string, to: string) => `${from} to ${to}`,
     about: (years: string) => `About ${years}`,
     photoOf: (name: string) => `Photo of ${name}`,
+    gender: { man: "man", woman: "woman", none: "gender not recorded" },
   },
   ta: {
     nameUnknown: "பெயர் தெரியவில்லை",
+    partnerOf: null,
     yearsUnknown: "ஆண்டுகள் தெரியவில்லை",
     range: (from: string, to: string) => `${from} முதல் ${to} வரை`,
     about: (years: string) => years.replace(/\d+/g, "~$&"),
     photoOf: (name: string) => `${name} அவர்களின் படம்`,
+    gender: { man: "ஆண்", woman: "பெண்", none: "பாலினம் பதிவில் இல்லை" },
   },
 } as const;
 
@@ -38,7 +42,7 @@ interface Entry {
   photo?: string | null;
   living?: boolean;
   line?: boolean;
-  keeper?: boolean;
+  creator?: boolean;
   family?: number;
   from?: string;
   birthOrder?: boolean;
@@ -64,16 +68,17 @@ export interface Photo {
 }
 
 export interface Person {
-  name: string; // in the page's language, or "Name unknown"
+  name: string; // in the page's language, or "<Name>'s partner", or "Name unknown"
   initial: string; // the name's first letter, for the ring when there is no photo; empty with no name
   years: string;
   gender: "man" | "woman";
+  genderWord: string; // hidden, in the page's language
   photo: Photo | null;
 }
 
 /** One card on the tree page. */
 export type Card =
-  | ({ kind: "deceased"; role: string } & Person)
+  | ({ kind: "deceased" } & Person)
   | {
       kind: "living";
       line: boolean;
@@ -82,7 +87,7 @@ export type Card =
       born: number | null;
       former: boolean;
     }
-  | { kind: "keeper"; name: string; initial: string };
+  | { kind: "creator"; name: string; initial: string };
 
 /** A child in a list, or a couple: one card, or two joined by the marriage sign. */
 export interface Member {
@@ -149,9 +154,11 @@ async function photo(entry: Entry, alt: string, size: number): Promise<Photo | n
   return { src: image.src, width: size, height: size, alt };
 }
 
-async function person(entry: Entry, lang: Lang, size: number): Promise<Person> {
+/** `of` is the person they are the partner of; a living person's name is never used for it. */
+async function person(entry: Entry, lang: Lang, size: number, of?: Entry): Promise<Person> {
   const name = entry[lang] ?? null;
-  const shown = name ?? words[lang].nameUnknown;
+  const partner = of?.living ? null : (of?.[lang] ?? null);
+  const shown = name ?? (partner && words[lang].partnerOf?.(partner)) ?? words[lang].nameUnknown;
   if (entry.gender !== "man" && entry.gender !== "woman")
     throw new Error(`family-tree.json: ${entry.id} has no gender man or woman`);
   return {
@@ -159,6 +166,7 @@ async function person(entry: Entry, lang: Lang, size: number): Promise<Person> {
     initial: initial(name, lang),
     years: years(entry, lang),
     gender: entry.gender,
+    genderWord: words[lang].gender[entry.gender],
     photo: await photo(entry, words[lang].photoOf(shown), size),
   };
 }
@@ -178,11 +186,9 @@ function lineChild(id: string): Entry {
   return line[0];
 }
 
-const ROLES = { couple: ["Husband", "Wife"], child: ["Son", "Daughter"] } as const;
-
-async function card(entry: Entry, place: keyof typeof ROLES): Promise<Card> {
-  if (entry.keeper)
-    return { kind: "keeper", name: entry.en ?? "", initial: initial(entry.en, "en") };
+async function card(entry: Entry, of?: Entry): Promise<Card> {
+  if (entry.creator)
+    return { kind: "creator", name: entry.en ?? "", initial: initial(entry.en, "en") };
   if (entry.living) {
     const from = entry.from ?? null;
     const source = from === null ? null : tree.find((f) => f.id === from);
@@ -197,9 +203,8 @@ async function card(entry: Entry, place: keyof typeof ROLES): Promise<Card> {
       former: entry.former === true,
     };
   }
-  const shown = await person(entry, "en", 96); // twice the ring, for sharp photos on dense screens
-  const role = entry.former ? "Former partner" : ROLES[place][shown.gender === "woman" ? 1 : 0];
-  return { kind: "deceased", role, ...shown };
+  const shown = await person(entry, "en", 96, of); // twice the ring, for sharp photos on dense screens
+  return { kind: "deceased", ...shown };
 }
 
 /** The partner shown: a former partner only in family mode and only with their consent. */
@@ -212,8 +217,8 @@ async function member(entry: Entry): Promise<Member> {
   const partner = partnerOf(entry);
   return {
     id: entry.line && partner?.from ? PARENTS : null,
-    card: await card(entry, partner ? "couple" : "child"),
-    partner: partner ? await card(partner, "couple") : null,
+    card: await card(entry, partner ?? undefined),
+    partner: partner ? await card(partner, entry) : null,
     family: entry.living && entry.family ? entry.family : null,
   };
 }
@@ -226,9 +231,8 @@ async function generations(root: Entry): Promise<Generation[]> {
     const children = parent.children;
     const only = children.length === 1 ? children[0] : undefined;
     if (only !== undefined && partnerOf(only) !== null) {
-      const son = only.gender === "woman" ? "their daughter" : "their son";
       out.push({
-        label: `Generation ${number} · ${son}`,
+        label: `Generation ${number} · their child`,
         list: false,
         members: [await member(only)],
       });
@@ -239,7 +243,7 @@ async function generations(root: Entry): Promise<Generation[]> {
     const members = await Promise.all(children.map(member));
     out.push({ label: `Generation ${number} · ${order}`, list: true, members });
     const next = children.find(
-      (c) => c.line || (c.keeper && c.children) || c.children?.some((k) => k.keeper),
+      (c) => c.line || (c.creator && c.children) || c.children?.some((k) => k.creator),
     );
     if (next?.children === undefined) break;
     parent = next;
@@ -273,7 +277,10 @@ export async function preview(lang: Lang, photoSize: number): Promise<Person[][]
   const couples = [second, third].map((entry) => {
     if (entry?.partner === undefined)
       throw new Error("family-tree.json: the preview needs two couples");
-    return Promise.all([person(entry, lang, photoSize), person(entry.partner, lang, photoSize)]);
+    return Promise.all([
+      person(entry, lang, photoSize, entry.partner),
+      person(entry.partner, lang, photoSize, entry),
+    ]);
   });
   return Promise.all(couples);
 }

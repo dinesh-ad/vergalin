@@ -25,7 +25,7 @@
                     "partner": {"living": true, "from": "chinnathambi"},
                     "children": [
                       {"living": true, "partner": {"living": true}},
-                      {"living": true, "keeper": true, "en": "Dinesh", "ta": "தினேஷ்"}
+                      {"living": true, "creator": true, "en": "Dinesh", "ta": "தினேஷ்"}
                     ]
                   },
                   {"living": true},

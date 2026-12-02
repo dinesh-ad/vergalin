@@ -1,7 +1,8 @@
 # Partners on the public tree
 
 Date: 2026-11-29
-Status: accepted
+Status: accepted; its couple sign and the word keeper are superseded by
+[Genealogy, the creator and the locked hearts](2026-12-02-genealogy-creator-and-locked-hearts.md)
 Supersedes: the phones record's lines about how couples are joined and which families the page shows, in
 [The family tree on phones](2026-11-29-the-family-tree-on-phones.md)
 

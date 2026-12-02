@@ -1,7 +1,9 @@
 ---
-// The genealogical sign that joins a couple: two interlocking rings, the shape of Unicode U+26AD, drawn here so it
-// needs no font. It takes the text colour. Beside a couple it is decoration (aria-hidden): the list around the two
-// people says "Couple". Given a label, as in the page's footnote, it is an image with that name.
+// The sign that joins two partners: two locked hearts, an original drawing on a 24 x 24 grid with a 2 px stroke
+// (docs/decisions/2026-12-02-genealogy-creator-and-locked-hearts.md), so it needs no font. Each crossing is a real gap
+// in the strand below, so the hearts read as locked on any ground; smaller than 24 px the gaps close. It takes the text
+// colour, so it follows both colour schemes and forced colours. Beside a couple it is decoration (aria-hidden): the list
+// around the two people says "Couple". Given a label, as in the page's footnote, it is an image with that name.
 interface Props {
   label?: string;
   class?: string;
@@ -11,17 +13,19 @@ const { label, class: className = "" } = Astro.props;
 ---
 
 <svg
-  viewBox="0 0 26 16"
-  width="22"
-  height="14"
+  viewBox="0 0 24 24"
+  width="24"
+  height="24"
   fill="none"
   stroke="currentColor"
-  stroke-width="1.8"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
   class={`shrink-0 ${className}`}
   role={label ? "img" : undefined}
   aria-label={label}
   aria-hidden={label ? undefined : "true"}
 >
-  <circle cx="9" cy="8" r="6" />
-  <circle cx="17" cy="8" r="6" />
+  <path d="M13.5 10.5C12.26 12.74 10.13 14.37 8 16.5C5 13.5 2 11.5 2 7.5A3 3 0 0 1 8 7.5A3 3 0 0 1 12.5 5" />
+  <path d="M10 11V10.5A3 3 0 0 1 16 10.5A3 3 0 0 1 22 10.5C22 14.5 19 16.5 16 19.5C14.77 18.27 13.54 17.21 12.5 16" />
 </svg>

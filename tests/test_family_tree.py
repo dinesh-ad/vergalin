@@ -1,9 +1,9 @@
 """The public family tree's data: the living stay private, and the photos agree with the tree.
 
 A living person is {"living": true} and nothing that tells who they are: no name, Tamil name,
-years, gender or photo, only the fields in LIVING_FIELDS. The one exception is the keeper of the
+years, gender or photo, only the fields in LIVING_FIELDS. The one exception is the creator of the
 tree, who carries a name in each language and no partner or children on the public tree, and
-there is exactly one keeper. This guards the family's privacy, so a field not on the list fails
+there is exactly one creator. This guards the family's privacy, so a field not on the list fails
 too. The tree holds only the blood families in BLOOD_FAMILIES (CONTRIBUTING.md, "Partners").
 
 A person's "photo" is the switch: null keeps the photo private, "<id>.jpg" shows that file from
@@ -21,16 +21,16 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 TREE = ROOT / "site" / "src" / "data" / "family-tree.json"
 PHOTOS = ROOT / "site" / "src" / "assets" / "photos"
-# A living person's only fields: the line down to the keeper, the keeper mark, the count of their
-# own family, a partner, children, and the family a partner comes from. The keeper adds a name,
+# A living person's only fields: the line down to the creator, the creator mark, the count of their
+# own family, a partner, children, and the family a partner comes from. The creator adds a name,
 # and has no partner or children on the public tree.
-LIVING_FIELDS = frozenset({"living", "line", "keeper", "family", "partner", "children", "from"})
-KEEPER_FIELDS = (LIVING_FIELDS - {"partner", "children"}) | {"en", "ta"}
-# The blood families of the keeper's line; a new one is added here, in review.
+LIVING_FIELDS = frozenset({"living", "line", "creator", "family", "partner", "children", "from"})
+CREATOR_FIELDS = (LIVING_FIELDS - {"partner", "children"}) | {"en", "ta"}
+# The blood families of the creator's line; a new one is added here, in review.
 BLOOD_FAMILIES = frozenset({"vahuran", "chinnathambi"})
 
 type Entry = dict[str, object]
-KEEPER: Entry = {"living": True, "keeper": True, "en": "K", "ta": "K"}  # for the tests
+CREATOR: Entry = {"living": True, "creator": True, "en": "K", "ta": "K"}  # for the tests
 
 
 def _walk(person: Entry, where: str) -> Iterator[tuple[str, Entry]]:
@@ -54,20 +54,20 @@ def _everyone(tree: Path) -> list[tuple[str, Entry]]:
 
 
 def living_problems(tree: Path) -> list[str]:
-    """Each living person who carries more than the list allows, and a keeper count not 1."""
+    """Each living person who carries more than the list allows, and a creator count not 1."""
     found = []
-    keepers = 0
+    creators = 0
     for where, person in _everyone(tree):
         if person.get("living") is not True:
             continue
-        keeper = person.get("keeper") is True
-        keepers += keeper
-        allowed = KEEPER_FIELDS if keeper else LIVING_FIELDS
+        creator = person.get("creator") is True
+        creators += creator
+        allowed = CREATOR_FIELDS if creator else LIVING_FIELDS
         found += [
             f"{where}: a living person carries {field}" for field in person if field not in allowed
         ]
-    if keepers != 1:
-        found.append(f"the tree has {keepers} keepers, not exactly one")
+    if creators != 1:
+        found.append(f"the tree has {creators} creators, not exactly one")
     return found
 
 
@@ -129,10 +129,10 @@ def test_every_person_who_has_died_has_an_id_and_a_gender() -> None:
             assert person.get("gender") in {"man", "woman"}, where
 
 
-def _family(*children: Entry, keeper: Entry | None = KEEPER) -> Path:
+def _family(*children: Entry, creator: Entry | None = CREATOR) -> Path:
     """A one-family tree in the throwaway folder: a deceased man, his living wife, the children."""
     deceased = {"en": None, "ta": None, "gender": "man", "born": None, "died": None, "photo": None}
-    last = [] if keeper is None else [keeper]
+    last = [] if creator is None else [creator]
     person = deceased | {"partner": {"living": True}, "children": [*children, *last]}
     tree = Path("family-tree.json")
     tree.write_text(json.dumps({"families": [{"id": "a", "title": "A", "root": person}]}))
@@ -158,17 +158,17 @@ def test_a_living_person_with_a_field_outside_the_list_fails() -> None:
     assert living_problems(tree) == ["a/children[0]: a living person carries nickname"]
 
 
-def test_the_keeper_carries_a_name_but_no_partner_children_or_private_field() -> None:
+def test_the_creator_carries_a_name_but_no_partner_children_or_private_field() -> None:
     assert living_problems(_family()) == []
     for field in ("partner", "children", "born", "died", "gender", "photo"):
         value = {"living": True} if field == "partner" else [] if field == "children" else "x"
-        tree = _family(keeper=KEEPER | {field: value})
+        tree = _family(creator=CREATOR | {field: value})
         assert living_problems(tree) == [f"a/children[0]: a living person carries {field}"]
 
 
-def test_the_tree_has_exactly_one_keeper() -> None:
-    assert living_problems(_family(KEEPER)) == ["the tree has 2 keepers, not exactly one"]
-    assert living_problems(_family(keeper=None)) == ["the tree has 0 keepers, not exactly one"]
+def test_the_tree_has_exactly_one_creator() -> None:
+    assert living_problems(_family(CREATOR)) == ["the tree has 2 creators, not exactly one"]
+    assert living_problems(_family(creator=None)) == ["the tree has 0 creators, not exactly one"]
 
 
 def _families(*families: Entry) -> Path:

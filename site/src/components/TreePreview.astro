@@ -17,7 +17,7 @@ const rows: { people: Person[]; card: string; ring: string; letter: string }[] =
   { people: third, card: "max-w-[200px]", ring: "size-[72px]", letter: "text-3xl" },
 ];
 const edge = (person: Person) =>
-  person.gender === "man" ? "border-kaveri text-kaveri" : "border-temple text-temple";
+  person.gender === "man" ? "border-kaveri text-kaveri" : "border-temple text-temple outline-1 outline-current -outline-offset-6";
 ---
 
 {
@@ -44,6 +44,7 @@ const edge = (person: Person) =>
             <p class="font-heading text-[clamp(12px,14.4cqi,18px)] font-semibold [&:lang(ta)]:text-[clamp(12px,10.8cqi,18px)]" lang={lang}>
               {person.name}
             </p>
+            <span class="sr-only" lang={lang}>{person.genderWord}</span>
             {/* தெரியவில்லை is 8.37 times the font size wide: at 11.5 % of the card it fits. */}
             <p class="text-(length:--step--1) text-muted [&:lang(ta)]:text-[clamp(11px,11.5cqi,14px)]">{person.years}</p>
           </Card>

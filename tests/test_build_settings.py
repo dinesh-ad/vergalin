@@ -15,15 +15,16 @@ import subprocess
 import sys
 import tempfile
 from collections.abc import Iterator
+from html import unescape
 from pathlib import Path
 
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURE = ROOT / "tests" / "fixtures" / "tree" / "family-tree.json"
-# The keeper's name shows in both modes, as the public data allows; these show only in family mode.
+# The creator's name shows in both modes, as the public data allows; these only in family mode.
 LIVING = ["Example Alpha", "Example Beta", "Example Gamma", "Example Delta"]
-LIVING += ["Example Epsilon", "Example Zeta", "Example Former", "Example Eta"]
+LIVING += ["Example Epsilon", "Example Zeta", "Example Former", "Example Eta", "Example Theta"]
 NEVER = ["Example Hidden", "Example Secret"]
 NOINDEX = '<meta name="robots" content="noindex, nofollow">'
 CHECK = ROOT / "scripts" / "check-built-site.py"
@@ -110,10 +111,103 @@ def test_public_mode_shows_no_living_name_or_year(public: Path) -> None:
     assert "Former partner" not in tree
 
 
+def description(page: str) -> str:
+    found = re.search(r'<meta name="description" content="([^"]*)"', page)
+    assert found is not None
+    return unescape(found.group(1))
+
+
+def test_the_home_and_tree_descriptions_say_genealogy(public: Path) -> None:
+    """The homes keep the Vergalin Backup clause, which Google's verification reads, unchanged."""
+    html = pages(public)
+    home, tamil = description(html["index.html"]), description(html["ta.html"])
+    assert "its genealogy and family tree" in home
+    assert home.endswith(", and the home of Vergalin Backup.")
+    assert "வம்சாவளி" in tamil
+    assert tamil.endswith(", Vergalin Backup கருவியின் இல்லம்.")
+    assert "genealogy by generation" in description(html["family-tree.html"])
+
+
+def test_the_public_tree_names_the_creator_and_never_a_keeper(public: Path) -> None:
+    tree = pages(public)["family-tree.html"]
+    assert tree.count("Creator of the family tree") == 1
+    assert "the creator of the family tree. Tap" in tree
+    assert [w for w in ("Keeper of the roots", "Keeps this", "who keeps") if w in tree] == []
+
+
+def test_every_language_switch_says_tamil_in_full(public: Path, family: Path) -> None:
+    """A lone letter reads as a mistake; the phone switch's English stays "EN" to fit 320 px."""
+    for build_ in (public, family):
+        for name, page in pages(build_).items():
+            header = re.search(r"<header.*?</header>", page, re.DOTALL)
+            if header is None:
+                continue  # the sign-in pages have none
+            links = re.findall(r'<a [^>]*lang="ta"[^>]*>\s*([^<]*?)\s*</a>', header.group(0))
+            assert links == ["தமிழ்", "தமிழ்"], name
+
+
+# No page names anyone by a role word, in either language: whole words, any case.
+ROLES = re.compile(
+    r"\b(?:husband|wife|son|daughter|keeper)s?\b|keeps this tree|கணவர்|கணவன்|மனைவி|மகன்|மகள்", re.I
+)
+
+
+def test_no_page_in_either_mode_holds_a_role_word(public: Path, family: Path) -> None:
+    for build_ in (public, family):
+        html = pages(build_)
+        assert len(html) > 5
+        for name, page in html.items():
+            assert ROLES.findall(page) == [], name
+
+
+def test_an_unnamed_partner_reads_by_the_person_they_joined(public: Path, family: Path) -> None:
+    """Never by a living person's name in public mode: x18's partner, x19, is living."""
+    trees = {b: unescape(pages(b)["family-tree.html"]) for b in (public, family)}
+    assert all("Example Elder's partner" in tree for tree in trees.values())
+    assert trees[public].count("Name unknown") == 1
+    assert "Example Theta's partner" not in trees[public]
+    assert "Name unknown" not in trees[family]
+    assert "Example Theta's partner" in trees[family]
+
+
+def test_the_public_tree_shows_gender_by_ring_shape_and_hidden_words(public: Path) -> None:
+    tree = pages(public)["family-tree.html"]
+    assert tree.count('<span class="sr-only">man</span>') == 4
+    assert tree.count('<span class="sr-only">woman</span>') == 3
+    assert "Generation 2 \N{MIDDLE DOT} their child<" in tree
+
+
+def test_the_home_preview_tells_gender_by_hidden_words_in_the_page_s_language(
+    public: Path,
+) -> None:
+    html = pages(public)
+    for name, man, woman in (("index.html", "man", "woman"), ("ta.html", "ஆண்", "பெண்")):
+        for word in (man, woman):
+            assert len(re.findall(rf'class="sr-only" lang="\w\w">{word}<', html[name])) == 2, name
+
+
+def test_the_couple_sign_is_two_locked_hearts(public: Path, family: Path) -> None:
+    """Decoration beside a couple, an image named once in the key; never the old rings."""
+    for build_ in (public, family):
+        tree = pages(build_)["family-tree.html"]
+        assert "interlocking rings" not in tree
+        assert tree.count('aria-label="Two locked hearts"') == 1
+        assert re.search(r"</svg>\s*joins two partners\.", tree)
+        signs = re.findall(r'<svg[^>]*viewBox="0 0 24 24".*?</svg>', tree, re.DOTALL)
+        assert len(signs) > 1
+        for sign in signs:
+            assert 'stroke="currentColor"' in sign
+            assert sign.count("<path") == 2
+            assert 'width="24"' in sign
+            assert 'stroke-width="2"' in sign
+            assert "size-" not in sign
+            assert ('aria-hidden="true"' in sign) != ('role="img"' in sign)
+
+
 def test_family_mode_shows_names_and_marks_every_page_noindex(family: Path) -> None:
     html = pages(family)
     tree = html["family-tree.html"]
-    assert [n for n in [*LIVING, "Example Keeper"] if n not in tree] == []
+    assert [n for n in [*LIVING, "Example Creator"] if n not in tree] == []
     assert "Born 1990" in tree
     assert tree.count("Former partner") == 1
     assert "Living family are shown only as private cards." not in tree

@@ -103,7 +103,7 @@ the children's order is their birth order.
 
 - **A person who has died** has `id`, `en`, `ta`, `gender` (`man` or `woman`), `born`, `died`, `approx` (the years
   are estimates, shown as "About") and `photo` (`null`, or `"<id>.jpg"`).
-- **A living person** is `{"living": true}` and may add only: `line` (on the line down to the keeper), `keeper`
+- **A living person** is `{"living": true}` and may add only: `line` (on the line down to the creator), `creator`
   (exactly one, who may also carry `en` and `ta`, and never `partner` or `children`), `family` (the count of their
   own living family, shown as a fold), `partner`, `children`, and `from` on a partner (the `id` of the family whose
   `line` child they are). The page shows each as "Living, kept private". `tests/test_family_tree.py` refuses any
@@ -112,7 +112,7 @@ the children's order is their birth order.
 ### Partners
 
 On the public tree a living person's partner is shown only where leaving them out would invite a wrong guess, and then
-only as a private card. The keeper's own partner and in-laws are never in public data. A former partner of a living
+only as a private card. The creator's own partner and in-laws are never in public data. A former partner of a living
 person, after a divorce or separation, is never recorded in public data; any children count in that person's own family
 number. On the private family site the person concerned decides: by default it shows their children only, and with their
 consent a former partner appears as "Former partner". For people who have passed away, a marriage that ended may be
@@ -151,7 +151,7 @@ the tree page (through the `@tree-page` alias in `astro.config.mjs`), `/family-t
 
 - an `id` on everyone, the living too: stable and never reused, since addresses use it. One person in two families,
   a child in one and a partner with `from` in another, carries one id in both;
-- `"creator": true` on exactly one person, who never changes (the public format's `keeper` stands in until then);
+- `"creator": true` on exactly one person, who never changes;
 - `from` on any partner, any number of times. A family holding the creator or an ancestor is a section, and `from`
   on a partner is a join listed there; any other family opens as a branch under the first partner from it. The
   entry is born into its family and its `partner` joined it;
@@ -199,8 +199,12 @@ regenerates that manifest in the same pull request: `uv run --locked python -B t
   (the header's extended backdrop sits on its own `::before`).
 - Never give a component in `site/` a `client:` directive, and never add a UI framework integration: the build then
   writes JavaScript, and the policy allows none.
+- Never write a role word (husband, wife, son, daughter, keeper, or the Tamil words) on any page, in either mode or
+  language: a card shows a name and years, and an unnamed partner reads "<Name>'s partner"
+  ([docs/decisions/2026-12-02-genealogy-creator-and-locked-hearts.md](docs/decisions/2026-12-02-genealogy-creator-and-locked-hearts.md);
+  `tests/test_build_settings.py` refuses them).
 - Never give a living person in `site/src/data/family-tree.json` a name, Tamil name, years, gender or photo; the
-  keeper of the tree is the one living person with a name, and only deceased ancestors get photos
+  creator of the tree is the one living person with a name, and only deceased ancestors get photos
   (`tests/test_family_tree.py` refuses the rest).
 - Never add a pull-request trigger, or a secret outside the deploy job, to `.github/workflows/deploy.yml`
   (`tests/test_deploy_workflow.py`); never deploy by hand.

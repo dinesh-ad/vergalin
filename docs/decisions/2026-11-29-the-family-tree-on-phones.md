@@ -4,7 +4,8 @@ Date: 2026-11-29
 Status: accepted; its lines about how couples are joined and which families the page shows are superseded by
 [Partners on the public tree](2026-11-29-partners-on-the-public-tree.md); in family mode only, its lines on living
 private cards, one line per family and a family bar of two are superseded by
-[Family mode's tree](2026-11-30-family-mode-tree-and-person-pages.md)
+[Family mode's tree](2026-11-30-family-mode-tree-and-person-pages.md); its switch and keeper wording by
+[Genealogy, the creator and the locked hearts](2026-12-02-genealogy-creator-and-locked-hearts.md)
 Supersedes: the family tree card and generation lines of [The site's design](2026-11-28-the-site-design.md)
 
 ## Context

@@ -54,7 +54,7 @@ function word(p: Person, a: number, b: number): string | null {
     return greats(a - 2) + pick(p, ["grandfather", "grandmother", "grandparent"]);
   }
   if (a === 0) {
-    if (b === 1) return pick(p, ["son", "daughter", "child"]);
+    if (b === 1) return "child";
     return greats(b - 2) + pick(p, ["grandson", "granddaughter", "grandchild"]);
   }
   if (a === 1 && b === 1) return pick(p, ["brother", "sister", "sibling"]);

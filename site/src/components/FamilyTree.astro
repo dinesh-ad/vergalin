@@ -20,14 +20,14 @@ const bar = [
   lang="en"
   page="/family-tree"
   title="The ones who came before · Vergalin family tree"
-  description="The Vergalin family tree: the families of Vahuran and Chinnathambi, followed down the line to Dinesh, with living family kept private."
+  description="The Vergalin family's genealogy by generation: the families of Vahuran and Chinnathambi, followed down the line to Dinesh, with living family kept private."
 >
   <div class="tree-page relative isolate">
     <div class="mx-auto max-w-6xl px-(--space-s-m) pt-(--space-l-xl) pb-(--space-xl-2xl)">
       <p class="eyebrow text-kaveri">Family tree</p>
       <h1 class="page-title mt-(--space-2xs) text-(length:--step-5) leading-[1.08]">The ones who came before</h1>
       <p class="measure mt-(--space-s) text-(length:--step-0) text-lead">
-        The gold thread follows the line down to Dinesh, who keeps this tree. Tap a family to open it.
+        The gold thread follows the line down to Dinesh, the creator of the family tree. Tap a family to open it.
       </p>
       <nav aria-label="Families on this page" class="tree-bar mt-(--space-m) flex max-w-[34rem] gap-1 rounded-full border border-tree-edge bg-card/60 p-1">
         {
@@ -88,8 +88,12 @@ const bar = [
         )
       }
       <p class="mt-1 flex items-center gap-1.5 text-(length:--step--1) text-muted">
-        <MarriageSign label="Two interlocking rings" class="text-tree-tag" /> joins a couple.
+        <MarriageSign label="Two locked hearts" class="text-tree-tag" /> joins two partners.
       </p>
+      <ul aria-label="What the colours mean" class="mt-1 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-(length:--step--1) text-muted">
+        <li class="flex items-center gap-2"><span aria-hidden="true" class="size-5 rounded-full border-2 border-kaveri bg-sand" />Man</li>
+        <li class="flex items-center gap-2"><span aria-hidden="true" class="size-5 rounded-full border-2 border-temple bg-sand outline-1 outline-temple -outline-offset-4" />Woman</li>
+      </ul>
     </div>
   </div>
 </Page>

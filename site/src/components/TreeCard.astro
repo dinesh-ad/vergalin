@@ -1,8 +1,8 @@
 ---
-// One card on the family tree page. A deceased person: the initial (or photo) in a ring, the name, the role and
-// the years, with a green or red edge; the role word, not the colour, says husband, wife, son or daughter
-// (WCAG 1.4.1). A living person: only "Living, kept private", with no colour edge, and on Dinesh's line a tag and
-// the family they come from. The keeper: the gold card.
+// One card on the family tree page. A deceased person: the initial (or photo) in a ring, the name and the
+// years, with a green or red edge. The ring's shape (a woman's is double) and hidden words tell a man from a woman
+// without colour (WCAG 1.4.1). A living person: only "Living, kept private", with no colour edge, and on Dinesh's line a tag and
+// the family they come from. The creator: the gold card.
 import type { Card } from "../lib/tree";
 
 interface Props {
@@ -19,12 +19,13 @@ const man = card.kind === "deceased" && card.gender === "man";
 {
   card.kind === "deceased" && (
     <div class={`${frame} border-l-4 border-tree-edge bg-card ${man ? "border-l-kaveri text-kaveri" : "border-l-temple text-temple"}`}>
-      <span class={`${ring} border-2 border-current bg-sand`}>
+      <span class={`${ring} border-2 border-current bg-sand ${man ? "" : "outline-1 outline-current -outline-offset-5"}`}>
         {card.photo ? <img {...card.photo} class="size-full rounded-full object-cover" /> : <span aria-hidden="true">{card.initial}</span>}
       </span>
       <span class="flex min-w-0 flex-col">
         <span class="font-heading text-(length:--step-0) leading-tight font-semibold text-ink">{card.name}</span>
-        <span class="text-(length:--step--1) text-muted">{card.role} · {card.years}</span>
+        <span class="sr-only">{card.genderWord}</span>
+        <span class="text-(length:--step--1) text-muted">{card.years}</span>
       </span>
     </div>
   )
@@ -55,16 +56,15 @@ const man = card.kind === "deceased" && card.gender === "man";
   )
 }
 {
-  card.kind === "keeper" && (
-    <div class="keeper-card relative mt-1 flex items-center gap-3.5 rounded-3xl p-3.5">
+  card.kind === "creator" && (
+    <div class="creator-card relative mt-1 flex items-center gap-3.5 rounded-3xl p-3.5">
       <img src="/logo.svg" width="390" height="400" alt="" class="absolute top-2.5 right-3 h-[31px] w-auto opacity-90" />
-      <span class="keeper-ring grid size-[58px] shrink-0 place-items-center rounded-full font-heading text-(length:--step-2) font-bold text-creator-ink" aria-hidden="true">
+      <span class="creator-ring grid size-[58px] shrink-0 place-items-center rounded-full font-heading text-(length:--step-2) font-bold text-creator-ink" aria-hidden="true">
         {card.initial}
       </span>
-      <span class="flex min-w-0 flex-col items-start gap-1.5">
-        <span class="lang-on rounded-full px-3 py-1 text-(length:--step--2) font-semibold tracking-[0.14em] uppercase">Keeper of the roots</span>
+      <span class="flex min-w-0 flex-col items-start gap-1.5 pe-8">
+        <span class="lang-on max-w-full rounded-full px-3 py-1 text-(length:--step--2) font-semibold tracking-[0.06em] uppercase">Creator of the family tree</span>
         <span class="font-heading text-(length:--step-3) leading-[1.15] font-bold">{card.name}</span>
-        <span class="text-(length:--step--1) text-meta">Keeps this family tree</span>
       </span>
     </div>
   )

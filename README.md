@@ -8,7 +8,8 @@
 <h1 align="center">Vergalin</h1>
 
 <p align="center">
-  Of the roots. The family's home on the web, in English and Tamil.
+  Of the roots. The family's genealogy and home on the web, in English and Tamil.<br>
+  <span lang="ta">வேர்களின். எங்கள் குடும்பத்தின் வம்சாவளி.</span>
 </p>
 
 <p align="center">
@@ -30,26 +31,27 @@
 
 <table>
   <tr>
-    <td width="70%"><img src="docs/images/family-tree.webp" alt="The family tree page on a computer: Vahuran's family and Chinnathambi's family side by side, each a gold thread of numbered generations with couples joined by two interlocking rings, private cards for living family, and the gold keeper card"></td>
+    <td width="70%"><img src="docs/images/family-tree.webp" alt="The family tree page on a computer: Vahuran's family and Chinnathambi's family side by side, each a gold thread of numbered generations with couples joined by two locked hearts, and private cards for living family"></td>
     <td width="30%"><img src="docs/images/family-tree-phone.webp" alt="The family tree on a phone: the one-row header, the title, a bar of two family links, and Vahuran's family down a gold thread"></td>
   </tr>
   <tr>
-    <td>The family tree: each family counted from its earliest known ancestor, down the line to the keeper.</td>
+    <td>The family tree: each family counted from its earliest known ancestor, down the line to the creator.</td>
     <td>The same page on a phone, where it is built first.</td>
   </tr>
 </table>
 
 ## What this is
 
-Vergalin, வேர்களின், means "of the roots". This repository holds our family's website, vergalin.com: who we are, the
-land we come from, the ancestors who came before us, and the privacy policy of Vergalin Backup, the family's private
-backup tool. The site is built from `site/`.
+Vergalin, வேர்களின், means "of the roots". It is our family's genealogy.
+<span lang="ta">இது எங்கள் குடும்பத்தின் வம்சாவளியைச் சொல்லும் தளம்.</span> This repository holds its website, vergalin.com:
+who we are, the land we come from, the ancestors who came before us, and the privacy policy of Vergalin Backup, the
+family's private backup tool. The site is built from `site/`.
 
 ## What is on the site
 
 - **Two languages.** Every page is in English at `/` and in Tamil at `/ta`, with a switch in the header.
-- **The family tree.** Our deceased ancestors by generation, each card with the person's name, their role (husband,
-  wife, son or daughter) and their years. Each person has a photo switch: a photo shows only when their entry names it.
+- **The family tree.** Our deceased ancestors by generation, each card with the person's name and years;
+  colour, ring shape and hidden words tell a man from a woman. Each person has a photo switch: a photo shows only when their entry names it.
 - **The design.** The family's gold tree logo, traced from our own artwork, on a glass card over soft light, under a
   floating glass header with the VERGALIN wordmark. The glass follows written rules: only a few floating elements,
   readable labels, and solid for visitors who turn transparency down or contrast up. Set in Lora (as Vergalin

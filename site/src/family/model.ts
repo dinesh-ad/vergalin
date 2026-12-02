@@ -4,8 +4,8 @@
 //
 // - Everyone is a person by id. One person may appear twice under one id: a child in their own family and a partner,
 //   with "from", in another. Both entries say the same.
-// - The creator is one person and never changes: "creator": true, or the public format's "keeper" until the data
-//   says "creator". Keepers per branch may come later; the line here is the creator's.
+// - The creator is one person and never changes: "creator": true. Any "keeper" in the data is ignored; keepers per
+//   branch may come later, and the line here is the creator's.
 // - The line is worked out from the data: the creator's ancestors, through every family; a family the creator is
 //   not in follows its "line" child.
 // - Every other member with children gets a branch, nested at most three deep; deeper, a link leads to that
@@ -30,7 +30,6 @@ interface Entry {
   approx?: boolean;
   living?: boolean;
   line?: boolean;
-  keeper?: boolean;
   creator?: boolean;
   from?: string;
   birthOrder?: boolean;
@@ -213,16 +212,11 @@ function walk(e: Entry, family: Family, generation: number, parents: string[]): 
 
 for (const family of tree) if (family.root) walk(family.root, family, 1, []);
 
-// The creator: "creator", else the public format's "keeper".
+// The creator: the one person marked "creator".
 function findCreator(): Person | null {
-  const all = [...people.values()];
-  const marked = all.filter((p) => p.creator);
+  const marked = [...people.values()].filter((p) => p.creator);
   if (marked.length > 1) throw new Error("family-tree.json: more than one creator");
-  if (marked.length === 1) return marked[0] ?? null;
-  const keeper = tree.flatMap((f) => (f.root ? entries(f.root) : [])).find((e) => e.keeper);
-  const p = keeper?.id ? people.get(keeper.id) : undefined;
-  if (p) p.creator = true;
-  return p ?? null;
+  return marked[0] ?? null;
 }
 
 function entries(e: Entry): Entry[] {
@@ -272,9 +266,9 @@ export function tone(p: Person): Tone {
 
 export function label(p: Person): string {
   if (p.name) return p.name;
-  if (!p.unnamed) return "Name unknown";
   const partner = p.partners.map(person).find((q) => q.name);
   if (partner) return `${partner.name}'s partner`;
+  if (!p.unnamed) return "Name unknown";
   const parents = p.parents.map(person).filter((q) => q.name);
   if (parents.length) return `Child of ${parents.map((q) => q.name).join(" and ")}`;
   return "Not named here";

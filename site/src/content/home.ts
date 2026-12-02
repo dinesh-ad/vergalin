@@ -4,7 +4,7 @@ export const home = {
   en: {
     title: "Vergalin, of the roots",
     description:
-      "Vergalin, of the roots: the family's home on the web, its family tree, and the home of Vergalin Backup.",
+      "Vergalin, of the roots: the family's home on the web, its genealogy and family tree, and the home of Vergalin Backup.",
     eyebrow: "The family's home on the web",
     hero: "Of the roots.",
     placeTag: "Tamil Nadu",
@@ -35,7 +35,8 @@ export const home = {
   },
   ta: {
     title: "வேர்களின்",
-    description: "வேர்களின்: குடும்பத்தின் இணைய இல்லம், அதன் குடும்ப மரம், Vergalin Backup கருவியின் இல்லம்.",
+    description:
+      "வேர்களின்: குடும்பத்தின் இணைய இல்லம், அதன் வம்சாவளியும் குடும்ப மரமும், Vergalin Backup கருவியின் இல்லம்.",
     eyebrow: "குடும்பத்தின் இணைய இல்லம்",
     hero: "வேர்களின்.",
     placeTag: "தமிழ்நாடு",
