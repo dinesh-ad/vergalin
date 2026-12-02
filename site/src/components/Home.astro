@@ -1,5 +1,6 @@
 ---
 // The home page, in either language.
+import ViewerWelcome from "@viewer-welcome";
 import { home } from "../content/home";
 import { type Lang, layout, url } from "../i18n";
 import Page from "../layouts/Page.astro";
@@ -34,7 +35,7 @@ const button = "h-auto rounded-full px-6 py-3 text-(length:--step-0) no-underlin
     <span class="hero-spot top-[8%] left-[38%] hidden size-[60px] md:block" aria-hidden="true"></span>
     <div class="mx-auto grid max-w-6xl items-center gap-(--space-xl) px-(--space-s-m) pt-(--space-xl) pb-(--space-2xl) md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] md:pt-(--space-2xl) md:pb-(--space-3xl)">
       <div>
-        <p class="eyebrow text-(length:--step--1) tracking-[0.2em] text-kaveri [&:lang(ta)]:tracking-normal">{s.eyebrow}</p>
+        <ViewerWelcome /><p class="eyebrow text-(length:--step--1) tracking-[0.2em] text-kaveri [&:lang(ta)]:tracking-normal">{s.eyebrow}</p>
         <h1 id="hero" class="hero-title mt-(--space-s) text-[clamp(46px,5.2vw+1.25rem,96px)] leading-[1.02] tracking-[-0.02em] [&:lang(ta)]:text-[clamp(44px,4vw+1.25rem,84px)]">{s.hero}</h1>
         <p class="mt-(--space-m) max-w-xl text-(length:--step-1) leading-[1.55] text-lead">{s.lead}</p>
         <div class="mt-(--space-l) flex flex-wrap gap-(--space-xs-s)">

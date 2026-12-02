@@ -1,0 +1,54 @@
+{
+  "version": 3,
+  "families": [
+    {
+      "id": "fir", "title": "Example Fir's family",
+      "root": {
+        "id": "f01", "living": true, "gender": "man", "en": "Example Fir", "born": 1940,
+        "children": [
+          {
+            "id": "f04", "living": true, "gender": "woman", "en": "Example Fennel", "born": 1966,
+            "partner": {"id": "f05", "living": true, "gender": "man", "en": "Example Furze", "born": 1965},
+            "children": [
+              {
+                "id": "f06", "living": true, "gender": "man", "en": "Example Flag", "born": 1992,
+                "partner": {"id": "f07", "living": true, "gender": "woman", "en": "Example Freesia", "born": 1993}
+              }
+            ]
+          },
+          {
+            "id": "f02", "living": true, "gender": "woman", "creator": true, "en": "Example Flax", "born": 1970,
+            "partner": {"id": "g02", "living": true, "gender": "man", "en": "Example Grape", "born": 1968, "from": "gum"}
+          },
+          {
+            "id": "f03", "living": true, "gender": "man", "en": "Example Fig", "born": 1973,
+            "partner": {"id": "h02", "living": true, "gender": "woman", "en": "Example Holly", "born": 1974, "from": "hop"}
+          }
+        ]
+      }
+    },
+    {
+      "id": "gum", "title": "Example Gum's family",
+      "root": {
+        "id": "g01", "living": true, "gender": "woman", "en": "Example Gum", "born": 1942,
+        "children": [
+          {"id": "g02", "living": true, "gender": "man", "line": true, "en": "Example Grape", "born": 1968},
+          {
+            "id": "g03", "living": true, "gender": "woman", "en": "Example Ginger", "born": 1971,
+            "partner": {"id": "h03", "living": true, "gender": "man", "en": "Example Heath", "born": 1972, "from": "hop"}
+          }
+        ]
+      }
+    },
+    {
+      "id": "hop", "title": "Example Hop's family",
+      "root": {
+        "id": "h01", "living": true, "gender": "woman", "en": "Example Hop", "born": 1945,
+        "children": [
+          {"id": "h02", "living": true, "gender": "woman", "line": true, "en": "Example Holly", "born": 1974},
+          {"id": "h03", "living": true, "gender": "man", "en": "Example Heath", "born": 1972}
+        ]
+      }
+    }
+  ]
+}

@@ -1,11 +1,12 @@
 // How a person relates to the creator, for their page (the second addendum of
-// docs/decisions/2026-11-30-family-mode-tree-and-person-pages.md). Worked out from the tree's parent links only: the
+// docs/decisions/2026-11-30-family-mode-tree-and-person-pages.md), and to each viewer
+// (docs/decisions/2026-12-02-every-relative-sees-the-tree-from-their-own-place.md). Worked out from the tree's parent links only: the
 // nearest common ancestor and how many generations each side is from it. Cousins follow the usual English terms: the
 // degree is one less than the shorter side, and "removed" counts the generations between the two. A gender that is
 // not recorded takes the neutral word. Partners read by partnership ("<Name>'s partner"), never husband or wife.
 // With no blood tie to the creator, the line relates to the creator's partner, whose own family it is; where nothing
 // can be worked out, there is no line.
-import { creator, type Person, person } from "./model";
+import { creator, type Person, type Place, people, person } from "./model";
 
 type Words = [man: string, woman: string, neutral: string];
 
@@ -55,12 +56,16 @@ function word(p: Person, a: number, b: number): string | null {
   }
   if (a === 0) {
     if (b === 1) return "child";
-    return greats(b - 2) + pick(p, ["grandson", "granddaughter", "grandchild"]);
+    return `${greats(b - 2)}grandchild`;
   }
   if (a === 1 && b === 1) return pick(p, ["brother", "sister", "sibling"]);
   if (a === 1) {
     if (b === 2) return pick(p, ["nephew", "niece", "sibling's child"]);
-    return greats(b - 3) + pick(p, ["grandnephew", "grandniece", "sibling's grandchild"]);
+    return pick(p, [
+      `${greats(b - 3)}grandnephew`,
+      `${greats(b - 3)}grandniece`,
+      `sibling's ${greats(b - 3)}grandchild`,
+    ]);
   }
   if (b === 1) {
     if (a === 2) return pick(p, ["uncle", "aunt", "parent's sibling"]);
@@ -72,8 +77,8 @@ function word(p: Person, a: number, b: number): string | null {
   return removed === 0 ? name : `${name} ${times[removed] ?? `${removed} times`} removed`;
 }
 
-/** What `id` is to `to` by blood, or null. */
-function blood(id: string, to: string): string | null {
+/** The nearest common ancestor of `to` and `id`: how many generations each is below them, or null. */
+function degrees(to: string, id: string): [a: number, b: number] | null {
   const mine = ancestry(id);
   const theirs = ancestry(to);
   let best: [number, number] | null = null;
@@ -81,6 +86,12 @@ function blood(id: string, to: string): string | null {
     const a = theirs.get(ancestor);
     if (a !== undefined && (best === null || a + b < best[0] + best[1])) best = [a, b];
   }
+  return best;
+}
+
+/** What `id` is to `to` by blood, or null. */
+function blood(id: string, to: string): string | null {
+  const best = degrees(to, id);
   return best ? word(person(id), best[0], best[1]) : null;
 }
 
@@ -101,4 +112,90 @@ export function relation(id: string): string | null {
       if (via) return `${anchor.name}'s ${via}'s partner`;
     }
   return null;
+}
+
+// From any person to any other, for the viewer's own view. A route is a chain of steps, by blood or to a partner, and
+// reads as words joined by "'s": "Your cousin's partner's mother". Never "in-law": not everyone marries. A longer one
+// is hard to follow, so it reads "Family by partnership, through <family>", or "in your family" for the viewer's own.
+
+type Step = { to: string; partner: true } | { to: string; partner: false; a: number; b: number };
+
+/** The most possessive steps a line may have: "uncle's partner's niece" is three. With no two partner links running,
+ * that is at most two of them. */
+const MOST_STEPS = 3;
+
+/** The routes from a person to everyone within reach, worked out once each. */
+const searched = new Map<string, Map<string, Step[]>>();
+
+/** The shortest route to each person: the fewest partner links, then steps, then generations. Two steps by blood never
+ * follow each other (one step covers the whole tie), nor do two partner links. */
+function search(from: string): Map<string, Step[]> {
+  const known = searched.get(from);
+  if (known) return known;
+  const best = new Map<string, Step[]>();
+  const done = new Set<string>();
+  const queue: { at: string; route: Step[]; cost: number }[] = [{ at: from, route: [], cost: 0 }];
+  while (queue.length > 0) {
+    queue.sort((x, y) => x.cost - y.cost);
+    const { at, route, cost } = queue.shift() as (typeof queue)[number];
+    const last = route.at(-1);
+    const state = `${at} ${last === undefined ? "start" : last.partner ? "partner" : "blood"}`;
+    if (done.has(state)) continue;
+    done.add(state);
+    if (!best.has(at)) best.set(at, route);
+    if (last === undefined || !last.partner)
+      for (const to of person(at).partners)
+        queue.push({ at: to, route: [...route, { to, partner: true }], cost: cost + 1_001_000 });
+    if (last === undefined || last.partner)
+      for (const to of people.keys()) {
+        const tie = to === at ? null : degrees(at, to);
+        if (tie === null) continue;
+        const step = { to, partner: false as const, a: tie[0], b: tie[1] };
+        queue.push({ at: to, route: [...route, step], cost: cost + 1000 + tie[0] + tie[1] });
+      }
+  }
+  searched.set(from, best);
+  return best;
+}
+
+/** The route from one person to another. Found from whichever id sorts first and turned round for the other, so the
+ * two views are always each other's inverse. */
+function route(from: string, to: string): Step[] | null {
+  if (from < to) return search(from).get(to) ?? null;
+  const back = search(to).get(from);
+  if (back === undefined) return null;
+  const stops = [to, ...back.map((s) => s.to)];
+  return back
+    .map((s, i): Step => {
+      const target = stops[i] as string;
+      return s.partner
+        ? { to: target, partner: true }
+        : { to: target, partner: false, a: s.b, b: s.a };
+    })
+    .reverse();
+}
+
+/** The family a route goes through: of those the person at its end belongs to, the nearest to its start. */
+function through(viewer: string, steps: Step[], id: string): Place | null {
+  const theirs = person(id).places;
+  for (const stop of [viewer, ...steps.map((s) => s.to)])
+    for (const place of person(stop).places)
+      if (theirs.some((t) => t.id === place.id)) return place;
+  return null;
+}
+
+/** What a person is to a viewer: "This is you", "Your father", "Your partner's brother", or past three
+ * possessive steps "Family by partnership, through <family>" or "in your family"; null when nothing joins them. */
+export function relationTo(viewer: string, id: string): string | null {
+  if (viewer === id) return "This is you";
+  const steps = route(viewer, id);
+  if (steps === null) return null;
+  const words = steps
+    .map((s) => (s.partner ? "partner" : word(person(s.to), s.a, s.b)))
+    .join("'s ");
+  if (words.split("'s ").length <= MOST_STEPS) return `Your ${words}`;
+  const family = through(viewer, steps, id);
+  if (family === null) return null;
+  const own = person(viewer).places.some((x) => x.id === family.id);
+  return `Family by partnership, ${own ? "in your family" : `through ${family.title}`}`;
 }

@@ -48,6 +48,15 @@ const schemeSwitch = new URL(
   import.meta.url,
 ).pathname;
 
+// The home page's welcome for a signed-in relative, family mode only, the same way
+// (docs/decisions/2026-12-02-every-relative-sees-the-tree-from-their-own-place.md).
+const viewerWelcome = new URL(
+  process.env.SITE_MODE === "family"
+    ? "src/family/ViewerWelcome.astro"
+    : "src/components/NoViewerWelcome.astro",
+  import.meta.url,
+).pathname;
+
 export default defineConfig({
   site: "https://vergalin.com",
   output: "static",
@@ -71,7 +80,12 @@ export default defineConfig({
   vite: {
     plugins: [tailwindcss()],
     resolve: {
-      alias: { "@tree-data": treeData, "@tree-page": treePage, "@scheme-switch": schemeSwitch },
+      alias: {
+        "@tree-data": treeData,
+        "@tree-page": treePage,
+        "@scheme-switch": schemeSwitch,
+        "@viewer-welcome": viewerWelcome,
+      },
     },
     // Tailwind 4's own browser floor, so the minifier keeps the -webkit-backdrop-filter that Safari before 18 needs.
     build: { cssTarget: ["chrome111", "edge111", "firefox128", "safari16.4"] },

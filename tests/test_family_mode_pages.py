@@ -73,7 +73,11 @@ def public() -> Iterator[Path]:
 
 
 def page(out: Path, name: str) -> str:
-    return (out / name).read_text(encoding="utf-8")
+    """The page as someone not linked to a person in the tree sees it: without the viewers' parts,
+    which tests/test_family_viewers.py checks."""
+    html = (out / name).read_text(encoding="utf-8")
+    theirs = r'<(p|a|span)\b[^>]*\sdata-for-viewer="[a-z0-9]+"[^>]*>.*?</\1>'
+    return re.sub(theirs, "", html, flags=re.S)
 
 
 def text(html: str) -> str:

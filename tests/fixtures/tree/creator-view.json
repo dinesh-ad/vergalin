@@ -1,0 +1,421 @@
+{
+ "viewers": {
+  "family-tree/all.html": [
+   "<a href=\"/people/a09\" class=\"inline-flex min-h-10 items-center gap-1.5 rounded-full px-4 py-2 text-(length:--step--1) font-semibold no-underline text-temple hover:bg-accent\">Start from Example Linden</a>"
+  ],
+  "family-tree.html": [
+   "<a href=\"/people/a09\" class=\"inline-flex min-h-10 items-center gap-1.5 rounded-full px-4 py-2 text-(length:--step--1) font-semibold no-underline text-temple hover:bg-accent\">Start from Example Linden</a>"
+  ],
+  "people/a01.html": [
+   "<p data-slot=\"relation\" class=\"font-heading text-(length:--step-1) text-lead italic\">Example Linden&#39;s grandfather</p>",
+   "<a href=\"/people/a09\" class=\"inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 py-2 text-(length:--step--1) font-semibold no-underline sm:min-h-10 bg-primary text-on-red shadow-sm hover:bg-red-hover\">Back to Example Linden</a>"
+  ],
+  "people/a02.html": [
+   "<p data-slot=\"relation\" class=\"font-heading text-(length:--step-1) text-lead italic\">Example Linden&#39;s grandmother</p>",
+   "<a href=\"/people/a09\" class=\"inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 py-2 text-(length:--step--1) font-semibold no-underline sm:min-h-10 bg-primary text-on-red shadow-sm hover:bg-red-hover\">Back to Example Linden</a>"
+  ],
+  "people/a03.html": [
+   "<p data-slot=\"relation\" class=\"font-heading text-(length:--step-1) text-lead italic\">Example Linden&#39;s father</p>",
+   "<a href=\"/people/a09\" class=\"inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 py-2 text-(length:--step--1) font-semibold no-underline sm:min-h-10 bg-primary text-on-red shadow-sm hover:bg-red-hover\">Back to Example Linden</a>"
+  ],
+  "people/a04.html": [
+   "<p data-slot=\"relation\" class=\"font-heading text-(length:--step-1) text-lead italic\">Example Linden&#39;s aunt</p>",
+   "<a href=\"/people/a09\" class=\"inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 py-2 text-(length:--step--1) font-semibold no-underline sm:min-h-10 bg-primary text-on-red shadow-sm hover:bg-red-hover\">Back to Example Linden</a>"
+  ],
+  "people/a05.html": [
+   "<p data-slot=\"relation\" class=\"font-heading text-(length:--step-1) text-lead italic\">Example Linden&#39;s aunt&#39;s partner</p>",
+   "<a href=\"/people/a09\" class=\"inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 py-2 text-(length:--step--1) font-semibold no-underline sm:min-h-10 bg-primary text-on-red shadow-sm hover:bg-red-hover\">Back to Example Linden</a>"
+  ],
+  "people/a06.html": [
+   "<p data-slot=\"relation\" class=\"font-heading text-(length:--step-1) text-lead italic\">Example Linden&#39;s parent&#39;s sibling</p>",
+   "<a href=\"/people/a09\" class=\"inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 py-2 text-(length:--step--1) font-semibold no-underline sm:min-h-10 bg-primary text-on-red shadow-sm hover:bg-red-hover\">Back to Example Linden</a>"
+  ],
+  "people/a07.html": [
+   "<p data-slot=\"relation\" class=\"font-heading text-(length:--step-1) text-lead italic\">Example Linden&#39;s uncle</p>",
+   "<a href=\"/people/a09\" class=\"inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 py-2 text-(length:--step--1) font-semibold no-underline sm:min-h-10 bg-primary text-on-red shadow-sm hover:bg-red-hover\">Back to Example Linden</a>"
+  ],
+  "people/a08.html": [
+   "<p data-slot=\"relation\" class=\"font-heading text-(length:--step-1) text-lead italic\">Example Linden&#39;s uncle&#39;s partner</p>",
+   "<a href=\"/people/a09\" class=\"inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 py-2 text-(length:--step--1) font-semibold no-underline sm:min-h-10 bg-primary text-on-red shadow-sm hover:bg-red-hover\">Back to Example Linden</a>"
+  ],
+  "people/a10.html": [
+   "<p data-slot=\"relation\" class=\"font-heading text-(length:--step-1) text-lead italic\">Example Linden&#39;s partner</p>",
+   "<a href=\"/people/a09\" class=\"inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 py-2 text-(length:--step--1) font-semibold no-underline sm:min-h-10 bg-primary text-on-red shadow-sm hover:bg-red-hover\">Back to Example Linden</a>"
+  ],
+  "people/a11.html": [
+   "<p data-slot=\"relation\" class=\"font-heading text-(length:--step-1) text-lead italic\">Example Linden&#39;s sister</p>",
+   "<a href=\"/people/a09\" class=\"inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 py-2 text-(length:--step--1) font-semibold no-underline sm:min-h-10 bg-primary text-on-red shadow-sm hover:bg-red-hover\">Back to Example Linden</a>"
+  ],
+  "people/a12.html": [
+   "<p data-slot=\"relation\" class=\"font-heading text-(length:--step-1) text-lead italic\">Example Linden&#39;s sister&#39;s partner</p>",
+   "<a href=\"/people/a09\" class=\"inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 py-2 text-(length:--step--1) font-semibold no-underline sm:min-h-10 bg-primary text-on-red shadow-sm hover:bg-red-hover\">Back to Example Linden</a>"
+  ],
+  "people/a13.html": [
+   "<p data-slot=\"relation\" class=\"font-heading text-(length:--step-1) text-lead italic\">Example Linden&#39;s cousin</p>",
+   "<a href=\"/people/a09\" class=\"inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 py-2 text-(length:--step--1) font-semibold no-underline sm:min-h-10 bg-primary text-on-red shadow-sm hover:bg-red-hover\">Back to Example Linden</a>"
+  ],
+  "people/a14.html": [
+   "<p data-slot=\"relation\" class=\"font-heading text-(length:--step-1) text-lead italic\">Example Linden&#39;s cousin&#39;s partner</p>",
+   "<a href=\"/people/a09\" class=\"inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 py-2 text-(length:--step--1) font-semibold no-underline sm:min-h-10 bg-primary text-on-red shadow-sm hover:bg-red-hover\">Back to Example Linden</a>"
+  ],
+  "people/a15.html": [
+   "<p data-slot=\"relation\" class=\"font-heading text-(length:--step-1) text-lead italic\">Example Linden&#39;s cousin</p>",
+   "<a href=\"/people/a09\" class=\"inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 py-2 text-(length:--step--1) font-semibold no-underline sm:min-h-10 bg-primary text-on-red shadow-sm hover:bg-red-hover\">Back to Example Linden</a>"
+  ],
+  "people/a16.html": [
+   "<p data-slot=\"relation\" class=\"font-heading text-(length:--step-1) text-lead italic\">Example Linden&#39;s cousin</p>",
+   "<a href=\"/people/a09\" class=\"inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 py-2 text-(length:--step--1) font-semibold no-underline sm:min-h-10 bg-primary text-on-red shadow-sm hover:bg-red-hover\">Back to Example Linden</a>"
+  ],
+  "people/a17.html": [
+   "<p data-slot=\"relation\" class=\"font-heading text-(length:--step-1) text-lead italic\">Example Linden&#39;s child</p>",
+   "<a href=\"/people/a09\" class=\"inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 py-2 text-(length:--step--1) font-semibold no-underline sm:min-h-10 bg-primary text-on-red shadow-sm hover:bg-red-hover\">Back to Example Linden</a>"
+  ],
+  "people/a18.html": [
+   "<p data-slot=\"relation\" class=\"font-heading text-(length:--step-1) text-lead italic\">Example Linden&#39;s child</p>",
+   "<a href=\"/people/a09\" class=\"inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 py-2 text-(length:--step--1) font-semibold no-underline sm:min-h-10 bg-primary text-on-red shadow-sm hover:bg-red-hover\">Back to Example Linden</a>"
+  ],
+  "people/a19.html": [
+   "<p data-slot=\"relation\" class=\"font-heading text-(length:--step-1) text-lead italic\">Example Linden&#39;s niece</p>",
+   "<a href=\"/people/a09\" class=\"inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 py-2 text-(length:--step--1) font-semibold no-underline sm:min-h-10 bg-primary text-on-red shadow-sm hover:bg-red-hover\">Back to Example Linden</a>"
+  ],
+  "people/a20.html": [
+   "<p data-slot=\"relation\" class=\"font-heading text-(length:--step-1) text-lead italic\">Example Linden&#39;s cousin once removed</p>",
+   "<a href=\"/people/a09\" class=\"inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 py-2 text-(length:--step--1) font-semibold no-underline sm:min-h-10 bg-primary text-on-red shadow-sm hover:bg-red-hover\">Back to Example Linden</a>"
+  ],
+  "people/a21.html": [
+   "<p data-slot=\"relation\" class=\"font-heading text-(length:--step-1) text-lead italic\">Example Linden&#39;s cousin once removed&#39;s partner</p>",
+   "<a href=\"/people/a09\" class=\"inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 py-2 text-(length:--step--1) font-semibold no-underline sm:min-h-10 bg-primary text-on-red shadow-sm hover:bg-red-hover\">Back to Example Linden</a>"
+  ],
+  "people/a22.html": [
+   "<p data-slot=\"relation\" class=\"font-heading text-(length:--step-1) text-lead italic\">Example Linden&#39;s cousin once removed</p>",
+   "<a href=\"/people/a09\" class=\"inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 py-2 text-(length:--step--1) font-semibold no-underline sm:min-h-10 bg-primary text-on-red shadow-sm hover:bg-red-hover\">Back to Example Linden</a>"
+  ],
+  "people/a23.html": [
+   "<p data-slot=\"relation\" class=\"font-heading text-(length:--step-1) text-lead italic\">Example Linden&#39;s cousin twice removed</p>",
+   "<a href=\"/people/a09\" class=\"inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 py-2 text-(length:--step--1) font-semibold no-underline sm:min-h-10 bg-primary text-on-red shadow-sm hover:bg-red-hover\">Back to Example Linden</a>"
+  ],
+  "people/a24.html": [
+   "<p data-slot=\"relation\" class=\"font-heading text-(length:--step-1) text-lead italic\">Example Linden&#39;s parent&#39;s sibling&#39;s partner</p>",
+   "<a href=\"/people/a09\" class=\"inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 py-2 text-(length:--step--1) font-semibold no-underline sm:min-h-10 bg-primary text-on-red shadow-sm hover:bg-red-hover\">Back to Example Linden</a>"
+  ],
+  "people/b01.html": [
+   "<p data-slot=\"relation\" class=\"font-heading text-(length:--step-1) text-lead italic\">Example Linden&#39;s grandfather</p>",
+   "<a href=\"/people/a09\" class=\"inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 py-2 text-(length:--step--1) font-semibold no-underline sm:min-h-10 bg-primary text-on-red shadow-sm hover:bg-red-hover\">Back to Example Linden</a>"
+  ],
+  "people/b02.html": [
+   "<p data-slot=\"relation\" class=\"font-heading text-(length:--step-1) text-lead italic\">Example Linden&#39;s grandmother</p>",
+   "<a href=\"/people/a09\" class=\"inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 py-2 text-(length:--step--1) font-semibold no-underline sm:min-h-10 bg-primary text-on-red shadow-sm hover:bg-red-hover\">Back to Example Linden</a>"
+  ],
+  "people/b03.html": [
+   "<p data-slot=\"relation\" class=\"font-heading text-(length:--step-1) text-lead italic\">Example Linden&#39;s mother</p>",
+   "<a href=\"/people/a09\" class=\"inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 py-2 text-(length:--step--1) font-semibold no-underline sm:min-h-10 bg-primary text-on-red shadow-sm hover:bg-red-hover\">Back to Example Linden</a>"
+  ],
+  "people/b04.html": [
+   "<p data-slot=\"relation\" class=\"font-heading text-(length:--step-1) text-lead italic\">Example Linden&#39;s uncle</p>",
+   "<a href=\"/people/a09\" class=\"inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 py-2 text-(length:--step--1) font-semibold no-underline sm:min-h-10 bg-primary text-on-red shadow-sm hover:bg-red-hover\">Back to Example Linden</a>"
+  ],
+  "people/b05.html": [
+   "<p data-slot=\"relation\" class=\"font-heading text-(length:--step-1) text-lead italic\">Example Linden&#39;s uncle&#39;s partner</p>",
+   "<a href=\"/people/a09\" class=\"inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 py-2 text-(length:--step--1) font-semibold no-underline sm:min-h-10 bg-primary text-on-red shadow-sm hover:bg-red-hover\">Back to Example Linden</a>"
+  ],
+  "people/b06.html": [
+   "<p data-slot=\"relation\" class=\"font-heading text-(length:--step-1) text-lead italic\">Example Linden&#39;s aunt</p>",
+   "<a href=\"/people/a09\" class=\"inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 py-2 text-(length:--step--1) font-semibold no-underline sm:min-h-10 bg-primary text-on-red shadow-sm hover:bg-red-hover\">Back to Example Linden</a>"
+  ],
+  "people/b07.html": [
+   "<p data-slot=\"relation\" class=\"font-heading text-(length:--step-1) text-lead italic\">Example Linden&#39;s aunt&#39;s partner</p>",
+   "<a href=\"/people/a09\" class=\"inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 py-2 text-(length:--step--1) font-semibold no-underline sm:min-h-10 bg-primary text-on-red shadow-sm hover:bg-red-hover\">Back to Example Linden</a>"
+  ],
+  "people/b08.html": [
+   "<p data-slot=\"relation\" class=\"font-heading text-(length:--step-1) text-lead italic\">Example Linden&#39;s cousin</p>",
+   "<a href=\"/people/a09\" class=\"inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 py-2 text-(length:--step--1) font-semibold no-underline sm:min-h-10 bg-primary text-on-red shadow-sm hover:bg-red-hover\">Back to Example Linden</a>"
+  ],
+  "people/b09.html": [
+   "<p data-slot=\"relation\" class=\"font-heading text-(length:--step-1) text-lead italic\">Example Linden&#39;s cousin</p>",
+   "<a href=\"/people/a09\" class=\"inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 py-2 text-(length:--step--1) font-semibold no-underline sm:min-h-10 bg-primary text-on-red shadow-sm hover:bg-red-hover\">Back to Example Linden</a>"
+  ],
+  "people/b10.html": [
+   "<p data-slot=\"relation\" class=\"font-heading text-(length:--step-1) text-lead italic\">Example Linden&#39;s cousin</p>",
+   "<a href=\"/people/a09\" class=\"inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 py-2 text-(length:--step--1) font-semibold no-underline sm:min-h-10 bg-primary text-on-red shadow-sm hover:bg-red-hover\">Back to Example Linden</a>"
+  ],
+  "people/b11.html": [
+   "<p data-slot=\"relation\" class=\"font-heading text-(length:--step-1) text-lead italic\">Example Linden&#39;s cousin once removed</p>",
+   "<a href=\"/people/a09\" class=\"inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 py-2 text-(length:--step--1) font-semibold no-underline sm:min-h-10 bg-primary text-on-red shadow-sm hover:bg-red-hover\">Back to Example Linden</a>"
+  ],
+  "people/c01.html": [
+   "<a href=\"/people/a09\" class=\"inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 py-2 text-(length:--step--1) font-semibold no-underline sm:min-h-10 bg-primary text-on-red shadow-sm hover:bg-red-hover\">Back to Example Linden</a>"
+  ],
+  "people/c02.html": [
+   "<a href=\"/people/a09\" class=\"inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 py-2 text-(length:--step--1) font-semibold no-underline sm:min-h-10 bg-primary text-on-red shadow-sm hover:bg-red-hover\">Back to Example Linden</a>"
+  ],
+  "people/c03.html": [
+   "<a href=\"/people/a09\" class=\"inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 py-2 text-(length:--step--1) font-semibold no-underline sm:min-h-10 bg-primary text-on-red shadow-sm hover:bg-red-hover\">Back to Example Linden</a>"
+  ],
+  "people/c04.html": [
+   "<p data-slot=\"relation\" class=\"font-heading text-(length:--step-1) text-lead italic\">Example Linden&#39;s cousin&#39;s partner</p>",
+   "<a href=\"/people/a09\" class=\"inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 py-2 text-(length:--step--1) font-semibold no-underline sm:min-h-10 bg-primary text-on-red shadow-sm hover:bg-red-hover\">Back to Example Linden</a>"
+  ],
+  "people/c05.html": [
+   "<a href=\"/people/a09\" class=\"inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 py-2 text-(length:--step--1) font-semibold no-underline sm:min-h-10 bg-primary text-on-red shadow-sm hover:bg-red-hover\">Back to Example Linden</a>"
+  ],
+  "people/c06.html": [
+   "<a href=\"/people/a09\" class=\"inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 py-2 text-(length:--step--1) font-semibold no-underline sm:min-h-10 bg-primary text-on-red shadow-sm hover:bg-red-hover\">Back to Example Linden</a>"
+  ],
+  "people/c07.html": [
+   "<a href=\"/people/a09\" class=\"inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 py-2 text-(length:--step--1) font-semibold no-underline sm:min-h-10 bg-primary text-on-red shadow-sm hover:bg-red-hover\">Back to Example Linden</a>"
+  ],
+  "people/c08.html": [
+   "<a href=\"/people/a09\" class=\"inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 py-2 text-(length:--step--1) font-semibold no-underline sm:min-h-10 bg-primary text-on-red shadow-sm hover:bg-red-hover\">Back to Example Linden</a>"
+  ],
+  "people/c09.html": [
+   "<a href=\"/people/a09\" class=\"inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 py-2 text-(length:--step--1) font-semibold no-underline sm:min-h-10 bg-primary text-on-red shadow-sm hover:bg-red-hover\">Back to Example Linden</a>"
+  ],
+  "people/c10.html": [
+   "<a href=\"/people/a09\" class=\"inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 py-2 text-(length:--step--1) font-semibold no-underline sm:min-h-10 bg-primary text-on-red shadow-sm hover:bg-red-hover\">Back to Example Linden</a>"
+  ],
+  "people/c11.html": [
+   "<a href=\"/people/a09\" class=\"inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 py-2 text-(length:--step--1) font-semibold no-underline sm:min-h-10 bg-primary text-on-red shadow-sm hover:bg-red-hover\">Back to Example Linden</a>"
+  ],
+  "people.html": [
+   "<a href=\"/people/a09\" class=\"inline-flex min-h-10 items-center rounded-full px-4 py-2 text-(length:--step--1) font-semibold no-underline bg-card text-ink ring-1 ring-tree-edge hover:ring-tree-gold\">Back to Example Linden</a>"
+  ]
+ },
+ "family-mode": {
+  "family-tree/all.html": [
+   "<a href=\"/people/p08\" class=\"inline-flex min-h-10 items-center gap-1.5 rounded-full px-4 py-2 text-(length:--step--1) font-semibold no-underline text-temple hover:bg-accent\">Start from Example Rowan</a>"
+  ],
+  "family-tree.html": [
+   "<a href=\"/people/p08\" class=\"inline-flex min-h-10 items-center gap-1.5 rounded-full px-4 py-2 text-(length:--step--1) font-semibold no-underline text-temple hover:bg-accent\">Start from Example Rowan</a>"
+  ],
+  "people/a01.html": [
+   "<p data-slot=\"relation\" class=\"font-heading text-(length:--step-1) text-lead italic\">Example Rowan&#39;s great-grandfather</p>",
+   "<a href=\"/people/p08\" class=\"inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 py-2 text-(length:--step--1) font-semibold no-underline sm:min-h-10 bg-primary text-on-red shadow-sm hover:bg-red-hover\">Back to Example Rowan</a>"
+  ],
+  "people/a02.html": [
+   "<p data-slot=\"relation\" class=\"font-heading text-(length:--step-1) text-lead italic\">Example Rowan&#39;s great-grandmother</p>",
+   "<a href=\"/people/p08\" class=\"inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 py-2 text-(length:--step--1) font-semibold no-underline sm:min-h-10 bg-primary text-on-red shadow-sm hover:bg-red-hover\">Back to Example Rowan</a>"
+  ],
+  "people/a03.html": [
+   "<p data-slot=\"relation\" class=\"font-heading text-(length:--step-1) text-lead italic\">Example Rowan&#39;s grandfather</p>",
+   "<a href=\"/people/p08\" class=\"inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 py-2 text-(length:--step--1) font-semibold no-underline sm:min-h-10 bg-primary text-on-red shadow-sm hover:bg-red-hover\">Back to Example Rowan</a>"
+  ],
+  "people/a04.html": [
+   "<p data-slot=\"relation\" class=\"font-heading text-(length:--step-1) text-lead italic\">Example Rowan&#39;s grandmother</p>",
+   "<a href=\"/people/p08\" class=\"inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 py-2 text-(length:--step--1) font-semibold no-underline sm:min-h-10 bg-primary text-on-red shadow-sm hover:bg-red-hover\">Back to Example Rowan</a>"
+  ],
+  "people/a05.html": [
+   "<p data-slot=\"relation\" class=\"font-heading text-(length:--step-1) text-lead italic\">Example Rowan&#39;s great-uncle</p>",
+   "<a href=\"/people/p08\" class=\"inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 py-2 text-(length:--step--1) font-semibold no-underline sm:min-h-10 bg-primary text-on-red shadow-sm hover:bg-red-hover\">Back to Example Rowan</a>"
+  ],
+  "people/a06.html": [
+   "<p data-slot=\"relation\" class=\"font-heading text-(length:--step-1) text-lead italic\">Example Rowan&#39;s uncle</p>",
+   "<a href=\"/people/p08\" class=\"inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 py-2 text-(length:--step--1) font-semibold no-underline sm:min-h-10 bg-primary text-on-red shadow-sm hover:bg-red-hover\">Back to Example Rowan</a>"
+  ],
+  "people/a07.html": [
+   "<p data-slot=\"relation\" class=\"font-heading text-(length:--step-1) text-lead italic\">Example Rowan&#39;s uncle&#39;s partner</p>",
+   "<a href=\"/people/p08\" class=\"inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 py-2 text-(length:--step--1) font-semibold no-underline sm:min-h-10 bg-primary text-on-red shadow-sm hover:bg-red-hover\">Back to Example Rowan</a>"
+  ],
+  "people/b01.html": [
+   "<p data-slot=\"relation\" class=\"font-heading text-(length:--step-1) text-lead italic\">Example Rowan&#39;s grandfather</p>",
+   "<a href=\"/people/p08\" class=\"inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 py-2 text-(length:--step--1) font-semibold no-underline sm:min-h-10 bg-primary text-on-red shadow-sm hover:bg-red-hover\">Back to Example Rowan</a>"
+  ],
+  "people/b02.html": [
+   "<p data-slot=\"relation\" class=\"font-heading text-(length:--step-1) text-lead italic\">Example Rowan&#39;s aunt</p>",
+   "<a href=\"/people/p08\" class=\"inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 py-2 text-(length:--step--1) font-semibold no-underline sm:min-h-10 bg-primary text-on-red shadow-sm hover:bg-red-hover\">Back to Example Rowan</a>"
+  ],
+  "people/b03.html": [
+   "<p data-slot=\"relation\" class=\"font-heading text-(length:--step-1) text-lead italic\">Example Rowan&#39;s aunt&#39;s partner</p>",
+   "<a href=\"/people/p08\" class=\"inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 py-2 text-(length:--step--1) font-semibold no-underline sm:min-h-10 bg-primary text-on-red shadow-sm hover:bg-red-hover\">Back to Example Rowan</a>"
+  ],
+  "people/p01.html": [
+   "<p data-slot=\"relation\" class=\"font-heading text-(length:--step-1) text-lead italic\">Example Rowan&#39;s uncle</p>",
+   "<a href=\"/people/p08\" class=\"inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 py-2 text-(length:--step--1) font-semibold no-underline sm:min-h-10 bg-primary text-on-red shadow-sm hover:bg-red-hover\">Back to Example Rowan</a>"
+  ],
+  "people/p02.html": [
+   "<p data-slot=\"relation\" class=\"font-heading text-(length:--step-1) text-lead italic\">Example Rowan&#39;s uncle&#39;s partner</p>",
+   "<a href=\"/people/p08\" class=\"inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 py-2 text-(length:--step--1) font-semibold no-underline sm:min-h-10 bg-primary text-on-red shadow-sm hover:bg-red-hover\">Back to Example Rowan</a>"
+  ],
+  "people/p03.html": [
+   "<p data-slot=\"relation\" class=\"font-heading text-(length:--step-1) text-lead italic\">Example Rowan&#39;s cousin</p>",
+   "<a href=\"/people/p08\" class=\"inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 py-2 text-(length:--step--1) font-semibold no-underline sm:min-h-10 bg-primary text-on-red shadow-sm hover:bg-red-hover\">Back to Example Rowan</a>"
+  ],
+  "people/p04.html": [
+   "<p data-slot=\"relation\" class=\"font-heading text-(length:--step-1) text-lead italic\">Example Rowan&#39;s father</p>",
+   "<a href=\"/people/p08\" class=\"inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 py-2 text-(length:--step--1) font-semibold no-underline sm:min-h-10 bg-primary text-on-red shadow-sm hover:bg-red-hover\">Back to Example Rowan</a>"
+  ],
+  "people/p05.html": [
+   "<p data-slot=\"relation\" class=\"font-heading text-(length:--step-1) text-lead italic\">Example Rowan&#39;s mother</p>",
+   "<a href=\"/people/p08\" class=\"inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 py-2 text-(length:--step--1) font-semibold no-underline sm:min-h-10 bg-primary text-on-red shadow-sm hover:bg-red-hover\">Back to Example Rowan</a>"
+  ],
+  "people/p06.html": [
+   "<p data-slot=\"relation\" class=\"font-heading text-(length:--step-1) text-lead italic\">Example Rowan&#39;s sister</p>",
+   "<a href=\"/people/p08\" class=\"inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 py-2 text-(length:--step--1) font-semibold no-underline sm:min-h-10 bg-primary text-on-red shadow-sm hover:bg-red-hover\">Back to Example Rowan</a>"
+  ],
+  "people/p07.html": [
+   "<p data-slot=\"relation\" class=\"font-heading text-(length:--step-1) text-lead italic\">Example Rowan&#39;s sister&#39;s partner</p>",
+   "<a href=\"/people/p08\" class=\"inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 py-2 text-(length:--step--1) font-semibold no-underline sm:min-h-10 bg-primary text-on-red shadow-sm hover:bg-red-hover\">Back to Example Rowan</a>"
+  ],
+  "people/p09.html": [
+   "<p data-slot=\"relation\" class=\"font-heading text-(length:--step-1) text-lead italic\">Example Rowan&#39;s partner</p>",
+   "<a href=\"/people/p08\" class=\"inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 py-2 text-(length:--step--1) font-semibold no-underline sm:min-h-10 bg-primary text-on-red shadow-sm hover:bg-red-hover\">Back to Example Rowan</a>"
+  ],
+  "people/p10.html": [
+   "<p data-slot=\"relation\" class=\"font-heading text-(length:--step-1) text-lead italic\">Example Rowan&#39;s aunt</p>",
+   "<a href=\"/people/p08\" class=\"inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 py-2 text-(length:--step--1) font-semibold no-underline sm:min-h-10 bg-primary text-on-red shadow-sm hover:bg-red-hover\">Back to Example Rowan</a>"
+  ],
+  "people/p11.html": [
+   "<p data-slot=\"relation\" class=\"font-heading text-(length:--step-1) text-lead italic\">Example Rowan&#39;s aunt&#39;s partner</p>",
+   "<a href=\"/people/p08\" class=\"inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 py-2 text-(length:--step--1) font-semibold no-underline sm:min-h-10 bg-primary text-on-red shadow-sm hover:bg-red-hover\">Back to Example Rowan</a>"
+  ],
+  "people/p12.html": [
+   "<p data-slot=\"relation\" class=\"font-heading text-(length:--step-1) text-lead italic\">Example Rowan&#39;s cousin</p>",
+   "<a href=\"/people/p08\" class=\"inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 py-2 text-(length:--step--1) font-semibold no-underline sm:min-h-10 bg-primary text-on-red shadow-sm hover:bg-red-hover\">Back to Example Rowan</a>"
+  ],
+  "people/p13.html": [
+   "<p data-slot=\"relation\" class=\"font-heading text-(length:--step-1) text-lead italic\">Example Rowan&#39;s cousin&#39;s partner</p>",
+   "<a href=\"/people/p08\" class=\"inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 py-2 text-(length:--step--1) font-semibold no-underline sm:min-h-10 bg-primary text-on-red shadow-sm hover:bg-red-hover\">Back to Example Rowan</a>"
+  ],
+  "people/p14.html": [
+   "<p data-slot=\"relation\" class=\"font-heading text-(length:--step-1) text-lead italic\">Example Rowan&#39;s cousin once removed</p>",
+   "<a href=\"/people/p08\" class=\"inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 py-2 text-(length:--step--1) font-semibold no-underline sm:min-h-10 bg-primary text-on-red shadow-sm hover:bg-red-hover\">Back to Example Rowan</a>"
+  ],
+  "people/p15.html": [
+   "<p data-slot=\"relation\" class=\"font-heading text-(length:--step-1) text-lead italic\">Example Rowan&#39;s cousin once removed&#39;s partner</p>",
+   "<a href=\"/people/p08\" class=\"inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 py-2 text-(length:--step--1) font-semibold no-underline sm:min-h-10 bg-primary text-on-red shadow-sm hover:bg-red-hover\">Back to Example Rowan</a>"
+  ],
+  "people/p16.html": [
+   "<p data-slot=\"relation\" class=\"font-heading text-(length:--step-1) text-lead italic\">Example Rowan&#39;s cousin twice removed</p>",
+   "<a href=\"/people/p08\" class=\"inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 py-2 text-(length:--step--1) font-semibold no-underline sm:min-h-10 bg-primary text-on-red shadow-sm hover:bg-red-hover\">Back to Example Rowan</a>"
+  ],
+  "people/p17.html": [
+   "<p data-slot=\"relation\" class=\"font-heading text-(length:--step-1) text-lead italic\">Example Rowan&#39;s cousin once removed</p>",
+   "<a href=\"/people/p08\" class=\"inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 py-2 text-(length:--step--1) font-semibold no-underline sm:min-h-10 bg-primary text-on-red shadow-sm hover:bg-red-hover\">Back to Example Rowan</a>"
+  ],
+  "people/p18.html": [
+   "<p data-slot=\"relation\" class=\"font-heading text-(length:--step-1) text-lead italic\">Example Rowan&#39;s cousin</p>",
+   "<a href=\"/people/p08\" class=\"inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 py-2 text-(length:--step--1) font-semibold no-underline sm:min-h-10 bg-primary text-on-red shadow-sm hover:bg-red-hover\">Back to Example Rowan</a>"
+  ],
+  "people/p19.html": [
+   "<p data-slot=\"relation\" class=\"font-heading text-(length:--step-1) text-lead italic\">Example Rowan&#39;s uncle</p>",
+   "<a href=\"/people/p08\" class=\"inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 py-2 text-(length:--step--1) font-semibold no-underline sm:min-h-10 bg-primary text-on-red shadow-sm hover:bg-red-hover\">Back to Example Rowan</a>"
+  ],
+  "people/p20.html": [
+   "<p data-slot=\"relation\" class=\"font-heading text-(length:--step-1) text-lead italic\">Example Rowan&#39;s grandmother</p>",
+   "<a href=\"/people/p08\" class=\"inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 py-2 text-(length:--step--1) font-semibold no-underline sm:min-h-10 bg-primary text-on-red shadow-sm hover:bg-red-hover\">Back to Example Rowan</a>"
+  ],
+  "people/p21.html": [
+   "<p data-slot=\"relation\" class=\"font-heading text-(length:--step-1) text-lead italic\">Example Rowan&#39;s aunt</p>",
+   "<a href=\"/people/p08\" class=\"inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 py-2 text-(length:--step--1) font-semibold no-underline sm:min-h-10 bg-primary text-on-red shadow-sm hover:bg-red-hover\">Back to Example Rowan</a>"
+  ],
+  "people/p22.html": [
+   "<p data-slot=\"relation\" class=\"font-heading text-(length:--step-1) text-lead italic\">Example Rowan&#39;s aunt&#39;s partner</p>",
+   "<a href=\"/people/p08\" class=\"inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 py-2 text-(length:--step--1) font-semibold no-underline sm:min-h-10 bg-primary text-on-red shadow-sm hover:bg-red-hover\">Back to Example Rowan</a>"
+  ],
+  "people/p23.html": [
+   "<p data-slot=\"relation\" class=\"font-heading text-(length:--step-1) text-lead italic\">Example Rowan&#39;s cousin</p>",
+   "<a href=\"/people/p08\" class=\"inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 py-2 text-(length:--step--1) font-semibold no-underline sm:min-h-10 bg-primary text-on-red shadow-sm hover:bg-red-hover\">Back to Example Rowan</a>"
+  ],
+  "people/p24.html": [
+   "<p data-slot=\"relation\" class=\"font-heading text-(length:--step-1) text-lead italic\">Example Rowan&#39;s cousin&#39;s partner</p>",
+   "<a href=\"/people/p08\" class=\"inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 py-2 text-(length:--step--1) font-semibold no-underline sm:min-h-10 bg-primary text-on-red shadow-sm hover:bg-red-hover\">Back to Example Rowan</a>"
+  ],
+  "people/p25.html": [
+   "<p data-slot=\"relation\" class=\"font-heading text-(length:--step-1) text-lead italic\">Example Rowan&#39;s cousin</p>",
+   "<a href=\"/people/p08\" class=\"inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 py-2 text-(length:--step--1) font-semibold no-underline sm:min-h-10 bg-primary text-on-red shadow-sm hover:bg-red-hover\">Back to Example Rowan</a>"
+  ],
+  "people/p26.html": [
+   "<p data-slot=\"relation\" class=\"font-heading text-(length:--step-1) text-lead italic\">Example Rowan&#39;s cousin</p>",
+   "<a href=\"/people/p08\" class=\"inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 py-2 text-(length:--step--1) font-semibold no-underline sm:min-h-10 bg-primary text-on-red shadow-sm hover:bg-red-hover\">Back to Example Rowan</a>"
+  ],
+  "people/p27.html": [
+   "<p data-slot=\"relation\" class=\"font-heading text-(length:--step-1) text-lead italic\">Example Rowan&#39;s cousin&#39;s partner</p>",
+   "<a href=\"/people/p08\" class=\"inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 py-2 text-(length:--step--1) font-semibold no-underline sm:min-h-10 bg-primary text-on-red shadow-sm hover:bg-red-hover\">Back to Example Rowan</a>"
+  ],
+  "people/p28.html": [
+   "<p data-slot=\"relation\" class=\"font-heading text-(length:--step-1) text-lead italic\">Example Rowan&#39;s cousin</p>",
+   "<a href=\"/people/p08\" class=\"inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 py-2 text-(length:--step--1) font-semibold no-underline sm:min-h-10 bg-primary text-on-red shadow-sm hover:bg-red-hover\">Back to Example Rowan</a>"
+  ],
+  "people/p29.html": [
+   "<p data-slot=\"relation\" class=\"font-heading text-(length:--step-1) text-lead italic\">Example Rowan&#39;s cousin&#39;s partner</p>",
+   "<a href=\"/people/p08\" class=\"inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 py-2 text-(length:--step--1) font-semibold no-underline sm:min-h-10 bg-primary text-on-red shadow-sm hover:bg-red-hover\">Back to Example Rowan</a>"
+  ],
+  "people/p30.html": [
+   "<p data-slot=\"relation\" class=\"font-heading text-(length:--step-1) text-lead italic\">Example Rowan&#39;s aunt</p>",
+   "<a href=\"/people/p08\" class=\"inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 py-2 text-(length:--step--1) font-semibold no-underline sm:min-h-10 bg-primary text-on-red shadow-sm hover:bg-red-hover\">Back to Example Rowan</a>"
+  ],
+  "people/p31.html": [
+   "<p data-slot=\"relation\" class=\"font-heading text-(length:--step-1) text-lead italic\">Example Rowan&#39;s aunt&#39;s partner</p>",
+   "<a href=\"/people/p08\" class=\"inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 py-2 text-(length:--step--1) font-semibold no-underline sm:min-h-10 bg-primary text-on-red shadow-sm hover:bg-red-hover\">Back to Example Rowan</a>"
+  ],
+  "people/p32.html": [
+   "<p data-slot=\"relation\" class=\"font-heading text-(length:--step-1) text-lead italic\">Example Rowan&#39;s cousin</p>",
+   "<a href=\"/people/p08\" class=\"inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 py-2 text-(length:--step--1) font-semibold no-underline sm:min-h-10 bg-primary text-on-red shadow-sm hover:bg-red-hover\">Back to Example Rowan</a>"
+  ],
+  "people/p33.html": [
+   "<a href=\"/people/p08\" class=\"inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 py-2 text-(length:--step--1) font-semibold no-underline sm:min-h-10 bg-primary text-on-red shadow-sm hover:bg-red-hover\">Back to Example Rowan</a>"
+  ],
+  "people/p34.html": [
+   "<a href=\"/people/p08\" class=\"inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 py-2 text-(length:--step--1) font-semibold no-underline sm:min-h-10 bg-primary text-on-red shadow-sm hover:bg-red-hover\">Back to Example Rowan</a>"
+  ],
+  "people/p35.html": [
+   "<a href=\"/people/p08\" class=\"inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 py-2 text-(length:--step--1) font-semibold no-underline sm:min-h-10 bg-primary text-on-red shadow-sm hover:bg-red-hover\">Back to Example Rowan</a>"
+  ],
+  "people/p36.html": [
+   "<a href=\"/people/p08\" class=\"inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 py-2 text-(length:--step--1) font-semibold no-underline sm:min-h-10 bg-primary text-on-red shadow-sm hover:bg-red-hover\">Back to Example Rowan</a>"
+  ],
+  "people/p37.html": [
+   "<a href=\"/people/p08\" class=\"inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 py-2 text-(length:--step--1) font-semibold no-underline sm:min-h-10 bg-primary text-on-red shadow-sm hover:bg-red-hover\">Back to Example Rowan</a>"
+  ],
+  "people/p38.html": [
+   "<a href=\"/people/p08\" class=\"inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 py-2 text-(length:--step--1) font-semibold no-underline sm:min-h-10 bg-primary text-on-red shadow-sm hover:bg-red-hover\">Back to Example Rowan</a>"
+  ],
+  "people/p39.html": [
+   "<p data-slot=\"relation\" class=\"font-heading text-(length:--step-1) text-lead italic\">Example Rowan&#39;s uncle&#39;s partner</p>",
+   "<a href=\"/people/p08\" class=\"inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 py-2 text-(length:--step--1) font-semibold no-underline sm:min-h-10 bg-primary text-on-red shadow-sm hover:bg-red-hover\">Back to Example Rowan</a>"
+  ],
+  "people/p40.html": [
+   "<p data-slot=\"relation\" class=\"font-heading text-(length:--step-1) text-lead italic\">Example Rowan&#39;s cousin three times removed</p>",
+   "<a href=\"/people/p08\" class=\"inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 py-2 text-(length:--step--1) font-semibold no-underline sm:min-h-10 bg-primary text-on-red shadow-sm hover:bg-red-hover\">Back to Example Rowan</a>"
+  ],
+  "people/p41.html": [
+   "<p data-slot=\"relation\" class=\"font-heading text-(length:--step-1) text-lead italic\">Example Rowan&#39;s parent&#39;s sibling</p>",
+   "<a href=\"/people/p08\" class=\"inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 py-2 text-(length:--step--1) font-semibold no-underline sm:min-h-10 bg-primary text-on-red shadow-sm hover:bg-red-hover\">Back to Example Rowan</a>"
+  ],
+  "people/p42.html": [
+   "<p data-slot=\"relation\" class=\"font-heading text-(length:--step-1) text-lead italic\">Example Rowan&#39;s parent&#39;s sibling&#39;s partner</p>",
+   "<a href=\"/people/p08\" class=\"inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 py-2 text-(length:--step--1) font-semibold no-underline sm:min-h-10 bg-primary text-on-red shadow-sm hover:bg-red-hover\">Back to Example Rowan</a>"
+  ],
+  "people/p43.html": [
+   "<p data-slot=\"relation\" class=\"font-heading text-(length:--step-1) text-lead italic\">Example Rowan&#39;s uncle</p>",
+   "<a href=\"/people/p08\" class=\"inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 py-2 text-(length:--step--1) font-semibold no-underline sm:min-h-10 bg-primary text-on-red shadow-sm hover:bg-red-hover\">Back to Example Rowan</a>"
+  ],
+  "people/p45.html": [
+   "<a href=\"/people/p08\" class=\"inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 py-2 text-(length:--step--1) font-semibold no-underline sm:min-h-10 bg-primary text-on-red shadow-sm hover:bg-red-hover\">Back to Example Rowan</a>"
+  ],
+  "people/p46.html": [
+   "<a href=\"/people/p08\" class=\"inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 py-2 text-(length:--step--1) font-semibold no-underline sm:min-h-10 bg-primary text-on-red shadow-sm hover:bg-red-hover\">Back to Example Rowan</a>"
+  ],
+  "people/p47.html": [
+   "<a href=\"/people/p08\" class=\"inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 py-2 text-(length:--step--1) font-semibold no-underline sm:min-h-10 bg-primary text-on-red shadow-sm hover:bg-red-hover\">Back to Example Rowan</a>"
+  ],
+  "people/p48.html": [
+   "<p data-slot=\"relation\" class=\"font-heading text-(length:--step-1) text-lead italic\">Example Nettle&#39;s father</p>",
+   "<a href=\"/people/p08\" class=\"inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 py-2 text-(length:--step--1) font-semibold no-underline sm:min-h-10 bg-primary text-on-red shadow-sm hover:bg-red-hover\">Back to Example Rowan</a>"
+  ],
+  "people/p49.html": [
+   "<p data-slot=\"relation\" class=\"font-heading text-(length:--step-1) text-lead italic\">Example Nettle&#39;s mother</p>",
+   "<a href=\"/people/p08\" class=\"inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 py-2 text-(length:--step--1) font-semibold no-underline sm:min-h-10 bg-primary text-on-red shadow-sm hover:bg-red-hover\">Back to Example Rowan</a>"
+  ],
+  "people/p50.html": [
+   "<p data-slot=\"relation\" class=\"font-heading text-(length:--step-1) text-lead italic\">Example Nettle&#39;s brother</p>",
+   "<a href=\"/people/p08\" class=\"inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 py-2 text-(length:--step--1) font-semibold no-underline sm:min-h-10 bg-primary text-on-red shadow-sm hover:bg-red-hover\">Back to Example Rowan</a>"
+  ],
+  "people/p51.html": [
+   "<p data-slot=\"relation\" class=\"font-heading text-(length:--step-1) text-lead italic\">Example Rowan&#39;s niece</p>",
+   "<a href=\"/people/p08\" class=\"inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 py-2 text-(length:--step--1) font-semibold no-underline sm:min-h-10 bg-primary text-on-red shadow-sm hover:bg-red-hover\">Back to Example Rowan</a>"
+  ],
+  "people.html": [
+   "<a href=\"/people/p08\" class=\"inline-flex min-h-10 items-center rounded-full px-4 py-2 text-(length:--step--1) font-semibold no-underline bg-card text-ink ring-1 ring-tree-edge hover:ring-tree-gold\">Back to Example Rowan</a>"
+  ]
+ }
+}

@@ -6,7 +6,9 @@
 import "./family.css";
 import Page from "../layouts/Page.astro";
 import GenderLegend from "./GenderLegend.astro";
-import { creator, familyList, genderOf, genderWords, initial, label, people, person, type Person, roster, tone } from "./model";
+import ToViewer from "./ToViewer.astro";
+import You from "./You.astro";
+import { familyList, genderOf, genderWords, initial, label, people, person, type Person, roster, tone } from "./model";
 import Avatar from "./ui/avatar/Avatar.astro";
 import AvatarFallback from "./ui/avatar/AvatarFallback.astro";
 import Badge from "./ui/badge/Badge.astro";
@@ -35,7 +37,7 @@ const button = "inline-flex min-h-10 items-center rounded-full px-4 py-2 text-(l
       <p class="measure mt-(--space-s) text-(length:--step-0) text-lead">{all.length} people in {familyList.length} families. Tap a name to see their family.</p>
       <p class="mt-(--space-m) flex flex-wrap gap-(--space-2xs)">
         <a href="/family-tree" class={`${button} bg-primary text-on-red shadow-sm hover:bg-red-hover`}>Back to the family tree</a>
-        {creator && <a href={`/people/${creator.id}`} class={`${button} bg-card text-ink ring-1 ring-tree-edge hover:ring-tree-gold`}>Back to {creator.name}</a>}
+        <ToViewer words="Back to" class={`${button} bg-card text-ink ring-1 ring-tree-edge hover:ring-tree-gold`} />
       </p>
       <nav aria-label="Letters" class="mt-(--space-l) flex flex-wrap gap-1.5">
         {letters.map((l) => <a href={`#letter-${l}`} class="grid size-11 place-items-center rounded-xl border border-tree-edge bg-card text-(length:--step--1) font-semibold text-ink no-underline hover:border-tree-gold hover:bg-tag-soft">{l}</a>)}
@@ -55,6 +57,7 @@ const button = "inline-flex min-h-10 items-center rounded-full px-4 py-2 text-(l
                         <Avatar tone={tone(person(m.id))} size="sm"><AvatarFallback>{initial(person(m.id))}</AvatarFallback></Avatar>
                         <span class={person(m.id).unnamed ? "italic" : ""}>{label(person(m.id))}</span>
                         <span class="sr-only">{genderWords[genderOf(person(m.id))]}</span>
+                        <You id={m.id} />
                       </a>
                       {m.joined.map((j) => (
                         <ul class="ms-5"><li data-joined={j}>
@@ -62,6 +65,7 @@ const button = "inline-flex min-h-10 items-center rounded-full px-4 py-2 text-(l
                             <Avatar tone={tone(person(j))} size="sm"><AvatarFallback>{initial(person(j))}</AvatarFallback></Avatar>
                             <span class={person(j).unnamed ? "italic" : ""}>{label(person(j))}</span>
                             <span class="sr-only">{genderWords[genderOf(person(j))]}</span>
+                            <You id={j} />
                             <span class="rounded-full bg-sand/70 px-1.5 text-(length:--step--2) font-semibold text-lead">joined</span>
                           </a>
                         </li></ul>
@@ -83,7 +87,7 @@ const button = "inline-flex min-h-10 items-center rounded-full px-4 py-2 text-(l
               <h3 class="mb-(--space-2xs) border-b border-tree-edge pb-1 font-heading text-(length:--step-2) font-semibold text-tree-tag">{l}</h3>
               <ul class="grid gap-1.5">
                 {named.filter((p) => first(p) === l).map((p) => (
-                  <li><a href={`/people/${p.id}`} class="inline-flex min-h-6 items-center text-(length:--step-0) text-ink no-underline hover:underline">{p.name}</a> <span class="text-(length:--step--1) text-muted">{p.years}</span></li>
+                  <li><a href={`/people/${p.id}`} class="inline-flex min-h-6 items-center text-(length:--step-0) text-ink no-underline hover:underline">{p.name}</a> <span class="text-(length:--step--1) text-muted">{p.years}</span> <You id={p.id} /></li>
                 ))}
               </ul>
             </div>

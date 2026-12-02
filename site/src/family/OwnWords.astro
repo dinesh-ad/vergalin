@@ -1,0 +1,16 @@
+---
+// A person page's own words: "your" on the viewer's own page, hidden until the host picks, and "their" for everyone
+// else, marked data-not-for-viewer with the one person the host leaves it out for
+// (docs/decisions/2026-12-02-every-relative-sees-the-tree-from-their-own-place.md). Only the living are viewers.
+import { viewers } from "./model";
+
+interface Props {
+  id: string;
+  theirs: string;
+  yours: string;
+}
+
+const { id, theirs, yours } = Astro.props;
+---
+
+{viewers.includes(id) ? <><span data-not-for-viewer={id}>{theirs}</span><span data-for-viewer={id} hidden>{yours}</span></> : theirs}

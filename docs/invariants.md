@@ -50,7 +50,7 @@ This file starts with family mode's tree (2026-11-30); the older rules are in CO
 ## Person pages and Everyone
 
 - Every person has a page at `/people/<id>` (`::test_every_person_has_a_page_and_public_mode_has_none`).
-- A person page has a breadcrumb, "Back to <creator>" except on the creator's own, "See in the tree" and Everyone;
+- A person page has a breadcrumb, "Back to <creator>" (for someone not linked) except on the creator's own, "See in the tree" and Everyone;
   then parents, the couple, children, and brothers and sisters (`::test_a_person_page_has_a_breadcrumb_and_the_ways_on`,
   `::test_a_person_page_shows_parents_couple_children_and_siblings`).
 - "In numbers" shows Children, Grandchildren, and Brothers and sisters, each only when not zero, and an empty
@@ -109,7 +109,7 @@ The design, its sources and its numbers: the second addendum of
 - Name links and branch controls are 44 px tall on phones and at least 24 px elsewhere
   (`::test_name_links_and_branch_controls_are_big_enough_to_tap`; the browser measurement is in the record).
 - The sign-in pages name the creator, never the keeper (`::test_the_sign_in_pages_name_the_creator`).
-- A person page says how the person relates to the creator, by blood, through the creator's partner, or as a partner,
+- To someone not linked to a person in the tree, a person page says how the person relates to the creator, by blood, through the creator's partner, or as a partner,
   and says nothing where nothing can be worked out (`::test_a_person_page_says_how_they_relate_to_the_creator`,
   `::test_no_relation_line_where_none_can_be_worked_out`).
 - A person without a partner has no "On their own" heading
@@ -131,6 +131,35 @@ The design, its sources and its numbers: [docs/decisions/2026-12-02-genealogy-cr
   `::test_the_home_preview_tells_gender_by_hidden_words_in_the_page_s_language`).
 - The couple sign is two locked hearts, decoration beside a couple and an image named once in the key
   (`test_build_settings.py::test_the_couple_sign_is_two_locked_hearts`).
+
+## Every relative's own place (family mode)
+
+The design, the markup and its numbers: [docs/decisions/2026-12-02-every-relative-sees-the-tree-from-their-own-place.md](decisions/2026-12-02-every-relative-sees-the-tree-from-their-own-place.md).
+The tests are `tests/test_family_viewers.py`'s.
+
+- Everyone's line to every viewer is the hand-written table's, `tests/fixtures/tree/viewers-kinship.txt`
+  (`::test_every_pair_reads_as_the_hand_written_table_says`), each with its inverse where both have a line
+  (`::test_each_relation_has_its_inverse`); of two routes, the fewest partner links
+  (`::test_of_two_ways_the_one_with_the_fewest_partner_links_is_said`).
+- A line has at most three possessive steps and two partner links; past that it reads by family, and a viewer's own
+  family is never named to them (`::test_a_line_has_at_most_two_partner_links_and_three_possessive_steps`).
+- No viewpoint holds a role word, grandson, granddaughter or "-in-law"
+  (`::test_no_viewpoint_holds_a_role_word_or_in_law`).
+- The creator's lines and links are as they were before viewers, byte for byte: `tests/fixtures/tree/creator-view.json`
+  (`::test_the_creators_lines_and_links_are_mains_byte_for_byte`).
+- A viewer's element is hidden in the build and the creator's view is not
+  (`::test_every_viewers_element_is_hidden_and_the_creators_version_is_not`); words not for one viewer are shown and
+  followed by theirs (`::test_words_not_for_a_viewer_are_shown_and_have_their_own_version`); no marked element is
+  inside another (`::test_no_marked_element_is_inside_another`).
+- Only the living are viewers (`::test_only_the_living_are_viewers`); the sign-in pages, the privacy pages and the 404
+  hold no mark (`::test_pages_outside_the_tree_hold_no_mark`).
+- "You" is on the viewer's own cards only (`::test_the_viewer_is_marked_you_on_their_own_cards_only`), the ways on lead
+  to them (`::test_the_ways_on_lead_to_the_viewer`), the home and tree pages welcome them, in the hero on the home page
+  (`::test_the_tree_and_home_pages_welcome_the_viewer`), and only their own page says "your"
+  (`::test_the_viewers_own_page_speaks_to_them_and_others_pages_do_not`).
+- Viewers' elements stay within a cap of bytes a viewer (`::test_each_viewers_elements_stay_small`), use only their
+  page's stylesheets (`::test_every_class_on_a_marked_element_is_in_its_pages_stylesheets`), and the home page loads
+  only the site's own (`::test_the_home_page_still_loads_only_the_sites_own_stylesheet`).
 
 ## Space, light and dark, and the switch
 

@@ -1,0 +1,17 @@
+---
+// A way back to whoever is looking: "<words> <creator>" for someone not linked, and "<words> you" for each viewer,
+// hidden until the host picks (docs/decisions/2026-12-02-every-relative-sees-the-tree-from-their-own-place.md). A
+// person's own page has none to themselves.
+import { creator, viewers } from "./model";
+
+interface Props {
+  words: "Back to" | "Start from";
+  class: string;
+  own?: string; // the person whose page this is
+}
+
+const { words, class: className, own } = Astro.props;
+---
+
+{creator && creator.id !== own && <a href={`/people/${creator.id}`} class={className} data-for-viewer="">{words} {creator.name}</a>}
+{viewers.filter((v) => v !== own).map((v) => <a href={`/people/${v}`} class={className} data-for-viewer={v} hidden>{words} you</a>)}

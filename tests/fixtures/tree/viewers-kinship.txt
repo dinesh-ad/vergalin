@@ -1,0 +1,1089 @@
+# Who everyone is to each living person in viewers.json, written by hand from the drawn tree, never from the code.
+# [viewer], then "what they are to the viewer: ids"; the page says "Your <that>". Past three possessive steps it says
+# the "Family by partnership" line as it is. The viewer's own page says "This is you".
+[a03]
+partner: b03
+father: a01
+mother: a02
+sister: a04
+sibling: a06
+brother: a07
+sister's partner: a05
+brother's partner: a08
+child: a09 a11
+child's partner: a10 a12
+nephew: a13 a16
+niece: a15
+nephew's partner: a14
+grandchild: a17 a18 a19
+grandnephew: a20
+grandniece: a22
+grandnephew's partner: a21
+sibling's great-grandchild: a23
+partner's father: b01
+partner's mother: b02
+partner's brother: b04
+partner's sister: b06
+partner's brother's partner: b05
+partner's sister's partner: b07
+partner's nephew: b08
+partner's niece: b09 b10
+partner's nephew's partner: c04
+partner's grandnephew: b11
+Family by partnership, through Example Rowan's family: c01 c02 c03 c06 c07 c09 c11 c10 c05 c08
+sibling's partner: a24
+[a04]
+partner: a05
+father: a01
+mother: a02
+brother: a03 a07
+sibling: a06
+brother's partner: b03 a08
+child: a13 a15
+child's partner: a14
+nephew: a09 a16
+niece: a11
+nephew's partner: a10
+niece's partner: a12
+grandchild: a20 a22
+grandchild's partner: a21
+great-grandchild: a23
+grandniece: a17 a19
+grandnephew: a18
+brother's partner's father: b01
+brother's partner's mother: b02
+brother's partner's brother: b04
+brother's partner's sister: b06
+Family by partnership, through Example Maple's family: b05 b07 c04
+brother's partner's nephew: b08
+brother's partner's niece: b09 b10
+brother's partner's grandnephew: b11
+Family by partnership, through Example Rowan's family: c01 c02 c03 c06 c07 c09 c11 c10 c05 c08
+sibling's partner: a24
+[a05]
+partner: a04
+child: a13 a15
+child's partner: a14
+grandchild: a20 a22
+grandchild's partner: a21
+great-grandchild: a23
+partner's father: a01
+partner's mother: a02
+partner's brother: a03 a07
+partner's sibling: a06
+partner's brother's partner: b03 a08
+partner's nephew: a09 a16
+partner's niece: a11
+partner's nephew's partner: a10
+partner's niece's partner: a12
+partner's grandniece: a17 a19
+partner's grandnephew: a18
+Family by partnership, through Example Maple's family: b01 b02 b04 b06 b05 b07 b08 b09 b10 c04 b11
+Family by partnership, through Example Rowan's family: c01 c02 c03 c06 c07 c09 c11 c10 c05 c08
+partner's sibling's partner: a24
+[a06]
+father: a01
+mother: a02
+brother: a03 a07
+sister: a04
+brother's partner: b03 a08
+sister's partner: a05
+nephew: a09 a13 a16
+niece: a11 a15
+nephew's partner: a10 a14
+niece's partner: a12
+grandnephew: a18 a20
+grandniece: a17 a19 a22
+grandnephew's partner: a21
+sibling's great-grandchild: a23
+brother's partner's father: b01
+brother's partner's mother: b02
+brother's partner's brother: b04
+brother's partner's sister: b06
+Family by partnership, through Example Maple's family: b05 b07 c04
+brother's partner's nephew: b08
+brother's partner's niece: b09 b10
+brother's partner's grandnephew: b11
+Family by partnership, through Example Rowan's family: c01 c02 c03 c06 c07 c09 c11 c10 c05 c08
+partner: a24
+[a07]
+partner: a08
+child: a16
+father: a01
+mother: a02
+brother: a03
+sister: a04
+sibling: a06
+brother's partner: b03
+sister's partner: a05
+nephew: a09 a13
+niece: a11 a15
+nephew's partner: a10 a14
+niece's partner: a12
+grandnephew: a18 a20
+grandniece: a17 a19 a22
+grandnephew's partner: a21
+sibling's great-grandchild: a23
+brother's partner's father: b01
+brother's partner's mother: b02
+brother's partner's brother: b04
+brother's partner's sister: b06
+Family by partnership, through Example Maple's family: b05 b07 c04
+brother's partner's nephew: b08
+brother's partner's niece: b09 b10
+brother's partner's grandnephew: b11
+Family by partnership, through Example Rowan's family: c01 c02 c03 c06 c07 c09 c11 c10 c05 c08
+sibling's partner: a24
+[a08]
+partner: a07
+child: a16
+partner's father: a01
+partner's mother: a02
+partner's brother: a03
+partner's sister: a04
+partner's sibling: a06
+partner's brother's partner: b03
+partner's sister's partner: a05
+partner's nephew: a09 a13
+partner's niece: a11 a15
+partner's nephew's partner: a10 a14
+partner's niece's partner: a12
+partner's grandnephew: a18 a20
+partner's grandniece: a17 a19 a22
+partner's grandnephew's partner: a21
+partner's sibling's great-grandchild: a23
+Family by partnership, through Example Maple's family: b01 b02 b04 b06 b05 b07 b08 b09 b10 c04 b11
+Family by partnership, through Example Rowan's family: c01 c02 c03 c06 c07 c09 c11 c10 c05 c08
+partner's sibling's partner: a24
+[a09]
+partner: a10
+father: a03
+mother: b03
+grandfather: a01 b01
+grandmother: a02 b02
+sister: a11
+sister's partner: a12
+child: a17 a18
+niece: a19
+aunt: a04 b06
+uncle: a07 b04
+parent's sibling: a06
+aunt's partner: a05 b07
+uncle's partner: a08 b05
+cousin: a13 a15 a16 b08 b09 b10
+cousin's partner: a14 c04
+cousin once removed: a20 a22 b11
+cousin once removed's partner: a21
+cousin twice removed: a23
+cousin's partner's father: c01
+cousin's partner's mother: c02
+cousin's partner's brother: c03
+cousin's partner's sister: c06
+cousin's partner's niece: c07
+cousin's partner's nephew: c09 c11
+cousin's partner's grandniece: c10
+Family by partnership, through Example Rowan's family: c05 c08
+parent's sibling's partner: a24
+[a10]
+partner: a09
+child: a17 a18
+partner's father: a03
+partner's mother: b03
+partner's grandfather: a01 b01
+partner's grandmother: a02 b02
+partner's sister: a11
+partner's sister's partner: a12
+partner's niece: a19
+partner's aunt: a04 b06
+partner's uncle: a07 b04
+partner's parent's sibling: a06
+partner's aunt's partner: a05 b07
+partner's uncle's partner: a08 b05
+partner's cousin: a13 a15 a16 b08 b09 b10
+partner's cousin's partner: a14 c04
+partner's cousin once removed: a20 a22 b11
+partner's cousin once removed's partner: a21
+partner's cousin twice removed: a23
+Family by partnership, through Example Rowan's family: c01 c02 c03 c06 c07 c09 c11 c10 c05 c08
+Family by partnership, in your family: a24
+[a11]
+partner: a12
+father: a03
+mother: b03
+grandfather: a01 b01
+grandmother: a02 b02
+brother: a09
+brother's partner: a10
+child: a19
+niece: a17
+nephew: a18
+aunt: a04 b06
+uncle: a07 b04
+parent's sibling: a06
+aunt's partner: a05 b07
+uncle's partner: a08 b05
+cousin: a13 a15 a16 b08 b09 b10
+cousin's partner: a14 c04
+cousin once removed: a20 a22 b11
+cousin once removed's partner: a21
+cousin twice removed: a23
+cousin's partner's father: c01
+cousin's partner's mother: c02
+cousin's partner's brother: c03
+cousin's partner's sister: c06
+cousin's partner's niece: c07
+cousin's partner's nephew: c09 c11
+cousin's partner's grandniece: c10
+Family by partnership, through Example Rowan's family: c05 c08
+parent's sibling's partner: a24
+[a12]
+partner: a11
+child: a19
+partner's father: a03
+partner's mother: b03
+partner's grandfather: a01 b01
+partner's grandmother: a02 b02
+partner's brother: a09
+partner's brother's partner: a10
+partner's niece: a17
+partner's nephew: a18
+partner's aunt: a04 b06
+partner's uncle: a07 b04
+partner's parent's sibling: a06
+partner's aunt's partner: a05 b07
+partner's uncle's partner: a08 b05
+partner's cousin: a13 a15 a16 b08 b09 b10
+partner's cousin's partner: a14 c04
+partner's cousin once removed: a20 a22 b11
+partner's cousin once removed's partner: a21
+partner's cousin twice removed: a23
+Family by partnership, through Example Rowan's family: c01 c02 c03 c06 c07 c09 c11 c10 c05 c08
+Family by partnership, in your family: a24
+[a13]
+partner: a14
+father: a05
+mother: a04
+sister: a15
+grandfather: a01
+grandmother: a02
+uncle: a03 a07
+parent's sibling: a06
+uncle's partner: b03 a08
+cousin: a09 a11 a16
+cousin's partner: a10 a12
+cousin once removed: a17 a18 a19
+child: a20 a22
+child's partner: a21
+grandchild: a23
+uncle's partner's father: b01
+uncle's partner's mother: b02
+uncle's partner's brother: b04
+uncle's partner's sister: b06
+Family by partnership, through Example Maple's family: b05 b07 c04
+uncle's partner's nephew: b08
+uncle's partner's niece: b09 b10
+uncle's partner's grandnephew: b11
+Family by partnership, through Example Rowan's family: c01 c02 c03 c06 c07 c09 c11 c10 c05 c08
+parent's sibling's partner: a24
+[a14]
+partner: a13
+child: a20 a22
+child's partner: a21
+grandchild: a23
+partner's father: a05
+partner's mother: a04
+partner's sister: a15
+partner's grandfather: a01
+partner's grandmother: a02
+partner's uncle: a03 a07
+partner's parent's sibling: a06
+partner's uncle's partner: b03 a08
+partner's cousin: a09 a11 a16
+partner's cousin's partner: a10 a12
+partner's cousin once removed: a17 a18 a19
+Family by partnership, through Example Maple's family: b01 b02 b04 b06 b05 b07 b08 b09 b10 c04 b11
+Family by partnership, through Example Rowan's family: c01 c02 c03 c06 c07 c09 c11 c10 c05 c08
+Family by partnership, in your family: a24
+[a15]
+father: a05
+mother: a04
+brother: a13
+brother's partner: a14
+grandfather: a01
+grandmother: a02
+uncle: a03 a07
+parent's sibling: a06
+uncle's partner: b03 a08
+cousin: a09 a11 a16
+cousin's partner: a10 a12
+cousin once removed: a17 a18 a19
+nephew: a20
+niece: a22
+nephew's partner: a21
+sibling's grandchild: a23
+uncle's partner's father: b01
+uncle's partner's mother: b02
+uncle's partner's brother: b04
+uncle's partner's sister: b06
+Family by partnership, through Example Maple's family: b05 b07 c04
+uncle's partner's nephew: b08
+uncle's partner's niece: b09 b10
+uncle's partner's grandnephew: b11
+Family by partnership, through Example Rowan's family: c01 c02 c03 c06 c07 c09 c11 c10 c05 c08
+parent's sibling's partner: a24
+[a16]
+father: a07
+parent: a08
+grandfather: a01
+grandmother: a02
+uncle: a03
+aunt: a04
+parent's sibling: a06
+uncle's partner: b03
+aunt's partner: a05
+cousin: a09 a11 a13 a15
+cousin's partner: a10 a12 a14
+cousin once removed: a17 a18 a19 a20 a22
+cousin once removed's partner: a21
+cousin twice removed: a23
+uncle's partner's father: b01
+uncle's partner's mother: b02
+uncle's partner's brother: b04
+uncle's partner's sister: b06
+Family by partnership, through Example Maple's family: b05 b07 c04
+uncle's partner's nephew: b08
+uncle's partner's niece: b09 b10
+uncle's partner's grandnephew: b11
+Family by partnership, through Example Rowan's family: c01 c02 c03 c06 c07 c09 c11 c10 c05 c08
+parent's sibling's partner: a24
+[a17]
+father: a09
+mother: a10
+brother: a18
+grandfather: a03
+grandmother: b03
+great-grandfather: a01 b01
+great-grandmother: a02 b02
+aunt: a11
+aunt's partner: a12
+cousin: a19
+great-aunt: a04 b06
+great-uncle: a07 b04
+grandparent's sibling: a06
+great-aunt's partner: a05 b07
+great-uncle's partner: a08 b05
+cousin once removed: a13 a15 a16 b08 b09 b10
+cousin once removed's partner: a14 c04
+second cousin: a20 a22 b11
+second cousin's partner: a21
+second cousin once removed: a23
+cousin once removed's partner's father: c01
+cousin once removed's partner's mother: c02
+cousin once removed's partner's brother: c03
+cousin once removed's partner's sister: c06
+cousin once removed's partner's niece: c07
+cousin once removed's partner's nephew: c09 c11
+cousin once removed's partner's grandniece: c10
+Family by partnership, through Example Rowan's family: c05 c08
+grandparent's sibling's partner: a24
+[a18]
+father: a09
+mother: a10
+sister: a17
+grandfather: a03
+grandmother: b03
+great-grandfather: a01 b01
+great-grandmother: a02 b02
+aunt: a11
+aunt's partner: a12
+cousin: a19
+great-aunt: a04 b06
+great-uncle: a07 b04
+grandparent's sibling: a06
+great-aunt's partner: a05 b07
+great-uncle's partner: a08 b05
+cousin once removed: a13 a15 a16 b08 b09 b10
+cousin once removed's partner: a14 c04
+second cousin: a20 a22 b11
+second cousin's partner: a21
+second cousin once removed: a23
+cousin once removed's partner's father: c01
+cousin once removed's partner's mother: c02
+cousin once removed's partner's brother: c03
+cousin once removed's partner's sister: c06
+cousin once removed's partner's niece: c07
+cousin once removed's partner's nephew: c09 c11
+cousin once removed's partner's grandniece: c10
+Family by partnership, through Example Rowan's family: c05 c08
+grandparent's sibling's partner: a24
+[a19]
+father: a12
+mother: a11
+grandfather: a03
+grandmother: b03
+great-grandfather: a01 b01
+great-grandmother: a02 b02
+uncle: a09
+uncle's partner: a10
+cousin: a17 a18
+great-aunt: a04 b06
+great-uncle: a07 b04
+grandparent's sibling: a06
+great-aunt's partner: a05 b07
+great-uncle's partner: a08 b05
+cousin once removed: a13 a15 a16 b08 b09 b10
+cousin once removed's partner: a14 c04
+second cousin: a20 a22 b11
+second cousin's partner: a21
+second cousin once removed: a23
+cousin once removed's partner's father: c01
+cousin once removed's partner's mother: c02
+cousin once removed's partner's brother: c03
+cousin once removed's partner's sister: c06
+cousin once removed's partner's niece: c07
+cousin once removed's partner's nephew: c09 c11
+cousin once removed's partner's grandniece: c10
+Family by partnership, through Example Rowan's family: c05 c08
+grandparent's sibling's partner: a24
+[a20]
+partner: a21
+child: a23
+father: a13
+mother: a14
+sister: a22
+grandfather: a05
+grandmother: a04
+great-grandfather: a01
+great-grandmother: a02
+aunt: a15
+great-uncle: a03 a07
+grandparent's sibling: a06
+great-uncle's partner: b03 a08
+cousin once removed: a09 a11 a16
+cousin once removed's partner: a10 a12
+second cousin: a17 a18 a19
+great-uncle's partner's father: b01
+great-uncle's partner's mother: b02
+great-uncle's partner's brother: b04
+great-uncle's partner's sister: b06
+Family by partnership, through Example Maple's family: b05 b07 c04
+great-uncle's partner's nephew: b08
+great-uncle's partner's niece: b09 b10
+great-uncle's partner's grandnephew: b11
+Family by partnership, through Example Rowan's family: c01 c02 c03 c06 c07 c09 c11 c10 c05 c08
+grandparent's sibling's partner: a24
+[a21]
+partner: a20
+child: a23
+partner's father: a13
+partner's mother: a14
+partner's sister: a22
+partner's grandfather: a05
+partner's grandmother: a04
+partner's great-grandfather: a01
+partner's great-grandmother: a02
+partner's aunt: a15
+partner's great-uncle: a03 a07
+partner's grandparent's sibling: a06
+partner's great-uncle's partner: b03 a08
+partner's cousin once removed: a09 a11 a16
+partner's cousin once removed's partner: a10 a12
+partner's second cousin: a17 a18 a19
+Family by partnership, through Example Maple's family: b01 b02 b04 b06 b05 b07 b08 b09 b10 c04 b11
+Family by partnership, through Example Rowan's family: c01 c02 c03 c06 c07 c09 c11 c10 c05 c08
+Family by partnership, in your family: a24
+[a22]
+father: a13
+mother: a14
+brother: a20
+brother's partner: a21
+sibling's child: a23
+grandfather: a05
+grandmother: a04
+great-grandfather: a01
+great-grandmother: a02
+aunt: a15
+great-uncle: a03 a07
+grandparent's sibling: a06
+great-uncle's partner: b03 a08
+cousin once removed: a09 a11 a16
+cousin once removed's partner: a10 a12
+second cousin: a17 a18 a19
+great-uncle's partner's father: b01
+great-uncle's partner's mother: b02
+great-uncle's partner's brother: b04
+great-uncle's partner's sister: b06
+Family by partnership, through Example Maple's family: b05 b07 c04
+great-uncle's partner's nephew: b08
+great-uncle's partner's niece: b09 b10
+great-uncle's partner's grandnephew: b11
+Family by partnership, through Example Rowan's family: c01 c02 c03 c06 c07 c09 c11 c10 c05 c08
+grandparent's sibling's partner: a24
+[a23]
+father: a20
+mother: a21
+grandfather: a13
+grandmother: a14
+great-grandfather: a05
+great-grandmother: a04
+great-great-grandfather: a01
+great-great-grandmother: a02
+aunt: a22
+great-aunt: a15
+great-great-uncle: a03 a07
+great-grandparent's sibling: a06
+great-great-uncle's partner: b03 a08
+cousin twice removed: a09 a11 a16
+cousin twice removed's partner: a10 a12
+second cousin once removed: a17 a18 a19
+great-great-uncle's partner's father: b01
+great-great-uncle's partner's mother: b02
+great-great-uncle's partner's brother: b04
+great-great-uncle's partner's sister: b06
+Family by partnership, through Example Maple's family: b05 b07 c04
+great-great-uncle's partner's nephew: b08
+great-great-uncle's partner's niece: b09 b10
+great-great-uncle's partner's grandnephew: b11
+Family by partnership, through Example Rowan's family: c01 c02 c03 c06 c07 c09 c11 c10 c05 c08
+great-grandparent's sibling's partner: a24
+[a24]
+partner: a06
+partner's father: a01
+partner's mother: a02
+partner's brother: a03 a07
+partner's sister: a04
+partner's brother's partner: b03 a08
+partner's sister's partner: a05
+partner's nephew: a09 a13 a16
+partner's niece: a11 a15
+partner's nephew's partner: a10 a14
+partner's niece's partner: a12
+partner's grandnephew: a18 a20
+partner's grandniece: a17 a19 a22
+partner's grandnephew's partner: a21
+partner's sibling's great-grandchild: a23
+Family by partnership, through Example Maple's family: b01 b02 b04 b06 b05 b07 b08 b09 b10 c04 b11
+Family by partnership, through Example Rowan's family: c01 c02 c03 c06 c07 c09 c11 c10 c05 c08
+[b01]
+partner: b02
+child: b03 b04 b06
+child's partner: a03 b05 b07
+grandchild: a09 a11 b08 b09 b10
+grandchild's partner: a10 a12 c04
+great-grandchild: a17 a18 a19 b11
+child's partner's father: a01
+child's partner's mother: a02
+child's partner's sister: a04
+child's partner's sibling: a06
+child's partner's brother: a07
+child's partner's nephew: a13 a16
+child's partner's niece: a15
+child's partner's grandnephew: a20
+child's partner's grandniece: a22
+Family by partnership, through Example Oak's family: a23 a05 a08 a14 a21 a24
+grandchild's partner's father: c01
+grandchild's partner's mother: c02
+grandchild's partner's brother: c03
+grandchild's partner's sister: c06
+grandchild's partner's niece: c07
+grandchild's partner's nephew: c09 c11
+grandchild's partner's grandniece: c10
+Family by partnership, through Example Rowan's family: c05 c08
+[b02]
+partner: b01
+child: b03 b04 b06
+child's partner: a03 b05 b07
+grandchild: a09 a11 b08 b09 b10
+grandchild's partner: a10 a12 c04
+great-grandchild: a17 a18 a19 b11
+child's partner's father: a01
+child's partner's mother: a02
+child's partner's sister: a04
+child's partner's sibling: a06
+child's partner's brother: a07
+child's partner's nephew: a13 a16
+child's partner's niece: a15
+child's partner's grandnephew: a20
+child's partner's grandniece: a22
+Family by partnership, through Example Oak's family: a23 a05 a08 a14 a21 a24
+grandchild's partner's father: c01
+grandchild's partner's mother: c02
+grandchild's partner's brother: c03
+grandchild's partner's sister: c06
+grandchild's partner's niece: c07
+grandchild's partner's nephew: c09 c11
+grandchild's partner's grandniece: c10
+Family by partnership, through Example Rowan's family: c05 c08
+[b03]
+partner: a03
+father: b01
+mother: b02
+brother: b04
+sister: b06
+brother's partner: b05
+sister's partner: b07
+child: a09 a11
+child's partner: a10 a12
+grandchild: a17 a18 a19
+nephew: b08
+niece: b09 b10
+nephew's partner: c04
+grandnephew: b11
+partner's father: a01
+partner's mother: a02
+partner's sister: a04
+partner's sibling: a06
+partner's brother: a07
+partner's nephew: a13 a16
+partner's niece: a15
+partner's grandnephew: a20
+partner's grandniece: a22
+partner's sibling's great-grandchild: a23
+partner's sister's partner: a05
+partner's brother's partner: a08
+partner's nephew's partner: a14
+partner's grandnephew's partner: a21
+nephew's partner's father: c01
+nephew's partner's mother: c02
+nephew's partner's brother: c03
+nephew's partner's sister: c06
+nephew's partner's niece: c07
+nephew's partner's nephew: c09 c11
+nephew's partner's grandniece: c10
+Family by partnership, through Example Rowan's family: c05 c08
+partner's sibling's partner: a24
+[b04]
+partner: b05
+father: b01
+mother: b02
+sister: b03 b06
+sister's partner: a03 b07
+child: b08 b09
+child's partner: c04
+grandchild: b11
+nephew: a09
+niece: a11 b10
+nephew's partner: a10
+niece's partner: a12
+grandniece: a17 a19
+grandnephew: a18
+sister's partner's father: a01
+sister's partner's mother: a02
+sister's partner's sister: a04
+sister's partner's sibling: a06
+sister's partner's brother: a07
+sister's partner's nephew: a13 a16
+sister's partner's niece: a15
+sister's partner's grandnephew: a20
+sister's partner's grandniece: a22
+Family by partnership, through Example Oak's family: a23 a05 a08 a14 a21 a24
+child's partner's father: c01
+child's partner's mother: c02
+child's partner's brother: c03
+child's partner's sister: c06
+child's partner's niece: c07
+child's partner's nephew: c09 c11
+child's partner's grandniece: c10
+Family by partnership, through Example Rowan's family: c05 c08
+[b05]
+partner: b04
+child: b08 b09
+child's partner: c04
+grandchild: b11
+partner's father: b01
+partner's mother: b02
+partner's sister: b03 b06
+partner's sister's partner: a03 b07
+partner's nephew: a09
+partner's niece: a11 b10
+partner's nephew's partner: a10
+partner's niece's partner: a12
+partner's grandniece: a17 a19
+partner's grandnephew: a18
+Family by partnership, through Example Oak's family: a01 a02 a04 a06 a07 a13 a16 a15 a20 a22 a23 a05 a08 a14 a21 a24
+child's partner's father: c01
+child's partner's mother: c02
+child's partner's brother: c03
+child's partner's sister: c06
+child's partner's niece: c07
+child's partner's nephew: c09 c11
+child's partner's grandniece: c10
+Family by partnership, through Example Rowan's family: c05 c08
+[b06]
+partner: b07
+father: b01
+mother: b02
+sister: b03
+brother: b04
+sister's partner: a03
+brother's partner: b05
+child: b10
+nephew: a09 b08
+niece: a11 b09
+nephew's partner: a10 c04
+niece's partner: a12
+grandniece: a17 a19
+grandnephew: a18 b11
+sister's partner's father: a01
+sister's partner's mother: a02
+sister's partner's sister: a04
+sister's partner's sibling: a06
+sister's partner's brother: a07
+sister's partner's nephew: a13 a16
+sister's partner's niece: a15
+sister's partner's grandnephew: a20
+sister's partner's grandniece: a22
+Family by partnership, through Example Oak's family: a23 a05 a08 a14 a21 a24
+nephew's partner's father: c01
+nephew's partner's mother: c02
+nephew's partner's brother: c03
+nephew's partner's sister: c06
+nephew's partner's niece: c07
+nephew's partner's nephew: c09 c11
+nephew's partner's grandniece: c10
+Family by partnership, through Example Rowan's family: c05 c08
+[b07]
+partner: b06
+child: b10
+partner's father: b01
+partner's mother: b02
+partner's sister: b03
+partner's brother: b04
+partner's sister's partner: a03
+partner's brother's partner: b05
+partner's nephew: a09 b08
+partner's niece: a11 b09
+partner's nephew's partner: a10 c04
+partner's niece's partner: a12
+partner's grandniece: a17 a19
+partner's grandnephew: a18 b11
+Family by partnership, through Example Oak's family: a01 a02 a04 a06 a07 a13 a16 a15 a20 a22 a23 a05 a08 a14 a21 a24
+Family by partnership, through Example Rowan's family: c01 c02 c03 c06 c07 c09 c11 c10 c05 c08
+[b08]
+partner: c04
+child: b11
+father: b04
+mother: b05
+sister: b09
+grandfather: b01
+grandmother: b02
+aunt: b03 b06
+aunt's partner: a03 b07
+cousin: a09 a11 b10
+cousin's partner: a10 a12
+cousin once removed: a17 a18 a19
+aunt's partner's father: a01
+aunt's partner's mother: a02
+aunt's partner's sister: a04
+aunt's partner's sibling: a06
+aunt's partner's brother: a07
+aunt's partner's nephew: a13 a16
+aunt's partner's niece: a15
+aunt's partner's grandnephew: a20
+aunt's partner's grandniece: a22
+Family by partnership, through Example Oak's family: a23 a05 a08 a14 a21 a24
+partner's father: c01
+partner's mother: c02
+partner's brother: c03
+partner's sister: c06
+partner's niece: c07
+partner's nephew: c09 c11
+partner's grandniece: c10
+partner's brother's partner: c05
+partner's niece's partner: c08
+[b09]
+father: b04
+mother: b05
+brother: b08
+brother's partner: c04
+nephew: b11
+grandfather: b01
+grandmother: b02
+aunt: b03 b06
+aunt's partner: a03 b07
+cousin: a09 a11 b10
+cousin's partner: a10 a12
+cousin once removed: a17 a18 a19
+aunt's partner's father: a01
+aunt's partner's mother: a02
+aunt's partner's sister: a04
+aunt's partner's sibling: a06
+aunt's partner's brother: a07
+aunt's partner's nephew: a13 a16
+aunt's partner's niece: a15
+aunt's partner's grandnephew: a20
+aunt's partner's grandniece: a22
+Family by partnership, through Example Oak's family: a23 a05 a08 a14 a21 a24
+brother's partner's father: c01
+brother's partner's mother: c02
+brother's partner's brother: c03
+brother's partner's sister: c06
+brother's partner's niece: c07
+brother's partner's nephew: c09 c11
+brother's partner's grandniece: c10
+Family by partnership, through Example Rowan's family: c05 c08
+[b10]
+father: b07
+mother: b06
+grandfather: b01
+grandmother: b02
+aunt: b03
+uncle: b04
+aunt's partner: a03
+uncle's partner: b05
+cousin: a09 a11 b08 b09
+cousin's partner: a10 a12 c04
+cousin once removed: a17 a18 a19 b11
+aunt's partner's father: a01
+aunt's partner's mother: a02
+aunt's partner's sister: a04
+aunt's partner's sibling: a06
+aunt's partner's brother: a07
+aunt's partner's nephew: a13 a16
+aunt's partner's niece: a15
+aunt's partner's grandnephew: a20
+aunt's partner's grandniece: a22
+Family by partnership, through Example Oak's family: a23 a05 a08 a14 a21 a24
+cousin's partner's father: c01
+cousin's partner's mother: c02
+cousin's partner's brother: c03
+cousin's partner's sister: c06
+cousin's partner's niece: c07
+cousin's partner's nephew: c09 c11
+cousin's partner's grandniece: c10
+Family by partnership, through Example Rowan's family: c05 c08
+[b11]
+father: b08
+mother: c04
+grandfather: b04 c01
+grandmother: b05 c02
+great-grandfather: b01
+great-grandmother: b02
+aunt: b09 c06
+uncle: c03
+uncle's partner: c05
+great-aunt: b03 b06
+great-aunt's partner: a03 b07
+cousin: c07 c09 c11
+cousin's partner: c08
+cousin once removed: a09 a11 b10 c10
+cousin once removed's partner: a10 a12
+second cousin: a17 a18 a19
+great-aunt's partner's father: a01
+great-aunt's partner's mother: a02
+great-aunt's partner's sister: a04
+great-aunt's partner's sibling: a06
+great-aunt's partner's brother: a07
+great-aunt's partner's nephew: a13 a16
+great-aunt's partner's niece: a15
+great-aunt's partner's grandnephew: a20
+great-aunt's partner's grandniece: a22
+Family by partnership, through Example Oak's family: a23 a05 a08 a14 a21 a24
+[c01]
+partner: c02
+child: c03 c04 c06
+child's partner: c05 b08
+grandchild: c07 c09 b11 c11
+grandchild's partner: c08
+great-grandchild: c10
+child's partner's father: b04
+child's partner's mother: b05
+child's partner's sister: b09
+child's partner's grandfather: b01
+child's partner's grandmother: b02
+child's partner's aunt: b03 b06
+child's partner's cousin: b10 a09 a11
+child's partner's cousin once removed: a17 a18 a19
+Family by partnership, through Example Oak's family: a03 a10 a12 a01 a02 a04 a06 a07 a13 a16 a15 a20 a22 a23 a05 a08 a14 a21 a24
+Family by partnership, through Example Maple's family: b07
+[c02]
+partner: c01
+child: c03 c04 c06
+child's partner: c05 b08
+grandchild: c07 c09 b11 c11
+grandchild's partner: c08
+great-grandchild: c10
+child's partner's father: b04
+child's partner's mother: b05
+child's partner's sister: b09
+child's partner's grandfather: b01
+child's partner's grandmother: b02
+child's partner's aunt: b03 b06
+child's partner's cousin: b10 a09 a11
+child's partner's cousin once removed: a17 a18 a19
+Family by partnership, through Example Oak's family: a03 a10 a12 a01 a02 a04 a06 a07 a13 a16 a15 a20 a22 a23 a05 a08 a14 a21 a24
+Family by partnership, through Example Maple's family: b07
+[c03]
+partner: c05
+father: c01
+mother: c02
+sister: c04 c06
+sister's partner: b08
+child: c07 c09
+child's partner: c08
+grandchild: c10
+nephew: b11 c11
+sister's partner's father: b04
+sister's partner's mother: b05
+sister's partner's sister: b09
+sister's partner's grandfather: b01
+sister's partner's grandmother: b02
+sister's partner's aunt: b03 b06
+sister's partner's cousin: b10 a09 a11
+sister's partner's cousin once removed: a17 a18 a19
+Family by partnership, through Example Oak's family: a03 a10 a12 a01 a02 a04 a06 a07 a13 a16 a15 a20 a22 a23 a05 a08 a14 a21 a24
+Family by partnership, through Example Maple's family: b07
+[c04]
+partner: b08
+child: b11
+father: c01
+mother: c02
+brother: c03
+sister: c06
+brother's partner: c05
+niece: c07
+nephew: c09 c11
+niece's partner: c08
+grandniece: c10
+partner's father: b04
+partner's mother: b05
+partner's sister: b09
+partner's grandfather: b01
+partner's grandmother: b02
+partner's aunt: b03 b06
+partner's cousin: b10 a09 a11
+partner's cousin once removed: a17 a18 a19
+partner's aunt's partner: a03 b07
+partner's cousin's partner: a10 a12
+Family by partnership, through Example Oak's family: a01 a02 a04 a06 a07 a13 a16 a15 a20 a22 a23 a05 a08 a14 a21 a24
+[c05]
+partner: c03
+child: c07 c09
+child's partner: c08
+grandchild: c10
+partner's father: c01
+partner's mother: c02
+partner's sister: c04 c06
+partner's sister's partner: b08
+partner's nephew: b11 c11
+Family by partnership, through Example Maple's family: b04 b05 b09 b01 b02 b03 b06 b10 b07
+Family by partnership, through Example Oak's family: a09 a11 a17 a18 a19 a03 a10 a12 a01 a02 a04 a06 a07 a13 a16 a15 a20 a22 a23 a24 a05 a08 a14 a21
+[c06]
+child: c11
+father: c01
+mother: c02
+brother: c03
+sister: c04
+brother's partner: c05
+sister's partner: b08
+niece: c07
+nephew: c09 b11
+niece's partner: c08
+grandniece: c10
+sister's partner's father: b04
+sister's partner's mother: b05
+sister's partner's sister: b09
+sister's partner's grandfather: b01
+sister's partner's grandmother: b02
+sister's partner's aunt: b03 b06
+sister's partner's cousin: b10 a09 a11
+sister's partner's cousin once removed: a17 a18 a19
+Family by partnership, through Example Oak's family: a03 a10 a12 a01 a02 a04 a06 a07 a13 a16 a15 a20 a22 a23 a05 a08 a14 a21 a24
+Family by partnership, through Example Maple's family: b07
+[c07]
+partner: c08
+child: c10
+father: c03
+mother: c05
+brother: c09
+grandfather: c01
+grandmother: c02
+aunt: c04 c06
+aunt's partner: b08
+cousin: b11 c11
+aunt's partner's father: b04
+aunt's partner's mother: b05
+aunt's partner's sister: b09
+aunt's partner's grandfather: b01
+aunt's partner's grandmother: b02
+aunt's partner's aunt: b03 b06
+aunt's partner's cousin: b10 a09 a11
+aunt's partner's cousin once removed: a17 a18 a19
+Family by partnership, through Example Oak's family: a03 a10 a12 a01 a02 a04 a06 a07 a13 a16 a15 a20 a22 a23 a05 a08 a14 a21 a24
+Family by partnership, through Example Maple's family: b07
+[c08]
+partner: c07
+child: c10
+partner's father: c03
+partner's mother: c05
+partner's brother: c09
+partner's grandfather: c01
+partner's grandmother: c02
+partner's aunt: c04 c06
+partner's aunt's partner: b08
+partner's cousin: b11 c11
+Family by partnership, through Example Maple's family: b04 b05 b09 b01 b02 b03 b06 b10 b07
+Family by partnership, through Example Oak's family: a09 a11 a17 a18 a19 a03 a10 a12 a01 a02 a04 a06 a07 a13 a16 a15 a20 a22 a23 a24 a05 a08 a14 a21
+[c09]
+father: c03
+mother: c05
+sister: c07
+sister's partner: c08
+niece: c10
+grandfather: c01
+grandmother: c02
+aunt: c04 c06
+aunt's partner: b08
+cousin: b11 c11
+aunt's partner's father: b04
+aunt's partner's mother: b05
+aunt's partner's sister: b09
+aunt's partner's grandfather: b01
+aunt's partner's grandmother: b02
+aunt's partner's aunt: b03 b06
+aunt's partner's cousin: b10 a09 a11
+aunt's partner's cousin once removed: a17 a18 a19
+Family by partnership, through Example Oak's family: a03 a10 a12 a01 a02 a04 a06 a07 a13 a16 a15 a20 a22 a23 a05 a08 a14 a21 a24
+Family by partnership, through Example Maple's family: b07
+[c10]
+father: c08
+mother: c07
+grandfather: c03
+grandmother: c05
+uncle: c09
+great-grandfather: c01
+great-grandmother: c02
+great-aunt: c04 c06
+great-aunt's partner: b08
+cousin once removed: b11 c11
+great-aunt's partner's father: b04
+great-aunt's partner's mother: b05
+great-aunt's partner's sister: b09
+great-aunt's partner's grandfather: b01
+great-aunt's partner's grandmother: b02
+great-aunt's partner's aunt: b03 b06
+great-aunt's partner's cousin: b10 a09 a11
+great-aunt's partner's cousin once removed: a17 a18 a19
+Family by partnership, through Example Oak's family: a03 a10 a12 a01 a02 a04 a06 a07 a13 a16 a15 a20 a22 a23 a05 a08 a14 a21 a24
+Family by partnership, through Example Maple's family: b07
+[c11]
+mother: c06
+grandfather: c01
+grandmother: c02
+uncle: c03
+aunt: c04
+uncle's partner: c05
+aunt's partner: b08
+cousin: c07 c09 b11
+cousin's partner: c08
+cousin once removed: c10
+aunt's partner's father: b04
+aunt's partner's mother: b05
+aunt's partner's sister: b09
+aunt's partner's grandfather: b01
+aunt's partner's grandmother: b02
+aunt's partner's aunt: b03 b06
+aunt's partner's cousin: b10 a09 a11
+aunt's partner's cousin once removed: a17 a18 a19
+Family by partnership, through Example Oak's family: a03 a10 a12 a01 a02 a04 a06 a07 a13 a16 a15 a20 a22 a23 a05 a08 a14 a21 a24
+Family by partnership, through Example Maple's family: b07

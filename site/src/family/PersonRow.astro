@@ -10,6 +10,7 @@ import { creator, fromHref, genderOf, genderWords, initial, label, onLine, perso
 import Avatar from "./ui/avatar/Avatar.astro";
 import AvatarFallback from "./ui/avatar/AvatarFallback.astro";
 import Badge from "./ui/badge/Badge.astro";
+import You from "./You.astro";
 
 interface Props {
   id: string;
@@ -43,6 +44,7 @@ const chip = "inline-flex min-h-6 items-center rounded-full border px-2 text-(le
       <Avatar tone="creator" size="lg"><AvatarFallback>{initial(p)}</AvatarFallback></Avatar>
       <div class="flex min-w-0 flex-col items-start gap-1.5">
         {!quiet && <Badge variant="creator">Creator of the family tree</Badge>}
+        <You id={p.id} />
         <a href={`/people/${p.id}`} class={`font-heading text-(length:--step-3) leading-[1.1] font-bold ${link}`}>{name}</a>
         <span class="sr-only">{genderWords[gender]}</span>
         {meta && <span class="text-(length:--step--1) text-meta">{meta}</span>}
@@ -55,6 +57,7 @@ const chip = "inline-flex min-h-6 items-center rounded-full border px-2 text-(le
         <a href={`/people/${p.id}`} class={`font-heading leading-tight font-semibold ${joined ? "text-(length:--step--1)" : "text-(length:--step-0)"} ${link} ${p.unnamed ? "text-lead italic" : ""}`}>{name}</a>
         <span class="sr-only">{genderWords[gender]}</span>
         <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-(length:--step--1) text-muted">
+          <You id={p.id} />
           {meta && <span>{meta}</span>}
           {line && creator && <Badge variant="line">{creator.name}'s line</Badge>}
           {joined && <span class={`${chip} border-tree-edge bg-sand/60 text-lead`}>Joined the family</span>}
