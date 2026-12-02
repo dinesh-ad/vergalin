@@ -177,6 +177,15 @@ def test_the_public_tree_shows_gender_by_ring_shape_and_hidden_words(public: Pat
     assert "Generation 2 \N{MIDDLE DOT} their child<" in tree
 
 
+def test_the_home_preview_tells_gender_by_hidden_words_in_the_page_s_language(
+    public: Path,
+) -> None:
+    html = pages(public)
+    for name, man, woman in (("index.html", "man", "woman"), ("ta.html", "ஆண்", "பெண்")):
+        for word in (man, woman):
+            assert len(re.findall(rf'class="sr-only" lang="\w\w">{word}<', html[name])) == 2, name
+
+
 def test_family_mode_shows_names_and_marks_every_page_noindex(family: Path) -> None:
     html = pages(family)
     tree = html["family-tree.html"]

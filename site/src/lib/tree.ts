@@ -18,6 +18,7 @@ const words = {
     range: (from: string, to: string) => `${from} to ${to}`,
     about: (years: string) => `About ${years}`,
     photoOf: (name: string) => `Photo of ${name}`,
+    gender: { man: "man", woman: "woman", none: "gender not recorded" },
   },
   ta: {
     nameUnknown: "பெயர் தெரியவில்லை",
@@ -26,6 +27,7 @@ const words = {
     range: (from: string, to: string) => `${from} முதல் ${to} வரை`,
     about: (years: string) => years.replace(/\d+/g, "~$&"),
     photoOf: (name: string) => `${name} அவர்களின் படம்`,
+    gender: { man: "ஆண்", woman: "பெண்", none: "பாலினம் பதிவில் இல்லை" },
   },
 } as const;
 
@@ -70,6 +72,7 @@ export interface Person {
   initial: string; // the name's first letter, for the ring when there is no photo; empty with no name
   years: string;
   gender: "man" | "woman";
+  genderWord: string; // hidden, in the page's language
   photo: Photo | null;
 }
 
@@ -163,6 +166,7 @@ async function person(entry: Entry, lang: Lang, size: number, of?: Entry): Promi
     initial: initial(name, lang),
     years: years(entry, lang),
     gender: entry.gender,
+    genderWord: words[lang].gender[entry.gender],
     photo: await photo(entry, words[lang].photoOf(shown), size),
   };
 }
