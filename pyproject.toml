@@ -71,6 +71,19 @@ ban-relative-imports = "all"
 [tool.ruff.format]
 docstring-code-format = true
 
+# Generated or verbatim text: its dates before 2025 are not ours (scripts/check-birth-dates.py).
+[tool.birth-dates]
+not-ours = [
+    "LICENSES/OFL-1.1.txt",
+    "deploy/pnpm-lock.yaml",
+    "site/pnpm-lock.yaml",
+    "site/public/fonts/cinzel-2.000-OFL.txt",
+    "site/public/fonts/lora-3.021-OFL.txt",
+    "site/public/fonts/noto-serif-tamil-v2.004-OFL.txt",
+    "site/public/fonts/source-sans-3.052-LICENSE.md",
+    "uv.lock",
+]
+
 [tool.mypy]
 python_version = "3.14"  # the feature release of .python-version
 files = ["scripts", "tests"]  # .github/scripts is a byte for byte copy, checked where it is maintained
@@ -91,6 +104,8 @@ follow_untyped_imports = true
 
 [tool.pytest]
 testpaths = ["tests"]
+# scripts/ holds privacy_patterns.py, which the checks and the tests read.
+pythonpath = ["scripts"]
 # The build tests run Astro and take seconds each: CI's Site job runs them with -m build.
 addopts = ["--import-mode=importlib", "-m", "not build"]
 markers = ["build: builds the site with Astro (slow); run with -m build"]

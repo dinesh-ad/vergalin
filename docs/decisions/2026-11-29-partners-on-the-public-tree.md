@@ -37,7 +37,7 @@ glance on a phone, in any language.
 - **Couples are joined by the marriage sign.** It is the genealogical sign of two interlocking rings, the shape of
   Unicode U+26AD.
   - **Why this sign:** genealogy charts and software already use it, and it needs no translation. Tamura Jones lists
-    it among the signs Unicode 4.1 added: "Genealogy symbols added in Unicode 4.1 (2005-03-31) include"
+    it among the signs Unicode 4.1 added: "Genealogy symbols added in Unicode 4.1 (2005-03-31) include" <!-- allowed-date: a quotation of when Unicode added the sign -->
     ([Genealogy symbols](https://tamurajones.net/GenealogySymbols.xhtml), read 2026-11-29). On the Gramps forum: "The
     double rings are the genealogical symbol for marriage."
     ([How to show a wedding date](https://gramps.discourse.group/t/how-to-show-a-wedding-date/6294), read

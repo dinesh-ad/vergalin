@@ -48,6 +48,16 @@ jobs:
           PR_BODY: ${{ github.event.pull_request.body }}
           ALLOWED_COMMIT_IDENTITIES: ${{ vars.ALLOWED_COMMIT_IDENTITIES }}
         run: uv run --locked python -B .github/scripts/commit_policy.py
+      # A step of its own: the commit policy is another project's file, kept byte for byte (tests/test_vendored.py).
+      - name: Check the commits, the title and the description for a full birth date
+        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: uv run --locked python -B scripts/check-birth-dates.py pull-request
 
   python:
     name: Python

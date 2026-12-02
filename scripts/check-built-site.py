@@ -10,6 +10,9 @@ in a family mode build, which is the build with auth/sign-out.html: that page ho
 form, posted to /auth/logout (docs/decisions/2026-11-29-family-sign-in-pages.md), and every page
 may hold the colour scheme switch, at most two forms posted to /prefs/theme, in its header and
 footer (docs/decisions/2026-12-01-space-glass-and-two-schemes.md). A public build holds none.
+No page holds a full date, in its text or its attributes, but the privacy pages' own date inside
+<time>: no one's birth date is ever shown, only a year (docs/invariants.md). Attributes that hold
+drawing, style or file data are not read as text. A finding never shows the date.
 Usage: check-built-site.py <the built folder, site/dist>
 """
 
@@ -18,6 +21,8 @@ from html.parser import HTMLParser
 from pathlib import Path
 from typing import Final, override
 
+from privacy_patterns import FULL_DATE
+
 LANGS: Final = frozenset({"en", "ta"})
 SCRIPT_SUFFIXES: Final = frozenset({".js", ".mjs", ".cjs"})
 MOST_GLASS: Final = 3
@@ -25,19 +30,25 @@ SIGN_OUT_PAGE: Final = Path("auth/sign-out.html")
 SIGN_OUT_FORM: Final = {"method": "post", "action": "/auth/logout"}
 SCHEME_FORM: Final = {"method": "post", "action": "/prefs/theme"}
 MOST_SCHEME_FORMS: Final = 2
+# The privacy pages state their effective date in <time>; nowhere else may a full date appear.
+DATED_PAGES: Final = frozenset({Path("privacy.html"), Path("ta/privacy.html")})
+NOT_TEXT: Final = frozenset({"class", "d", "points", "viewbox", "transform", "src", "srcset"})
 
 
 class Page(HTMLParser):
     """Collect what the policy would refuse, and the page's language."""
 
-    def __init__(self, *, sign_out: bool = False, schemes: int = 0) -> None:
+    def __init__(self, *, sign_out: bool = False, schemes: int = 0, dated: bool = False) -> None:
         """Start with nothing found.
 
-        The sign-out page may hold one sign-out form, and a family page `schemes` scheme forms.
+        The sign-out page may hold one sign-out form, a family page `schemes` scheme forms, and a
+        dated page a full date inside <time>.
         """
         super().__init__()
         self.sign_out = sign_out
         self.schemes = schemes
+        self.dated = dated
+        self.in_time = 0
         self.problems: list[str] = []
         self.lang: str | None = None
         self.glass = 0
@@ -45,6 +56,11 @@ class Page(HTMLParser):
     @override
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         names = {name for name, _ in attrs}
+        self.in_time += tag == "time"
+        for name, value in attrs:
+            own = self.dated and tag == "time" and name == "datetime"
+            if value and name not in NOT_TEXT and not own and FULL_DATE.search(value):
+                self.problems.append(f"line {self.getpos()[0]}: a full date in {name}")
         if tag in {"script", "style"}:
             self.problems.append(f"line {self.getpos()[0]}: a <{tag}> element")
         if "style" in names:
@@ -67,6 +83,15 @@ class Page(HTMLParser):
         if "glass" in (dict(attrs).get("class") or "").split():
             self.glass += 1
 
+    @override
+    def handle_endtag(self, tag: str) -> None:
+        self.in_time -= tag == "time" and self.in_time > 0
+
+    @override
+    def handle_data(self, data: str) -> None:
+        if not (self.dated and self.in_time) and FULL_DATE.search(data):
+            self.problems.append(f"line {self.getpos()[0]}: a full date in the text")
+
 
 def problems(built: Path) -> list[str]:
     """Return every rule the built folder breaks, one line each."""
@@ -77,8 +102,13 @@ def problems(built: Path) -> list[str]:
         if path.suffix in SCRIPT_SUFFIXES:
             found.append(f"{name}: a script file")
         elif path.suffix == ".html":
-            page = Page(sign_out=name == SIGN_OUT_PAGE, schemes=MOST_SCHEME_FORMS if family else 0)
+            page = Page(
+                sign_out=name == SIGN_OUT_PAGE,
+                schemes=MOST_SCHEME_FORMS if family else 0,
+                dated=name in DATED_PAGES,
+            )
             page.feed(path.read_text(encoding="utf-8"))
+            page.close()
             found += [f"{name}: {problem}" for problem in page.problems]
             if page.lang not in LANGS:
                 found.append(f"{name}: <html lang> is {page.lang!r}, not en or ta")
@@ -98,7 +128,7 @@ def main(argv: list[str]) -> int:
     if found:
         return 1
     print(
-        f"{argv[0]}: no script, no inline style, every page names its language,"
+        f"{argv[0]}: no script, no inline style, no full date, every page names its language,"
         f" no page has more than {MOST_GLASS} glass elements,"
         " and no page has a form but the sign-out page and a family page's scheme switch"
     )
