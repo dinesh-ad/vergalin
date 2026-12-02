@@ -1,5 +1,6 @@
 """scripts/check-built-site.py, run as CI runs it, on a clean built folder and on broken copies."""
 
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -155,3 +156,63 @@ def test_any_other_scheme_form_on_a_family_page_fails(throwaway: Path, body: str
 def test_a_public_build_holds_no_scheme_switch(throwaway: Path) -> None:
     code, output = check(built(throwaway, body=THEME))
     assert (code, "index.html: line 1: a <form> element" in output) == (1, True)
+
+
+# Years only: no full date on a page but the privacy pages' own date
+
+
+DATES = ["12 March 1990", "1990-03-12", "12/03/1990", "7 \u0bae\u0bc7 1985", "1985 April 7"]
+EFFECTIVE = '<p>Effective <time datetime="2026-11-27">27 November 2026</time></p>'
+
+
+@pytest.mark.parametrize("date", DATES)
+def test_a_full_date_on_a_page_fails_and_is_not_shown(throwaway: Path, date: str) -> None:
+    for body in (
+        f"<p>Example {date}</p>",
+        f'<p title="{date}">x</p>',
+        f"<p>a<b>{date}</b></p>",
+        f"<p>Example {date.replace(' ', '&nbsp;')}</p>",
+    ):
+        code, output = check(built(throwaway, body=body))
+        assert code == 1, body
+        assert "index.html: line 1: a full date in " in output
+        assert date not in output
+        shutil.rmtree(throwaway / "dist")
+
+
+def test_a_date_inside_time_passes_on_the_privacy_pages_only(throwaway: Path) -> None:
+    folder = built(throwaway)
+    for name in ("privacy.html", "ta/privacy.html"):
+        (folder / name).write_text(PAGE.format(lang="en", body=EFFECTIVE))
+    assert check(folder) == (0, check(folder)[1])
+    (folder / "family-tree.html").write_text(PAGE.format(lang="en", body=EFFECTIVE))
+    code, output = check(folder)
+    found = [line.split(": ", 1)[1] for line in output.splitlines()]
+    assert (code, found) == (
+        1,
+        ["line 1: a full date in datetime", "line 1: a full date in the text"],
+    )
+
+
+def test_a_date_outside_time_fails_on_a_privacy_page_too(throwaway: Path) -> None:
+    folder = built(throwaway)
+    (folder / "privacy.html").write_text(
+        PAGE.format(lang="en", body=f"{EFFECTIVE}<p>and 12 March 1990</p>")
+    )
+    assert check(folder)[0] == 1
+    (folder / "privacy.html").write_text(
+        PAGE.format(lang="en", body=f'{EFFECTIVE}<p title="1990-03-12">x</p>')
+    )
+    assert check(folder)[0] == 1
+
+
+def test_numbers_that_draw_and_name_files_are_not_dates(throwaway: Path) -> None:
+    body = '<svg viewBox="0 0 12 3"><path d="M1990-03-12 1.2.90"/></svg>'
+    body += '<img src="/a-12.3.90.png" alt="">'
+    assert check(built(throwaway, body=body))[0] == 0
+    assert check(built_again(throwaway, "<p>About 1910 to 1980, turns 66 this year</p>"))[0] == 0
+
+
+def built_again(throwaway: Path, body: str) -> Path:
+    shutil.rmtree(throwaway / "dist")
+    return built(throwaway, body=body)
