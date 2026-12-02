@@ -472,7 +472,7 @@ def test_the_creator_keeps_the_gold_ring_and_gains_the_edge(family: Path) -> Non
     row = cards(page(family, "family-tree.html"), CREATOR)[0]
     assert 'data-gender="man"' in opening(row)
     assert "var(--color-kaveri)" in opening(row)
-    assert "keeper-ring" in avatar(row)
+    assert "creator-ring" in avatar(row)
 
 
 def test_a_living_person_with_a_gender_carries_no_role_word(family: Path) -> None:

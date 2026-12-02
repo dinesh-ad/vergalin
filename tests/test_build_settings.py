@@ -22,7 +22,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURE = ROOT / "tests" / "fixtures" / "tree" / "family-tree.json"
-# The keeper's name shows in both modes, as the public data allows; these show only in family mode.
+# The creator's name shows in both modes, as the public data allows; these only in family mode.
 LIVING = ["Example Alpha", "Example Beta", "Example Gamma", "Example Delta"]
 LIVING += ["Example Epsilon", "Example Zeta", "Example Former", "Example Eta"]
 NEVER = ["Example Hidden", "Example Secret"]
@@ -138,7 +138,7 @@ def test_the_public_tree_names_the_creator_and_never_a_keeper(public: Path) -> N
 def test_family_mode_shows_names_and_marks_every_page_noindex(family: Path) -> None:
     html = pages(family)
     tree = html["family-tree.html"]
-    assert [n for n in [*LIVING, "Example Keeper"] if n not in tree] == []
+    assert [n for n in [*LIVING, "Example Creator"] if n not in tree] == []
     assert "Born 1990" in tree
     assert tree.count("Former partner") == 1
     assert "Living family are shown only as private cards." not in tree

@@ -2,7 +2,7 @@
 // One card on the family tree page. A deceased person: the initial (or photo) in a ring, the name, the role and
 // the years, with a green or red edge; the role word, not the colour, says husband, wife, son or daughter
 // (WCAG 1.4.1). A living person: only "Living, kept private", with no colour edge, and on Dinesh's line a tag and
-// the family they come from. The keeper: the gold card.
+// the family they come from. The creator: the gold card.
 import type { Card } from "../lib/tree";
 
 interface Props {
@@ -55,10 +55,10 @@ const man = card.kind === "deceased" && card.gender === "man";
   )
 }
 {
-  card.kind === "keeper" && (
-    <div class="keeper-card relative mt-1 flex items-center gap-3.5 rounded-3xl p-3.5">
+  card.kind === "creator" && (
+    <div class="creator-card relative mt-1 flex items-center gap-3.5 rounded-3xl p-3.5">
       <img src="/logo.svg" width="390" height="400" alt="" class="absolute top-2.5 right-3 h-[31px] w-auto opacity-90" />
-      <span class="keeper-ring grid size-[58px] shrink-0 place-items-center rounded-full font-heading text-(length:--step-2) font-bold text-creator-ink" aria-hidden="true">
+      <span class="creator-ring grid size-[58px] shrink-0 place-items-center rounded-full font-heading text-(length:--step-2) font-bold text-creator-ink" aria-hidden="true">
         {card.initial}
       </span>
       <span class="flex min-w-0 flex-col items-start gap-1.5 pe-8">

@@ -31,11 +31,11 @@
 
 <table>
   <tr>
-    <td width="70%"><img src="docs/images/family-tree.webp" alt="The family tree page on a computer: Vahuran's family and Chinnathambi's family side by side, each a gold thread of numbered generations with couples joined by two interlocking rings, private cards for living family, and the gold keeper card"></td>
+    <td width="70%"><img src="docs/images/family-tree.webp" alt="The family tree page on a computer: Vahuran's family and Chinnathambi's family side by side, each a gold thread of numbered generations with couples joined by two interlocking rings, private cards for living family, and the gold creator card"></td>
     <td width="30%"><img src="docs/images/family-tree-phone.webp" alt="The family tree on a phone: the one-row header, the title, a bar of two family links, and Vahuran's family down a gold thread"></td>
   </tr>
   <tr>
-    <td>The family tree: each family counted from its earliest known ancestor, down the line to the keeper.</td>
+    <td>The family tree: each family counted from its earliest known ancestor, down the line to the creator.</td>
     <td>The same page on a phone, where it is built first.</td>
   </tr>
 </table>

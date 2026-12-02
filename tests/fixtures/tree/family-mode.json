@@ -30,7 +30,7 @@
                     "id": "p06", "living": true, "gender": "woman", "en": "Example Laurel", "born": 1972, "partner": {"id": "p07", "living": true, "unnamed": true},
                     "children": [{"id": "p51", "living": true, "gender": "woman", "en": "Example Wisteria", "born": 2005}]
                   },
-                  {"id": "p08", "living": true, "gender": "man", "keeper": true, "creator": true, "en": "Example Rowan", "partner": {"id": "p09", "living": true, "gender": "man", "en": "Example Nettle", "born": 1976, "from": "sloe"}}
+                  {"id": "p08", "living": true, "gender": "man", "creator": true, "en": "Example Rowan", "partner": {"id": "p09", "living": true, "gender": "man", "en": "Example Nettle", "born": 1976, "from": "sloe"}}
                 ]
               },
               {

@@ -1,6 +1,6 @@
 // The family tree from src/data/family-tree.json: families named after their earliest known ancestor, each
 // counted from Generation 1 and followed down Dinesh's line. The living are private cards: the data holds no name,
-// years, gender or photo for them (tests/test_family_tree.py), only the keeper's name. The tree page is in English;
+// years, gender or photo for them (tests/test_family_tree.py), only the creator's name. The tree page is in English;
 // the home pages' preview shows two couples in either language. Each card's word comes from the person's own
 // place (husband or wife in a couple, son or daughter among children), never from anyone's point of view.
 
@@ -38,7 +38,7 @@ interface Entry {
   photo?: string | null;
   living?: boolean;
   line?: boolean;
-  keeper?: boolean;
+  creator?: boolean;
   family?: number;
   from?: string;
   birthOrder?: boolean;
@@ -82,7 +82,7 @@ export type Card =
       born: number | null;
       former: boolean;
     }
-  | { kind: "keeper"; name: string; initial: string };
+  | { kind: "creator"; name: string; initial: string };
 
 /** A child in a list, or a couple: one card, or two joined by the marriage sign. */
 export interface Member {
@@ -181,8 +181,8 @@ function lineChild(id: string): Entry {
 const ROLES = { couple: ["Husband", "Wife"], child: ["Son", "Daughter"] } as const;
 
 async function card(entry: Entry, place: keyof typeof ROLES): Promise<Card> {
-  if (entry.keeper)
-    return { kind: "keeper", name: entry.en ?? "", initial: initial(entry.en, "en") };
+  if (entry.creator)
+    return { kind: "creator", name: entry.en ?? "", initial: initial(entry.en, "en") };
   if (entry.living) {
     const from = entry.from ?? null;
     const source = from === null ? null : tree.find((f) => f.id === from);
@@ -239,7 +239,7 @@ async function generations(root: Entry): Promise<Generation[]> {
     const members = await Promise.all(children.map(member));
     out.push({ label: `Generation ${number} · ${order}`, list: true, members });
     const next = children.find(
-      (c) => c.line || (c.keeper && c.children) || c.children?.some((k) => k.keeper),
+      (c) => c.line || (c.creator && c.children) || c.children?.some((k) => k.creator),
     );
     if (next?.children === undefined) break;
     parent = next;

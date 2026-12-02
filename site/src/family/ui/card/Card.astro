@@ -13,14 +13,14 @@ interface Props extends HTMLAttributes<"div"> {
 
 const { class: className = "", tone = "default", ...rest } = Astro.props as Props;
 
-// The creator's line is lifted with a gold ring; the creator's card is the site's gold keeper card; a partner who
+// The creator's line is lifted with a gold ring; the creator's card is the site's gold card; a partner who
 // joined the family has a lighter, flatter card, attached under the person they joined.
 const cardVariants = cva("flex flex-col overflow-hidden rounded-2xl border", {
   variants: {
     tone: {
       default: "border-tree-edge bg-card shadow-(--shadow-paper)",
       line: "border-tree-gold/70 bg-card shadow-(--shadow-line)",
-      creator: "keeper-card border-transparent",
+      creator: "creator-card border-transparent",
       joined: "border-dashed border-joined-border bg-card/60",
     },
   },

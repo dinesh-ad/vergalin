@@ -721,7 +721,7 @@
     background: linear-gradient(180deg, #a84a30, #8a2b1e);
   }
 
-  .keeper-card {
+  .creator-card {
     border: 2.5px solid transparent;
     background:
       linear-gradient(160deg, light-dark(#fffdf8, #2b2118), light-dark(#fff4de, #231a12))
@@ -732,7 +732,7 @@
       0 18px 30px -22px light-dark(rgb(120 80 20 / 0.45), rgb(0 0 0 / 0.7));
   }
 
-  .keeper-ring {
+  .creator-ring {
     border: 3px solid transparent;
     background:
       radial-gradient(circle at 35% 30%, light-dark(#fff8e6, #3a2c15), light-dark(#f6e4b8, #2c2210))
