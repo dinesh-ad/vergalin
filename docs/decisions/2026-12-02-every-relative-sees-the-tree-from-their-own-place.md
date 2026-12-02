@@ -24,8 +24,8 @@ build must hold every viewpoint.
   Unknown" when it finds none ([View My Relationship](https://www.familysearch.org/en/help/helpcenter/article/what-is-view-my-relationship-in-family-tree),
   [Relationship Unknown](https://www.familysearch.org/en/help/helpcenter/article/relationship-unknown), read by the
   reviewer on 2026-12-02; both refused an automated fetch, so this record did not check the words).
-- **Gramps** leaves a gap for relatives by partnership. A user writes "when I go to an Aunt and select a niece's husband,
-  it comes up no relation", and no one in the thread confirms a fix
+- **Gramps** leaves a gap for relatives by partnership. A user found that, seen from an aunt, a niece's partner "comes up
+  no relation", and no one in the thread confirms a fix
   ([Add Nephew in Law to relationship.py](https://gramps.discourse.group/t/add-nephew-in-law-to-relationship-py/7479),
   read 2026-12-02). Here everyone joined to the viewer, by blood or by partners, gets a line.
 
