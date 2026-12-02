@@ -5,6 +5,7 @@ Every date here is made up. A finding never shows what it matched.
 
 import hashlib
 import subprocess
+import tomllib
 from collections.abc import Callable
 from pathlib import Path
 
@@ -16,19 +17,20 @@ type Run = Callable[..., subprocess.CompletedProcess[str]]
 
 # The check lets these through under tests/ only, since the tests must show each form.
 SHOWN = ["12 March 1990", "March 12, 1990", "12/03/1990", "12.3.90", "1990-03-12"]
-# Forms no file may hold near one of the words, tests included.
+# Forms no file may hold, tests included; the year is apart, so this file holds none of them.
+YEAR = 1985
 OTHERS = [
-    "7 April 1985",
-    "7th of April, 1985",
-    "April 7th 1985",
-    "Apr 7 1985",
-    "7-Apr-1985",
-    "1985 April 7",
-    "1985, Apr. 7th",
-    "07/04/1985",
+    f"7 April {YEAR}",
+    f"7th of April, {YEAR}",
+    f"April 7th {YEAR}",
+    f"Apr 7 {YEAR}",
+    f"7-Apr-{YEAR}",
+    f"{YEAR} April 7",
+    f"{YEAR}, Apr. 7th",
+    f"07/04/{YEAR}",
     "7.4.85",
-    "7-4-1985",
-    "1985/4/7",
+    f"7-4-{YEAR}",
+    f"{YEAR}/4/7",
 ]
 DAY = "2026-12-02"  # a day like any other, as a decision has
 ENGLISH_MONTHS = [
@@ -168,8 +170,11 @@ def staged(
     return check(run, repo, "files", hidden=hidden)
 
 
-def found(where: str) -> str:
-    return f"birth-dates: {where}: a full date near a birth word; write the year only\n"
+def found(where: str, rule: str = "near a birth word") -> str:
+    return f"birth-dates: {where}: a full date {rule}; write the year only\n"
+
+
+EARLY = "before 2025"
 
 
 @pytest.mark.parametrize("date", [*SHOWN, *OTHERS])
@@ -223,8 +228,8 @@ def test_forty_characters_away_is_near(run: Run, repo: Path, gap: int) -> None:
 
 
 def test_forty_one_characters_away_is_not(run: Run, repo: Path) -> None:
-    assert staged(run, repo, f"born{'.' * 41}{OTHERS[0]}") == (0, "")
-    assert staged(run, repo, f"{OTHERS[0]}{'.' * 41}born") == (0, "")
+    assert staged(run, repo, f"born{'.' * 41}{DAY}") == (0, "")
+    assert staged(run, repo, f"{DAY}{'.' * 41}born") == (0, "")
 
 
 def test_a_word_on_the_line_before_or_after_counts(run: Run, repo: Path) -> None:
@@ -359,6 +364,143 @@ def test_a_wrong_call_is_refused(run: Run, repo: Path) -> None:
         assert check(run, repo, *args)[0] == 2
 
 
+# A full date before 2025, birth word or not
+
+
+@pytest.mark.parametrize("date", [d for d in OTHERS if str(YEAR) in d])
+def test_a_full_date_before_2025_needs_no_birth_word(run: Run, repo: Path, date: str) -> None:
+    assert staged(run, repo, f"Read {date}", hidden=date) == (1, found("notes.md:2", EARLY))
+
+
+@pytest.mark.parametrize("month", [ENGLISH_MONTHS[4], TAMIL_MONTHS[6]])
+def test_a_tamil_date_before_2025_needs_no_birth_word(run: Run, repo: Path, month: str) -> None:
+    text = f"7 {month} {YEAR}"
+    assert staged(run, repo, text, hidden=month) == (1, found("notes.md:2", EARLY))
+
+
+@pytest.mark.parametrize(
+    ("year", "refused"), [(1, True), (1000, True), (2024, True), (2025, False), (2026, False)]
+)
+def test_the_last_refused_year_is_2024(run: Run, repo: Path, year: int, refused: bool) -> None:
+    for text in (f"Read {year:04}-12-31", f"31/12/{year:04}", f"31 December {year:04}"):
+        assert (staged(run, repo, text)[0] == 1) == refused, text
+
+
+def test_a_two_figure_year_needs_a_birth_word(run: Run, repo: Path) -> None:
+    assert staged(run, repo, "Python 3.14.10, 1.2.24 and 7.4.85") == (0, "")
+
+
+def test_a_date_near_a_word_is_named_once_by_the_word(run: Run, repo: Path) -> None:
+    text = f"born {OTHERS[0]}\n{'x' * 60}\nread {OTHERS[0]}"
+    assert staged(run, repo, text) == (1, found("notes.md:2") + found("notes.md:4", EARLY))
+
+
+def test_the_made_up_dates_pass_this_rule_under_tests_only(run: Run, repo: Path) -> None:
+    for date in SHOWN:
+        assert staged(run, repo, f"read {date}", "tests/test_x.py") == (0, "")
+    assert staged(run, repo, f"read {OTHERS[0]}", "tests/test_x.py")[0] == 1
+    assert staged(run, repo, f"read {SHOWN[0]}", "x/tests/x.py")[0] == 1
+
+
+@pytest.mark.parametrize("end", ["allowed-date: cited", "<!-- allowed-date: a quotation -->"])
+def test_a_marked_citation_passes(run: Run, repo: Path, end: str) -> None:
+    assert staged(run, repo, f"Read {OTHERS[0]}, {OTHERS[7]} {end}") == (0, "")
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        "allowed-date:",
+        "allowed-date: ",
+        "<!-- allowed-date: -->",
+        "allowed-date cited",
+        "allowed: cited",
+        "disallowed-date: cited",
+    ],
+)
+def test_a_marker_needs_its_name_and_a_reason(run: Run, repo: Path, line: str) -> None:
+    assert staged(run, repo, f"Read {OTHERS[0]} {line}")[0] == 1
+
+
+def test_a_marker_ends_the_dates_own_line(run: Run, repo: Path) -> None:
+    marker = "allowed-date: cited"
+    assert staged(run, repo, f"{marker} {OTHERS[0]}")[0] == 1  # the date is in the reason
+    assert staged(run, repo, f"Read {OTHERS[0]}\n{marker}")[0] == 1
+    assert staged(run, repo, f"{marker}\nRead {OTHERS[0]}")[0] == 1
+    text = f"Read {OTHERS[0]} {marker}\nRead {OTHERS[0]}"
+    assert staged(run, repo, text) == (1, found("notes.md:3", EARLY))
+
+
+def test_a_marker_never_allows_a_date_near_a_birth_word(run: Run, repo: Path) -> None:
+    text = f"born {OTHERS[0]} allowed-date: cited"
+    assert staged(run, repo, text) == (1, found("notes.md:2"))
+
+
+def listed(repo: Path, run: Run, *paths: str) -> None:
+    text = f"[tool.birth-dates]\nnot-ours = {list(paths)}\n"
+    (repo / "pyproject.toml").write_text(text, encoding="utf-8")
+    assert run("git", "add", "pyproject.toml", cwd=repo).returncode == 0
+
+
+def test_a_listed_file_passes_this_rule_and_only_it(run: Run, repo: Path) -> None:
+    listed(repo, run, "a.lock")
+    assert staged(run, repo, f"Read {OTHERS[0]}", "a.lock") == (0, "")
+    assert staged(run, repo, f"born {OTHERS[0]}", "a.lock") == (1, found("a.lock:2"))
+    assert staged(run, repo, f"Read {OTHERS[0]}", "a.lock") == (0, "")
+    assert staged(run, repo, f"Read {OTHERS[0]}", "x/a.lock")[0] == 1  # the whole path
+
+
+def test_the_list_is_read_as_staged(run: Run, repo: Path) -> None:
+    listed(repo, run, "a.lock")
+    (repo / "pyproject.toml").write_text("", encoding="utf-8")
+    assert staged(run, repo, f"Read {OTHERS[0]}", "a.lock") == (0, "")
+    assert run("git", "add", "pyproject.toml", cwd=repo).returncode == 0
+    assert check(run, repo, "files")[0] == 1
+
+
+def test_a_listed_files_path_is_still_read(run: Run, repo: Path) -> None:
+    name = f"{OTHERS[9]}.lock"
+    listed(repo, run, name)
+    code, output = staged(run, repo, "nothing", name, hidden=OTHERS[9])
+    assert (code, found("a path", EARLY) in output) == (1, True)
+
+
+def test_no_path_is_marked(run: Run, repo: Path) -> None:
+    name = f"{OTHERS[9]} allowed-date: cited"
+    assert staged(run, repo, "nothing", name) == (1, found("a path", EARLY))
+
+
+def test_a_message_is_checked_and_holds_no_marker(run: Run, repo: Path) -> None:
+    message = repo / "message"
+    for text in (f"Read {OTHERS[0]}\n", f"Read {OTHERS[0]} allowed-date: cited\n"):
+        message.write_text(text, encoding="utf-8")
+        assert check(run, repo, "message", message, hidden=OTHERS[0]) == (
+            1,
+            found("the commit message:1", EARLY),
+        )
+
+
+def test_a_pull_request_is_checked_and_holds_no_marker(
+    pull: Callable[..., tuple[int, str]], run: Run, repo: Path
+) -> None:
+    text = f"Read {OTHERS[0]} allowed-date: cited"
+    sha = commit(run, repo, text)
+    assert pull(text, text) == (
+        1,
+        found(f"commit {sha[:12]}", EARLY) + found("title", EARLY) + found("description", EARLY),
+    )
+
+
+def test_the_list_names_only_lockfiles_and_font_licences() -> None:
+    settings = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
+    paths = settings["tool"]["birth-dates"]["not-ours"]
+    assert paths == sorted(set(paths))
+    for path in paths:
+        assert (ROOT / path).is_file(), path
+        lock = Path(path).name in {"uv.lock", "pnpm-lock.yaml"}
+        assert lock or "OFL" in path or path.startswith("site/public/fonts/"), path
+
+
 # Every hook and the CI step run it
 
 ROOT = CHECK.parents[1]
@@ -390,10 +532,10 @@ def test_ci_checks_the_pull_requests_commits_and_text() -> None:
 # the same step, with these lines.
 SHARED = {
     "scripts/privacy_patterns.py": (
-        "09996de9a14a815854cafe53ed1b043f842865a661c5e1182e387a8e57096f7d"
+        "407dcef8bdf7260ac02c2f620a2ad157ce43eb53cb1d8c7395a55009dd252f94"
     ),
     "scripts/check-birth-dates.py": (
-        "dbc651cad6b5ab59251ded328b645cf5aa069c4333717c81c9d7fda41106ba7b"
+        "088c875093993c60aab4f80c39328b3bed6984b8e60ec24b223fed0ad2281537"
     ),
 }
 

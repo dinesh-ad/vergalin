@@ -161,7 +161,7 @@ def test_a_public_build_holds_no_scheme_switch(throwaway: Path) -> None:
 # Years only: no full date on a page but the privacy pages' own date
 
 
-DATES = ["12 March 1990", "1990-03-12", "12/03/1990", "7 \u0bae\u0bc7 1985", "1985 April 7"]
+DATES = ["12 March 1990", "1990-03-12", "12/03/1990", "7 \u0bae\u0bc7 1985", f"{1985} April 7"]
 EFFECTIVE = '<p>Effective <time datetime="2026-11-27">27 November 2026</time></p>'
 
 

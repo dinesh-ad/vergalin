@@ -32,7 +32,7 @@ private.
     read by the reviewer on 2026-11-29; from here the address moved, HTTP 301, and the new one answered 403).
   - Ancestry's 2012 phone app added a Family View that "shows siblings, aunts, uncles, nieces, nephews, and cousins".
     Its Pedigree View shows only the direct ancestors.
-    ([Version 4 of the Ancestry.com.au app](https://blogs.ancestry.com.au/ancestry/2012/09/03/new-version-4-of-the-ancestry-com-au-app-for-iphone-ipad-and-ipod-touch/),
+    ([Version 4 of the Ancestry.com.au app](https://blogs.ancestry.com.au/ancestry/2012/09/03/new-version-4-of-the-ancestry-com-au-app-for-iphone-ipad-and-ipod-touch/), <!-- allowed-date: the date is part of the cited page's address -->
     read by the reviewer on 2026-11-29; from here it redirected, HTTP 301, to the blog's index).
 - **Couples and children.** Each couple is one card. Children are an ordered list in birth order, as a hand-drawn
   chart writes them: "Write their names left to right in birth order"

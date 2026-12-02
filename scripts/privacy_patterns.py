@@ -26,11 +26,11 @@ _GAP = r"[\s,./-]+"
 FULL_DATE: Final = re.compile(
     "|".join(
         (
-            rf"\b{_DAY}(?:\s+of)?[\s,/-]+{_MONTH}[\s,/-]+\d{{4}}\b",  # 12 March 1990, 12-Mar-1990
-            rf"\b{_MONTH}[\s,/-]+{_DAY},?[\s,/-]+\d{{4}}\b",  # March 12, 1990
-            r"(?<!\d)\d{1,2}[./-]\d{1,2}[./-](?:\d{4}|\d{2})(?!\d)",  # 12/03/1990, 12.3.90
-            r"(?<!\d)\d{4}[./-]\d{1,2}[./-]\d{1,2}(?!\d)",  # 1990-03-12
-            rf"(?<!\d)\d{{4}}{_GAP}{_MONTH}{_GAP}{_DAY}\b",  # 1990 March 12
+            rf"\b{_DAY}(?:\s+of)?[\s,/-]+{_MONTH}[\s,/-]+\d{{4}}\b",  # day, month, year
+            rf"\b{_MONTH}[\s,/-]+{_DAY},?[\s,/-]+\d{{4}}\b",  # month, day, year
+            r"(?<!\d)\d{1,2}[./-]\d{1,2}[./-](?:\d{4}|\d{2})(?!\d)",  # all figures, the year last
+            r"(?<!\d)\d{4}[./-]\d{1,2}[./-]\d{1,2}(?!\d)",  # all figures, the year first
+            rf"(?<!\d)\d{{4}}{_GAP}{_MONTH}{_GAP}{_DAY}\b",  # year, month, day
             # A Tamil month, after the day, before it, or after the year.
             rf"(?<!\d)\d{{1,2}}{_GAP}{_TAMIL_MONTH}{_GAP}\d{{4}}(?!\d)",
             rf"(?<![\w\u0b80-\u0bff]){_TAMIL_MONTH}{_GAP}\d{{1,2}},?{_GAP}\d{{4}}(?!\d)",

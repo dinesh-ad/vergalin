@@ -203,8 +203,12 @@ regenerates that manifest in the same pull request: `uv run --locked python -B t
   on the approved ancestors' list.
 - Never read, print or copy the names lists.
 - Never write anyone's full birth date, in a file, a path, a commit message or a pull request: the year only. The hooks
-  and CI refuse a full date within 40 characters of a birth word, English or Tamil; a date elsewhere, such as a
-  decision's, is fine. `scripts/check-birth-dates.py` and `scripts/privacy_patterns.py` are shared, byte for byte, with the
+  and CI refuse a full date within 40 characters of a birth word, English or Tamil; a full date
+  with a year before 2025 is refused anywhere, birth word or not; a later date elsewhere, such as a decision's, is fine.
+  Only a citation may hold an earlier one in a file: its line ends with `allowed-date:` and why (as an HTML comment in
+  Markdown), and the reviewer reads each; no marker works in a commit message or a pull request. Lockfiles and font
+  licences, which are not ours to change, are listed in `pyproject.toml` (`tool.birth-dates`).
+  `scripts/check-birth-dates.py` and `scripts/privacy_patterns.py` are shared, byte for byte, with the
   checks of the family's own data: change them there in the same step, and their sha256 in
   `tests/test_check_birth_dates.py`.
 - Never add a photo before stripping it with the command above: location, camera and author data must not be
