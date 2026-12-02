@@ -186,6 +186,24 @@ def test_the_home_preview_tells_gender_by_hidden_words_in_the_page_s_language(
             assert len(re.findall(rf'class="sr-only" lang="\w\w">{word}<', html[name])) == 2, name
 
 
+def test_the_couple_sign_is_two_locked_hearts(public: Path, family: Path) -> None:
+    """Decoration beside a couple, an image named once in the key; never the old rings."""
+    for build_ in (public, family):
+        tree = pages(build_)["family-tree.html"]
+        assert "interlocking rings" not in tree
+        assert tree.count('aria-label="Two locked hearts"') == 1
+        assert re.search(r"</svg>\s*joins two partners\.", tree)
+        signs = re.findall(r'<svg[^>]*viewBox="0 0 24 24".*?</svg>', tree, re.DOTALL)
+        assert len(signs) > 1
+        for sign in signs:
+            assert 'stroke="currentColor"' in sign
+            assert sign.count("<path") == 2
+            assert 'width="24"' in sign
+            assert 'stroke-width="2"' in sign
+            assert "size-" not in sign
+            assert ('aria-hidden="true"' in sign) != ('role="img"' in sign)
+
+
 def test_family_mode_shows_names_and_marks_every_page_noindex(family: Path) -> None:
     html = pages(family)
     tree = html["family-tree.html"]
