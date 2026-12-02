@@ -135,6 +135,17 @@ def test_the_public_tree_names_the_creator_and_never_a_keeper(public: Path) -> N
     assert [w for w in ("Keeper of the roots", "Keeps this", "who keeps") if w in tree] == []
 
 
+def test_every_language_switch_says_tamil_in_full(public: Path, family: Path) -> None:
+    """A lone letter reads as a mistake; the phone switch's English stays "EN" to fit 320 px."""
+    for build_ in (public, family):
+        for name, page in pages(build_).items():
+            header = re.search(r"<header.*?</header>", page, re.DOTALL)
+            if header is None:
+                continue  # the sign-in pages have none
+            links = re.findall(r'<a [^>]*lang="ta"[^>]*>\s*([^<]*?)\s*</a>', header.group(0))
+            assert links == ["தமிழ்", "தமிழ்"], name
+
+
 def test_family_mode_shows_names_and_marks_every_page_noindex(family: Path) -> None:
     html = pages(family)
     tree = html["family-tree.html"]
