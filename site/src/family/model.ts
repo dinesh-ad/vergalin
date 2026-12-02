@@ -266,9 +266,9 @@ export function tone(p: Person): Tone {
 
 export function label(p: Person): string {
   if (p.name) return p.name;
-  if (!p.unnamed) return "Name unknown";
   const partner = p.partners.map(person).find((q) => q.name);
   if (partner) return `${partner.name}'s partner`;
+  if (!p.unnamed) return "Name unknown";
   const parents = p.parents.map(person).filter((q) => q.name);
   if (parents.length) return `Child of ${parents.map((q) => q.name).join(" and ")}`;
   return "Not named here";

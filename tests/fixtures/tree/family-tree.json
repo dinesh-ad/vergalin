@@ -2,14 +2,15 @@
   "version": 3,
   "families": [{
     "id": "alpha", "title": "Example's family",
-    "root": {"id": "x01", "en": "Example Elder", "ta": null, "gender": "man", "born": null, "died": null, "approx": false, "photo": null, "partner": {"id": "x02", "en": "Example Elderly", "ta": null, "gender": "woman", "born": null, "died": null, "approx": false, "photo": null}, "children": [
+    "root": {"id": "x01", "en": "Example Elder", "ta": null, "gender": "man", "born": null, "died": null, "approx": false, "photo": null, "partner": {"id": "x02", "en": null, "ta": null, "gender": "woman", "born": null, "died": null, "approx": false, "photo": null}, "children": [
       {"id": "x03", "en": "Example Middle", "ta": null, "gender": "man", "born": null, "died": null, "approx": false, "photo": null, "partner": {"id": "x04", "en": "Example Middla", "ta": null, "gender": "woman", "born": null, "died": null, "approx": false, "photo": null}, "children": [
         {"id": "x05", "en": "Example Junior", "ta": null, "gender": "man", "born": null, "died": null, "approx": false, "photo": null, "partner": {"id": "x06", "en": "Example Junia", "ta": null, "gender": "woman", "born": null, "died": null, "approx": false, "photo": null}, "children": [
           {"id": "x07", "living": true, "line": true, "en": "Example Alpha", "born": 1990, "partner": {"id": "x08", "living": true, "en": "Example Beta", "born": 1991}, "children": [
-            {"id": "x09", "living": true, "creator": true, "en": "Example Creator", "born": 2015, "partner": {"id": "x10", "living": true, "en": "Example Gamma", "born": 2014}, "children": [{"id": "x11", "living": true, "en": "Example Delta", "born": 2040}]},
+            {"id": "x09", "living": true, "creator": true, "en": "Example Creator", "born": 2015, "partner": {"id": "x10", "living": true, "en": "Example Gamma", "born": 2014}, "children": [{"id": "x11", "living": true, "gender": "woman", "en": "Example Delta", "born": 2040}]},
             {"id": "x12", "living": true, "en": "Example Epsilon", "born": 2017, "partner": {"id": "x13", "living": true, "unnamed": true, "en": "Example Hidden", "born": 2016}}
           ]},
           {"id": "x14", "living": true, "en": "Example Zeta", "born": 1992, "partner": {"id": "x15", "living": true, "en": "Example Former", "born": 1988, "former": true, "consent": true}},
+          {"id": "x18", "en": null, "ta": null, "gender": "man", "born": null, "died": null, "approx": false, "photo": null, "partner": {"id": "x19", "living": true, "en": "Example Theta", "born": 1970}},
           {"id": "x16", "living": true, "en": "Example Eta", "born": 1993, "partner": {"id": "x17", "living": true, "en": "Example Secret", "born": 1989, "former": true}}
         ]}
       ]}

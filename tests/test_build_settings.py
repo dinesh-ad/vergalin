@@ -24,7 +24,7 @@ ROOT = Path(__file__).resolve().parents[1]
 FIXTURE = ROOT / "tests" / "fixtures" / "tree" / "family-tree.json"
 # The creator's name shows in both modes, as the public data allows; these only in family mode.
 LIVING = ["Example Alpha", "Example Beta", "Example Gamma", "Example Delta"]
-LIVING += ["Example Epsilon", "Example Zeta", "Example Former", "Example Eta"]
+LIVING += ["Example Epsilon", "Example Zeta", "Example Former", "Example Eta", "Example Theta"]
 NEVER = ["Example Hidden", "Example Secret"]
 NOINDEX = '<meta name="robots" content="noindex, nofollow">'
 CHECK = ROOT / "scripts" / "check-built-site.py"
@@ -144,6 +144,37 @@ def test_every_language_switch_says_tamil_in_full(public: Path, family: Path) ->
                 continue  # the sign-in pages have none
             links = re.findall(r'<a [^>]*lang="ta"[^>]*>\s*([^<]*?)\s*</a>', header.group(0))
             assert links == ["தமிழ்", "தமிழ்"], name
+
+
+# No page names anyone by a role word, in either language: whole words, any case.
+ROLES = re.compile(
+    r"\b(?:husband|wife|son|daughter|keeper)s?\b|keeps this tree|கணவர்|கணவன்|மனைவி|மகன்|மகள்", re.I
+)
+
+
+def test_no_page_in_either_mode_holds_a_role_word(public: Path, family: Path) -> None:
+    for build_ in (public, family):
+        html = pages(build_)
+        assert len(html) > 5
+        for name, page in html.items():
+            assert ROLES.findall(page) == [], name
+
+
+def test_an_unnamed_partner_reads_by_the_person_they_joined(public: Path, family: Path) -> None:
+    """Never by a living person's name in public mode: x18's partner, x19, is living."""
+    trees = {b: unescape(pages(b)["family-tree.html"]) for b in (public, family)}
+    assert all("Example Elder's partner" in tree for tree in trees.values())
+    assert trees[public].count("Name unknown") == 1
+    assert "Example Theta's partner" not in trees[public]
+    assert "Name unknown" not in trees[family]
+    assert "Example Theta's partner" in trees[family]
+
+
+def test_the_public_tree_shows_gender_by_ring_shape_and_hidden_words(public: Path) -> None:
+    tree = pages(public)["family-tree.html"]
+    assert tree.count('<span class="sr-only">man</span>') == 4
+    assert tree.count('<span class="sr-only">woman</span>') == 3
+    assert "Generation 2 \N{MIDDLE DOT} their child<" in tree
 
 
 def test_family_mode_shows_names_and_marks_every_page_noindex(family: Path) -> None:

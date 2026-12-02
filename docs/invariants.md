@@ -88,8 +88,11 @@ The design and its numbers: the addendum of
 The design, its sources and its numbers: the second addendum of
 [docs/decisions/2026-11-30-family-mode-tree-and-person-pages.md](decisions/2026-11-30-family-mode-tree-and-person-pages.md).
 
-- No row on any family page reads "Husband", "Wife", "Son" or "Daughter"
-  (`::test_no_role_words_on_any_row`, `::test_no_role_words_on_any_person_page`); unknown years read "Years not
+- No page of either build, in either language, holds Husband, Wife, Son, Daughter, keeper or a Tamil role word
+  (`test_build_settings.py::test_no_page_in_either_mode_holds_a_role_word`); family rows are checked again
+  (`::test_no_role_words_on_any_row`, `::test_no_role_words_on_any_person_page`); someone unnamed reads
+  "<Name>'s partner", never by a living person's name in public mode
+  (`test_build_settings.py::test_an_unnamed_partner_reads_by_the_person_they_joined`); unknown years read "Years not
   recorded" (`::test_unknown_years_read_years_not_recorded`).
 - The person born into a family is the main card and their partner an attached card with "Joined the family" and
   their family, on both tree pages, in a partner's own family, on person pages and on Everyone

@@ -17,7 +17,7 @@ const rows: { people: Person[]; card: string; ring: string; letter: string }[] =
   { people: third, card: "max-w-[200px]", ring: "size-[72px]", letter: "text-3xl" },
 ];
 const edge = (person: Person) =>
-  person.gender === "man" ? "border-kaveri text-kaveri" : "border-temple text-temple";
+  person.gender === "man" ? "border-kaveri text-kaveri" : "border-temple text-temple outline-1 outline-current -outline-offset-6";
 ---
 
 {

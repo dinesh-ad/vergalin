@@ -50,8 +50,8 @@ family's private backup tool. The site is built from `site/`.
 ## What is on the site
 
 - **Two languages.** Every page is in English at `/` and in Tamil at `/ta`, with a switch in the header.
-- **The family tree.** Our deceased ancestors by generation, each card with the person's name, their role (husband,
-  wife, son or daughter) and their years. Each person has a photo switch: a photo shows only when their entry names it.
+- **The family tree.** Our deceased ancestors by generation, each card with the person's name and years;
+  colour, ring shape and hidden words tell a man from a woman. Each person has a photo switch: a photo shows only when their entry names it.
 - **The design.** The family's gold tree logo, traced from our own artwork, on a glass card over soft light, under a
   floating glass header with the VERGALIN wordmark. The glass follows written rules: only a few floating elements,
   readable labels, and solid for visitors who turn transparency down or contrast up. Set in Lora (as Vergalin
