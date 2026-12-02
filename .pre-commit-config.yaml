@@ -34,6 +34,19 @@ repos:
         entry: '\xe2\x80[\x93\x94]'
         types: [text]
         stages: [pre-commit, commit-msg, manual]
+      # No full birth date in any file, path or commit message (CONTRIBUTING.md): the files at commit and in CI, the
+      # message at commit-msg; CI also checks a pull request's commits, title and description (ci.yml).
+      - id: birth-dates
+        name: No full birth date in any file
+        language: unsupported
+        entry: uv run --locked python -B scripts/check-birth-dates.py files
+        pass_filenames: false
+        always_run: true
+      - id: birth-dates-message
+        name: No full birth date in the commit message
+        language: unsupported
+        entry: uv run --locked python -B scripts/check-birth-dates.py message
+        stages: [commit-msg]
       # zizmor from uv.lock, not from its own hook repository, whose python hook pre-commit would install without
       # hashes.
       - id: zizmor
