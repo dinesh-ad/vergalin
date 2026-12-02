@@ -246,6 +246,19 @@ if (creator) climb(creator.id);
 /** On the creator's line: one of the creator's ancestors. */
 export const onLine = (id: string): boolean => ancestors.has(id);
 
+/** Everyone who may sign in and see the tree from their own place: the living, the unnamed included. Each part of a
+ * page that depends on the viewer is marked data-for-viewer="<id>" and hidden, one for each of them
+ * (docs/decisions/2026-12-02-every-relative-sees-the-tree-from-their-own-place.md). */
+export const viewers = [...people.values()].filter((p) => p.living).map((p) => p.id);
+
+/** Where a viewer is: the family they were born into, else the first they joined. */
+export function viewerPlace(id: string): { title: string; generation: number; joined: boolean } {
+  const p = person(id);
+  const born = p.places.find((x) => !p.joined.some((j) => j.family.id === x.id));
+  const place = born ?? (p.places[0] as Place);
+  return { title: place.title, generation: place.generation, joined: born === undefined };
+}
+
 /** The words for an unnamed person, by relationship: never husband or wife (the owner's decision). */
 export type Gender = "man" | "woman" | "none";
 export const genderOf = (p: Person): Gender => p.gender ?? "none";

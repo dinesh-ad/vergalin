@@ -1,0 +1,14 @@
+---
+// "You" on the viewer's own card, hidden until the host that serves the page picks the viewer's parts
+// (docs/decisions/2026-12-02-every-relative-sees-the-tree-from-their-own-place.md). Ink on paper, swapped: not the
+// creator's gold, the line's tag, or the red and teal that say woman and man.
+import { viewers } from "./model";
+
+interface Props {
+  id: string;
+}
+
+const { id } = Astro.props;
+---
+
+{viewers.includes(id) && <span data-slot="you" data-for-viewer={id} hidden class="inline-flex min-h-6 items-center rounded-full bg-ink px-2.5 text-(length:--step--2) font-semibold text-card">You</span>}

@@ -37,6 +37,8 @@ TEXT: list[tuple[str, str | list[str]]] = [
     ("tree-tag", ["tag-fill", "tag-soft"]),
     ("kaveri", ["man"]),
     ("temple", ["woman"]),
+    # "You" on the viewer's own card: paper on ink (the chip in site/src/family/You.astro).
+    ("card", ["ink"]),
     # Red fills: the buttons, the current language, the creator's badge.
     ("on-red", ["red", "red-end", "red-hover", "btn-red-top", "btn-red-bottom"]),
     # The teal "Open the full tree" button.
@@ -44,6 +46,8 @@ TEXT: list[tuple[str, str | list[str]]] = [
     # The hero: eyebrow, title and paragraph on its light.
     ("kaveri", ["hero-top", "hero-bottom"]),
     ("ink", ["hero-top", "hero-bottom"]),
+    # The family home page's welcome line links to the viewer's page.
+    ("temple", ["hero-top", "hero-bottom"]),
     ("lead", ["hero-top", "hero-bottom"]),
     # The light button's words on its translucent fill, over the hero.
     ("kaveri", ["btn-light-bottom@hero-top", "btn-light-bottom@hero-bottom"]),

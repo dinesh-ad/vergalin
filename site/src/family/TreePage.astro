@@ -7,6 +7,8 @@ import MarriageSign from "../components/MarriageSign.astro";
 import Page from "../layouts/Page.astro";
 import Branch from "./Branch.astro";
 import GenderLegend from "./GenderLegend.astro";
+import ToViewer from "./ToViewer.astro";
+import ViewerWelcome from "./ViewerWelcome.astro";
 import { creator, familyList, families, people } from "./model";
 import Badge from "./ui/badge/Badge.astro";
 
@@ -32,6 +34,7 @@ const dot =
   <div class="tree-page relative isolate">
     <div class="mx-auto max-w-6xl px-(--space-s-m) pt-(--space-l-xl) pb-(--space-xl-2xl)">
       <a href="#families" class="sr-only focus:not-sr-only focus:mb-3 focus:inline-block focus:rounded-full focus:bg-card focus:px-3 focus:py-1.5">Skip to the families</a>
+      <ViewerWelcome class="mb-(--space-m) text-(length:--step-0) text-lead" />
       <p class="eyebrow text-kaveri">Family tree</p>
       <h1 class="page-title mt-(--space-2xs) text-(length:--step-5) leading-[1.08]">Our family tree</h1>
       <p class="measure mt-(--space-s) text-(length:--step-0) text-lead">
@@ -40,7 +43,7 @@ const dot =
       <p class="mt-(--space-m) flex flex-wrap gap-(--space-2xs)">
         <a href={toggle.href} class={`${action} bg-primary text-on-red shadow-sm hover:bg-red-hover`}>{toggle.text}</a>
         <a href="/people" class={`${action} bg-card text-ink ring-1 ring-tree-edge hover:ring-tree-gold`}>Everyone</a>
-        {creator && <a href={`/people/${creator.id}`} class={`${action} text-temple hover:bg-accent`}>Start from {creator.name}</a>}
+        <ToViewer words="Start from" class={`${action} text-temple hover:bg-accent`} />
       </p>
       <nav aria-label="Families on this page" class="family-bar glass z-10 mt-(--space-m) flex flex-wrap gap-1.5 rounded-[24px] p-2 max-sm:sticky max-sm:top-[78px] lg:sticky lg:top-[96px]">
         {views.map(({ id, title }) => (

@@ -7,7 +7,8 @@
       "@/*": ["./src/*"],
       "@tree-data": ["./src/data/family-tree.json"],
       "@tree-page": ["./src/components/FamilyTree.astro"],
-      "@scheme-switch": ["./src/family/SchemeSwitch.astro"]
+      "@scheme-switch": ["./src/family/SchemeSwitch.astro"],
+      "@viewer-welcome": ["./src/family/ViewerWelcome.astro"]
     },
     "strict": true,
     "noUncheckedIndexedAccess": true,
