@@ -148,6 +148,16 @@ repos:
         pass_filenames: false
         always_run: true
         stages: [pre-commit]
+      # The site's own Biome, from site/pnpm-lock.yaml through corepack, as CI's Site job runs it. biome ci "Runs
+      # formatting checks, linting checks, and assist actions in CI without modifying files"
+      # (https://biomejs.dev/reference/cli/, read 2026-12-02; https://biomejs.dev/recipes/continuous-integration/).
+      - id: site-biome
+        name: Biome (site)
+        language: unsupported
+        entry: sh -c 'cd site && exec corepack pnpm exec biome ci --error-on-warnings --colors=off .'
+        files: ^site/
+        pass_filenames: false
+        stages: [pre-commit]
       - id: uv-lock
         name: uv.lock matches pyproject.toml and holds only versions 7 days old
         language: unsupported
