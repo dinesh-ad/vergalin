@@ -19,14 +19,14 @@ const name = label(person(member.id));
 // w-fit, not w-max: a max-content pill is also its own narrowest width, so a deep branch could not shrink to a phone.
 // 44px tall on phones, 32px on wider screens (WCAG 2.2 SC 2.5.8 asks at least 24).
 const pill =
-  "inline-flex min-h-11 w-fit max-w-full items-center sm:min-h-8 gap-2 rounded-full border border-tree-edge bg-card/80 py-1 ps-2 pe-1.5 text-[13px] text-lead shadow-[0_1px_2px_rgb(60_30_20/0.06)] transition-colors hover:border-tree-gold hover:bg-[#fff8ea]";
+  "inline-flex min-h-11 w-fit max-w-full items-center sm:min-h-8 gap-2 rounded-full border border-tree-edge bg-card/80 py-1.5 ps-3 pe-2 text-(length:--step--1) text-lead shadow-(--shadow-paper) transition-colors hover:border-tree-gold hover:bg-tag-soft";
 ---
 
 <div id={`person-${member.id}`} class="scroll-mt-40">
   <CoupleCard id={member.id} partner={member.partner} />
   {
     member.branch && (
-      <details data-branch={member.id} class="group/branch mt-1.5 ms-3" open={open}>
+      <details data-branch={member.id} class="group/branch mt-(--space-2xs) ms-1 sm:ms-3" open={open}>
         <summary data-slot="branch-summary" class={`${pill} cursor-pointer list-none [&::-webkit-details-marker]:hidden`}>
           <svg aria-hidden="true" viewBox="0 0 16 16" class="size-3.5 text-tree-tag transition-transform group-open/branch:rotate-90 motion-reduce:transition-none">
             <path d="M6 3.5 10.5 8 6 12.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
@@ -35,7 +35,7 @@ const pill =
           <Badge>{childCount(kids, member.complete)}</Badge>
           {all > kids && <Badge variant="outline">{all} in all</Badge>}
         </summary>
-        <ol class="mt-2 mb-1 ms-[9px] grid gap-2 border-s-2 border-[#e6cf99] ps-3">
+        <ol class="mt-(--space-xs) mb-1 ms-[9px] grid grid-cols-1 gap-(--space-xs-s) border-s-2 border-branch-rule ps-2 sm:ps-3">
           {member.branch.map((child) => (
             <li><Astro.self member={child} open={open} /></li>
           ))}
@@ -45,7 +45,7 @@ const pill =
   }
   {
     member.family && (
-      <details data-family-branch={member.family.id} id={`family-${member.family.id}`} class="group/branch mt-1.5 ms-3 scroll-mt-40" open={open}>
+      <details data-family-branch={member.family.id} id={`family-${member.family.id}`} class="group/branch mt-(--space-2xs) ms-1 scroll-mt-40 sm:ms-3" open={open}>
         <summary data-slot="branch-summary" class={`${pill} cursor-pointer list-none [&::-webkit-details-marker]:hidden`}>
           <svg aria-hidden="true" viewBox="0 0 16 16" class="size-3.5 text-tree-tag transition-transform group-open/branch:rotate-90 motion-reduce:transition-none">
             <path d="M6 3.5 10.5 8 6 12.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
@@ -53,12 +53,12 @@ const pill =
           <span class="font-semibold">{member.family.title}</span>
           <Badge>{count(member.family.size, "person", "people")}</Badge>
         </summary>
-        <div class="mt-2 mb-1 ms-[9px] grid gap-2 border-s-2 border-[#e6cf99] ps-3">
+        <div class="mt-(--space-xs) mb-1 ms-[9px] grid grid-cols-1 gap-(--space-xs-s) border-s-2 border-branch-rule ps-2 sm:ps-3">
           <div id={`person-${member.family.root.id}`} class="scroll-mt-40">
             <CoupleCard id={member.family.root.id} partner={member.family.root.partner} />
           </div>
           {member.family.children.length > 0 && (
-            <ol class="grid gap-2">
+            <ol class="grid grid-cols-1 gap-(--space-xs-s)">
               {member.family.children.map((child) => (
                 <li><Astro.self member={child} open={open} /></li>
               ))}
@@ -70,12 +70,12 @@ const pill =
   }
   {
     member.familyLink && (
-      <a href={`/family-tree/all#family-${member.familyLink.id}`} class={`${pill} mt-1.5 ms-3 font-semibold no-underline`}>See {member.familyLink.title}<svg aria-hidden="true" viewBox="0 0 16 16" class="size-3.5"><path d="M6 3.5 10.5 8 6 12.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg></a>
+      <a href={`/family-tree/all#family-${member.familyLink.id}`} class={`${pill} mt-(--space-2xs) ms-1 font-semibold no-underline sm:ms-3`}>See {member.familyLink.title}<svg aria-hidden="true" viewBox="0 0 16 16" class="size-3.5"><path d="M6 3.5 10.5 8 6 12.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg></a>
     )
   }
   {
     member.more && (
-      <a href={`/people/${member.id}`} class={`${pill} mt-1.5 ms-3 font-semibold no-underline`}>See {name}'s family<svg aria-hidden="true" viewBox="0 0 16 16" class="size-3.5"><path d="M6 3.5 10.5 8 6 12.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg></a>
+      <a href={`/people/${member.id}`} class={`${pill} mt-(--space-2xs) ms-1 font-semibold no-underline sm:ms-3`}>See {name}'s family<svg aria-hidden="true" viewBox="0 0 16 16" class="size-3.5"><path d="M6 3.5 10.5 8 6 12.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg></a>
     )
   }
 </div>

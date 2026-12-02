@@ -87,7 +87,8 @@ done
 | `tests/` | The tests of the checks, the gate and the copies |
 | `.gitleaks.toml` | The leak rules; its last link allowlist holds the hosts this site links to |
 | `REUSE.toml`, `LICENSES/` | Each file's copyright and licence |
-| `site/src/family/` | Family mode only: the sign-in pages, and the tree, person and Everyone pages with their model (`model.ts`) and stylesheet |
+| `site/src/family/` | Family mode only: the sign-in pages, the colour scheme switch (`SchemeSwitch.astro`), and the tree, person and Everyone pages with their model (`model.ts`) and stylesheet |
+| `site/src/styles/global.css`, `tests/test_colour_contrast.py` | Every colour (light and dark, with `light-dark()`), the fluid type and space scale, and the glass; the test that scores every colour pair in both schemes |
 | `site/src/family/ui/` | bejamas/ui's Card, Badge, Avatar, Separator and Breadcrumb, copied by hand and restyled (`REUSE.toml`) |
 | `tests/fixtures/tree/`, `tests/fixtures/public-build.sha256` | The made-up trees the build tests use; the public build's manifest |
 | `docs/decisions/` | Why each decision was made |
@@ -129,12 +130,19 @@ The build reads two settings from the environment
   `site/src/data/family-tree.json`. A missing file fails the build.
 
 Family mode also adds five sign-in pages under `/auth/` (sign in, not on the list, sign-in did not finish, sign out,
-signed out), a "Family" label beside the wordmark, and Sign out, last in the header and in the footer's list. Signing
-out is a form sent by POST from `/auth/sign-out`, the only form the built-site check allows. The host that serves a
-family build runs the sign-in itself: it serves those pages without a session, accepts the sign-out only by POST from
-the site's own origin, and sends the headers that
-[docs/decisions/2026-11-29-family-sign-in-pages.md](docs/decisions/2026-11-29-family-sign-in-pages.md) lists. Family
-mode markup in `Page.astro` uses only classes the site already uses, so the public build does not change.
+signed out), a "Family" label beside the wordmark, Sign out, last in the header and in the footer's list, and the
+colour scheme switch (Device, Light, Dark) beside Sign out: in the header from 640 px, in the footer on phones, and
+under the card on the sign-in pages. Signing out is a form sent by POST from `/auth/sign-out`; the switch is a form on
+every family page, sent by POST to `/prefs/theme` with the page's own address as `back`. The built-site check allows
+these forms only in a family build. The host that serves a family build runs the sign-in itself: it serves those pages
+without a session, accepts the sign-out and the switch only by POST from the site's own origin, keeps the chosen
+scheme in a cookie and marks each page with it, and sends the headers that
+[docs/decisions/2026-11-29-family-sign-in-pages.md](docs/decisions/2026-11-29-family-sign-in-pages.md) lists, with
+`form-action 'self'` on every family page
+([docs/decisions/2026-12-01-space-glass-and-two-schemes.md](docs/decisions/2026-12-01-space-glass-and-two-schemes.md)).
+Family mode markup in `Page.astro` uses only classes the site already uses; the switch comes through the
+`@scheme-switch` alias in `astro.config.mjs`, which a public build points at a component that writes nothing, so the
+switch's markup and styles never reach a public page.
 
 Family mode's tree has its own pages and components in `site/src/family/`
 ([docs/decisions/2026-11-30-family-mode-tree-and-person-pages.md](docs/decisions/2026-11-30-family-mode-tree-and-person-pages.md)):
@@ -180,9 +188,15 @@ regenerates that manifest in the same pull request: `uv run --locked python -B t
 - Never run pnpm other than as `corepack pnpm` in `deploy/` or `site/`, and never `npx`.
 - Never change how the site looks without remaking `docs/images/` in the same pull request (the command above).
 - Never redraw or edit the logo files: a new logo comes from the maintainer as new files.
+- Never write a colour outside the tokens in `site/src/styles/global.css`, and write each once with `light-dark()`;
+  a new pair goes into `tests/test_colour_contrast.py`. Sizes come from the fluid scale there (`--step-*` for type,
+  `--space-*` for space, used as `text-(length:--step-0)` and `p-(--space-s)`); see the
+  [space and schemes record](docs/decisions/2026-12-01-space-glass-and-two-schemes.md).
 - Never add glass (the class `glass` or any `backdrop-filter`) beyond the header, the hero's logo card and its place
-  tag, or put more than a short label on it: the glass rules are in
-  [docs/decisions/2026-11-29-the-rich-hero-and-glass.md](docs/decisions/2026-11-29-the-rich-hero-and-glass.md).
+  tag, or put more than a short label on it, or put glass on glass: the glass rules are in
+  [docs/decisions/2026-11-29-the-rich-hero-and-glass.md](docs/decisions/2026-11-29-the-rich-hero-and-glass.md), refined
+  in [docs/decisions/2026-12-01-space-glass-and-two-schemes.md](docs/decisions/2026-12-01-space-glass-and-two-schemes.md)
+  (the header's extended backdrop sits on its own `::before`).
 - Never give a component in `site/` a `client:` directive, and never add a UI framework integration: the build then
   writes JavaScript, and the policy allows none.
 - Never give a living person in `site/src/data/family-tree.json` a name, Tamil name, years, gender or photo; the

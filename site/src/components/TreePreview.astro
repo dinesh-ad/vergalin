@@ -45,7 +45,7 @@ const edge = (person: Person) =>
               {person.name}
             </p>
             {/* தெரியவில்லை is 8.37 times the font size wide: at 11.5 % of the card it fits. */}
-            <p class="text-sm text-muted [&:lang(ta)]:text-[clamp(11px,11.5cqi,14px)]">{person.years}</p>
+            <p class="text-(length:--step--1) text-muted [&:lang(ta)]:text-[clamp(11px,11.5cqi,14px)]">{person.years}</p>
           </Card>
         ))}
       </div>

@@ -39,6 +39,15 @@ const treePage = new URL(
   import.meta.url,
 ).pathname;
 
+// The colour scheme switch, family mode only: the public site follows the device and holds no form, so a public page
+// gets a component that writes nothing (docs/decisions/2026-12-01-space-glass-and-two-schemes.md).
+const schemeSwitch = new URL(
+  process.env.SITE_MODE === "family"
+    ? "src/family/SchemeSwitch.astro"
+    : "src/components/NoSchemeSwitch.astro",
+  import.meta.url,
+).pathname;
+
 export default defineConfig({
   site: "https://vergalin.com",
   output: "static",
@@ -61,7 +70,9 @@ export default defineConfig({
   },
   vite: {
     plugins: [tailwindcss()],
-    resolve: { alias: { "@tree-data": treeData, "@tree-page": treePage } },
+    resolve: {
+      alias: { "@tree-data": treeData, "@tree-page": treePage, "@scheme-switch": schemeSwitch },
+    },
     // Tailwind 4's own browser floor, so the minifier keeps the -webkit-backdrop-filter that Safari before 18 needs.
     build: { cssTarget: ["chrome111", "edge111", "firefox128", "safari16.4"] },
   },

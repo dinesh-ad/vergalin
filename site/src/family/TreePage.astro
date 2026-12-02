@@ -23,53 +23,53 @@ const listed = names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names.
 const toggle = all
   ? { href: "/family-tree", text: "Close every branch" }
   : { href: "/family-tree/all", text: "Open every branch" };
-const action = "inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[13px] font-semibold no-underline transition-colors";
+const action = "inline-flex min-h-10 items-center gap-1.5 rounded-full px-4 py-2 text-(length:--step--1) font-semibold no-underline";
 const dot =
-  "relative mb-5 before:absolute before:top-1 before:-left-5 before:size-2.5 before:rounded-full before:border-2 before:border-tree-gold before:bg-card before:content-[''] last:before:bg-tree-gold";
+  "relative mb-(--space-l) before:absolute before:top-1.5 before:-left-5 before:size-2.5 before:rounded-full before:border-2 before:border-tree-gold before:bg-card before:content-[''] last:before:bg-tree-gold";
 ---
 
 <Page lang="en" page="/family-tree" title="Our family tree · Vergalin family tree" description={`The Vergalin family tree: the families of ${listed}.`}>
   <div class="tree-page relative isolate">
-    <div class="mx-auto max-w-6xl px-4 pt-8 pb-12 sm:px-5 sm:pt-12">
+    <div class="mx-auto max-w-6xl px-(--space-s-m) pt-(--space-l-xl) pb-(--space-xl-2xl)">
       <a href="#families" class="sr-only focus:not-sr-only focus:mb-3 focus:inline-block focus:rounded-full focus:bg-card focus:px-3 focus:py-1.5">Skip to the families</a>
       <p class="eyebrow text-kaveri">Family tree</p>
-      <h1 class="hero-title mt-2 text-[clamp(32px,3vw+1.4rem,62px)] leading-[1.1]">Our family tree</h1>
-      <p class="mt-3 max-w-[46rem] text-[15px] text-lead sm:text-[17px]">
+      <h1 class="page-title mt-(--space-2xs) text-(length:--step-5) leading-[1.08]">Our family tree</h1>
+      <p class="measure mt-(--space-s) text-(length:--step-0) text-lead">
         {people.size} people in {familyList.length} families. The gold thread follows the line down to {creator?.name ?? "the creator"}. Tap a name to see their family, or a branch to open it.
       </p>
-      <p class="mt-4 flex flex-wrap gap-1.5">
-        <a href={toggle.href} class={`${action} bg-primary text-on-red shadow-sm hover:bg-[#7a2418]`}>{toggle.text}</a>
+      <p class="mt-(--space-m) flex flex-wrap gap-(--space-2xs)">
+        <a href={toggle.href} class={`${action} bg-primary text-on-red shadow-sm hover:bg-red-hover`}>{toggle.text}</a>
         <a href="/people" class={`${action} bg-card text-ink ring-1 ring-tree-edge hover:ring-tree-gold`}>Everyone</a>
         {creator && <a href={`/people/${creator.id}`} class={`${action} text-temple hover:bg-accent`}>Start from {creator.name}</a>}
       </p>
-      <nav aria-label="Families on this page" class="family-bar glass z-10 mt-3 flex flex-wrap gap-1 rounded-[22px] p-1.5 max-sm:sticky max-sm:top-[78px] lg:sticky lg:top-[96px]">
+      <nav aria-label="Families on this page" class="family-bar glass z-10 mt-(--space-m) flex flex-wrap gap-1.5 rounded-[24px] p-2 max-sm:sticky max-sm:top-[78px] lg:sticky lg:top-[96px]">
         {views.map(({ id, title }) => (
-          <a href={`#${id}`} class={`${action} shrink-0 bg-card/70 text-ink ring-1 ring-tree-edge hover:bg-[#fff8ea] hover:ring-tree-gold`}>{title}</a>
+          <a href={`#${id}`} class={`${action} shrink-0 bg-card/70 text-ink ring-1 ring-tree-edge hover:bg-tag-soft hover:ring-tree-gold`}>{title}</a>
         ))}
       </nav>
 
-      <div id="families" class="grid scroll-mt-40 gap-x-12 min-[1100px]:grid-cols-2">
+      <div id="families" class="grid scroll-mt-40 grid-cols-[minmax(0,1fr)] gap-x-(--space-xl-2xl) min-[1100px]:grid-cols-2">
         {views.map((family) => (
           <section id={family.id} aria-labelledby={`${family.id}-title`} class="scroll-mt-40">
-            <div class="mt-8 mb-3 flex flex-wrap items-end gap-x-3 gap-y-1.5">
-              <h2 id={`${family.id}-title`} class="text-[26px] leading-tight">{family.title}</h2>
+            <div class="mt-(--space-xl) mb-(--space-m) flex flex-wrap items-end gap-x-(--space-xs) gap-y-(--space-2xs)">
+              <h2 id={`${family.id}-title`} class="text-(length:--step-3) leading-tight">{family.title}</h2>
               <span class="flex gap-1 pb-1">
                 <Badge variant="outline">{family.generations.length} generations shown</Badge>
                 <Badge variant="outline">{size(family.id)} people</Badge>
               </span>
             </div>
             <div class="relative ps-[22px]">
-              <span class="absolute top-1.5 bottom-1.5 left-[7px] w-0.5 rounded-sm bg-linear-to-b from-[#d9ae57] to-[#b9832f]" aria-hidden="true" />
-              {family.note && <p class="mb-3 rounded-xl border border-dashed border-[#cdbfa6] bg-card/50 px-3 py-2.5 text-[13.5px] text-muted">{family.note}</p>}
+              <span class="absolute top-1.5 bottom-1.5 left-[7px] w-0.5 rounded-sm bg-linear-to-b from-thread-start to-thread-end" aria-hidden="true" />
+              {family.note && <p class="measure mb-(--space-m) rounded-xl border border-dashed border-note-border bg-card/50 px-(--space-s) py-(--space-xs) text-(length:--step--1) text-muted">{family.note}</p>}
               <ol>
                 {family.generations.map((generation) => (
                   <li class={dot}>
-                    <p class="mb-2 flex flex-wrap items-center gap-2 text-xs font-semibold tracking-widest text-muted uppercase">
+                    <p class="mb-(--space-xs) flex flex-wrap items-center gap-2 text-(length:--step--2) font-semibold tracking-widest text-muted uppercase">
                       {generation.label}
                       <Badge class="tracking-normal normal-case"><span data-count>{generation.complete === false ? `${generation.members.length} known` : generation.members.length}</span></Badge>
                     </p>
-                    {generation.complete === false && <p class="-mt-1 mb-2 text-[12.5px] text-muted">More may not be recorded.</p>}
-                    <ol class="grid gap-2">
+                    {generation.complete === false && <p class="-mt-1 mb-(--space-xs) text-(length:--step--1) text-muted">More may not be recorded.</p>}
+                    <ol class="grid grid-cols-1 gap-(--space-xs-s)">
                       {generation.members.map((member) => (
                         <li><Branch member={member} open={all} /></li>
                       ))}
@@ -78,9 +78,9 @@ const dot =
                 ))}
               </ol>
               {family.joins.length > 0 && (
-                <ul class="mt-1 grid gap-1.5">
+                <ul class="mt-(--space-2xs) grid gap-(--space-2xs)">
                   {family.joins.map((join) => (
-                    <li><a href={join.href} data-join class="inline-flex items-center gap-1.5 rounded-full border border-[#e1c98f] bg-[#fff8ea] px-3 py-1 text-[13px] font-semibold text-tree-tag no-underline hover:border-tree-gold">{join.text}<svg aria-hidden="true" viewBox="0 0 16 16" class="size-3.5"><path d="M6 3.5 10.5 8 6 12.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg></a></li>
+                    <li><a href={join.href} data-join class="inline-flex items-center gap-1.5 rounded-full border border-tag-border bg-tag-soft px-3.5 py-1.5 text-(length:--step--1) font-semibold text-tree-tag no-underline hover:border-tree-gold">{join.text}<svg aria-hidden="true" viewBox="0 0 16 16" class="size-3.5"><path d="M6 3.5 10.5 8 6 12.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg></a></li>
                   ))}
                 </ul>
               )}
@@ -88,8 +88,8 @@ const dot =
           </section>
         ))}
       </div>
-      <p class="mt-10 text-[13px] text-muted sm:text-sm">Years marked "about" are estimates.</p>
-      <p class="mt-1 flex items-center gap-1.5 text-[13px] text-muted sm:text-sm">
+      <p class="mt-(--space-xl) text-(length:--step--1) text-muted">Years marked "about" are estimates.</p>
+      <p class="mt-1 flex items-center gap-1.5 text-(length:--step--1) text-muted">
         <MarriageSign label="Two interlocking rings" class="text-tree-tag" /> joins a couple.
       </p>
       <GenderLegend />

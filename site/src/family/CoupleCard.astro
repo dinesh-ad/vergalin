@@ -24,13 +24,13 @@ const tone = person(main).creator ? "creator" : onLine(main) ? "line" : "default
 
 {
   joined ? (
-    <ul aria-label="Couple" data-couple={main} class="grid">
+    <ul aria-label="Couple" data-couple={main} class="grid grid-cols-1">
       <li data-card="born-in">
         <Card tone={tone}><PersonRow id={main} place="born-in" context={context} quiet={quiet} /></Card>
       </li>
       <li data-card="joined" class="relative ms-8 mt-2 sm:ms-11">
-        <span aria-hidden="true" class="absolute -top-2 -left-[19px] h-[26px] border-l-2 border-dashed border-[#e1c98f]" />
-        <span aria-hidden="true" class="absolute top-[13px] -left-[29px] grid size-[22px] place-items-center rounded-full bg-card text-tree-tag ring-1 ring-[#e1c98f]"><MarriageSign class="h-[9px] w-[15px]" /></span>
+        <span aria-hidden="true" class="absolute -top-2 -left-[19px] h-[26px] border-l-2 border-dashed border-tag-border" />
+        <span aria-hidden="true" class="absolute top-[13px] -left-[29px] grid size-[22px] place-items-center rounded-full bg-card text-tree-tag ring-1 ring-tag-border"><MarriageSign class="h-[9px] w-[15px]" /></span>
         <Card tone="joined"><PersonRow id={joined} place="joined" context={context} quiet={quiet} /></Card>
       </li>
     </ul>

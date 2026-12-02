@@ -15,7 +15,7 @@ const { class: className = "", ...rest } = Astro.props as Props;
 <div
   {...rest}
   data-slot="card-footer"
-  class={cn("flex flex-wrap items-center gap-1.5 border-t border-tree-edge/80 bg-sandalwood/60 px-4 py-2.5 sm:px-5", className)}
+  class={cn("flex flex-wrap items-center gap-(--space-2xs) border-t border-tree-edge/80 bg-sandalwood/60 px-(--space-s-m) py-(--space-xs)", className)}
 >
   <slot />
 </div>

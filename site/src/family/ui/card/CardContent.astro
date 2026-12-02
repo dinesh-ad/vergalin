@@ -12,6 +12,6 @@ interface Props extends HTMLAttributes<"div"> {
 const { class: className = "", ...rest } = Astro.props as Props;
 ---
 
-<div {...rest} data-slot="card-content" class={cn("p-4 sm:p-5", className)}>
+<div {...rest} data-slot="card-content" class={cn("p-(--space-s-m)", className)}>
   <slot />
 </div>

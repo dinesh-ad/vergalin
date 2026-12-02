@@ -4,24 +4,33 @@
    public build's stylesheet (docs/decisions/2026-11-29-family-sign-in-pages.md). */
 @source not "../family";
 
-/* Every colour of the site, in this one place (docs/decisions/2026-11-28-the-site-design.md has the contrast of
-   each text pair). Turmeric is for lines and the logo only, never text. */
-@theme {
+/* Every colour of the site, in this one place, each written once for light and dark with light-dark(): the browser
+   picks by the page's colour scheme (docs/decisions/2026-12-01-space-glass-and-two-schemes.md). tests/
+   test_colour_contrast.py computes every text, ring and focus pair from these values in both schemes. Turmeric and
+   the tree's gold are for lines and the logo only, never text. The "Our name" band keeps the logo's green in both.
+   static: every variable is written out even where no class of this stylesheet uses it, since family mode's
+   stylesheet reads them without writing them again. */
+@theme static {
   --color-*: initial;
-  --color-sandalwood: #f7f2e9;
-  --color-card: #fffcf6;
-  --color-sand: #efe6d6;
-  --color-border: #d9cdb8;
-  --color-ink: #231a15;
-  --color-muted: #5a4a3e;
-  --color-lead: #4a3c32; /* the hero's paragraph, darker so it keeps AA over the coloured light */
-  --color-temple: #8a2b1e;
-  --color-kaveri: #1e5a57;
-  --color-turmeric: #b5791c;
+  --color-sandalwood: light-dark(#f7f2e9, #16110e); /* the page */
+  --color-card: light-dark(#fffcf6, #211915); /* paper: cards and the solid glass */
+  --color-card-lift: light-dark(#fffaf0, #2a211b); /* the living's avatar fill, above paper */
+  --color-sand: light-dark(#efe6d6, #2b221c);
+  --color-border: light-dark(#d9cdb8, #4a3c31); /* hairlines: never the only sign of anything */
+  --color-ink: light-dark(#231a15, #f2e8da);
+  --color-muted: light-dark(#5a4a3e, #c2b19e);
+  --color-meta: light-dark(#6a5848, #b8a690); /* years and small print on cards */
+  --color-lead: light-dark(
+    #4a3c32,
+    #d8c9b6
+  ); /* the hero's paragraph, darker so it keeps AA over the coloured light */
+  --color-temple: light-dark(#8a2b1e, #ef8f74);
+  --color-kaveri: light-dark(#1e5a57, #79c2ba);
+  --color-turmeric: light-dark(#b5791c, #d9a54a);
   --color-straw: #e8d9b5;
-  --color-man: #e3eeec;
-  --color-woman: #f6e6e2;
-  --color-living: #a8977a;
+  --color-man: light-dark(#e3eeec, #1c3431);
+  --color-woman: light-dark(#f6e6e2, #3a221d);
+  --color-living: light-dark(#a8977a, #8f7e66);
   --color-forest: #0e3326; /* the logo's dark green: the "Our name" band and the touch icon */
   --color-forest-lift: #1b4b37;
   --color-forest-deep: #0a281d;
@@ -29,21 +38,67 @@
   --color-gold: #d9ac5c; /* the tagline and its rules, on the dark green only */
   --color-wordmark: #f3e9d6;
   --color-on-red: #fff6ee;
+  --color-band-text: #f7f2e9; /* the "Our name" band's heading and text: light on the green in both schemes */
+  --color-on-teal: var(--color-sandalwood); /* words on the teal button */
+  /* The decorative surfaces' own colours, so tests/test_colour_contrast.py can score the words on them. */
+  --color-hero-top: light-dark(#f7ede4, #1b1511);
+  --color-hero-bottom: light-dark(#efe3d8, #15100d);
+  --color-glass-top: light-dark(rgb(255 253 248 / 0.8), rgb(38 30 25 / 0.84));
+  --color-glass-bottom: light-dark(rgb(255 250 242 / 0.64), rgb(30 23 19 / 0.72));
+  --color-btn-red-top: #a84a30;
+  --color-btn-red-bottom: #842c1b;
+  --color-btn-light-top: light-dark(rgb(255 255 255 / 0.75), rgb(255 240 220 / 0.1));
+  --color-btn-light-bottom: light-dark(rgb(255 255 255 / 0.35), rgb(255 240 220 / 0.04));
+  --color-red: light-dark(#8a2b1e, #a84a30); /* a red fill under on-red words, in both schemes */
+  --color-red-end: light-dark(#a8402c, #8a2b1e);
+  --color-red-hover: light-dark(#7a2418, #943c25);
   --color-tree-gold: #c99a4a; /* the family tree's thread, dots and line edge: never text */
-  --color-tree-tag: #8a5e1e; /* the tree's gold words and sign: the marriage sign, "Dinesh's line", the join link */
-  --color-tree-edge: #e4d8c4;
+  --color-thread-start: #d9ae57;
+  --color-thread-end: #b9832f;
+  --color-tree-tag: light-dark(#8a5e1e, #e0b86a); /* the tree's gold words and sign */
+  --color-tree-edge: light-dark(#e4d8c4, #3d3129);
+  --color-tag-border: light-dark(#e1c98f, #6b5530);
+  --color-tag-fill: light-dark(#fff4de, #2e2416);
+  --color-tag-soft: light-dark(#fff8ea, #2a2018); /* a hover's warm tint */
+  --color-note-border: light-dark(#cdbfa6, #57483b);
+  --color-joined-border: light-dark(#d9c7a3, #5e4d3a);
+  --color-branch-rule: light-dark(#e6cf99, #5a4828);
+  --color-creator-ink: light-dark(#7a4e14, #f0c766);
+  --color-unrecorded: light-dark(
+    #8c7a64,
+    #9a8873
+  ); /* "gender not recorded": 3:1 on paper and sand */
   /* The names shadcn's components use. */
   --color-background: var(--color-sandalwood);
   --color-card-foreground: var(--color-ink);
   --color-muted-foreground: var(--color-muted);
-  --color-primary: var(--color-temple);
-  --color-primary-foreground: var(--color-sandalwood);
+  --color-primary: var(--color-red);
+  --color-primary-foreground: var(--color-on-red);
   --color-accent: var(--color-sand);
   --color-accent-foreground: var(--color-ink);
   --color-ring: var(--color-kaveri);
   --font-heading: "Vergalin Heading", "Noto Serif Tamil", serif;
   --font-body: "Vergalin Text", "Noto Serif Tamil", sans-serif;
   --font-wordmark: "Vergalin Wordmark", "Vergalin Heading", serif;
+  /* One radius, the rest derived from it. */
+  --radius-sm: calc(var(--radius) - 0.375rem);
+  --radius-md: calc(var(--radius) - 0.25rem);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 0.25rem);
+  --radius-2xl: calc(var(--radius) + 0.5rem);
+  --radius-3xl: calc(var(--radius) + 1rem);
+}
+
+/* dark: follows the page's scheme: the device's, unless the family site's switch set data-scheme on <html>. */
+@custom-variant dark {
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-scheme="light"]) & {
+      @slot;
+    }
+  }
+  :root[data-scheme="dark"] & {
+    @slot;
+  }
 }
 
 /* Self-hosted subsets (scripts/make-fonts.py); each unicode-range is the subset the script keeps, so a page downloads
@@ -86,8 +141,58 @@
 }
 
 @layer base {
+  /* The page follows the device's scheme; the family site's switch may fix it with data-scheme on <html>. */
   :root {
+    color-scheme: light dark;
+    --radius: 1rem;
+
+    /* One fluid type scale and one space scale, Utopia-style: from 320 to 1440 px, 17 px at a ratio of 1.2 up to
+       19 px at 1.25. Each step's largest size is at most 2.5 times its smallest, so text still doubles at 200 %
+       zoom (WCAG 1.4.4). The numbers in each comment are px at 320 and at 1440. */
+    --step--2: clamp(0.7378rem, 0.7315rem + 0.0316vw, 0.76rem); /* 11.8 to 12.2: badges only */
+    --step--1: clamp(0.8854rem, 0.867rem + 0.0923vw, 0.95rem); /* 14.2 to 15.2 */
+    --step-0: clamp(1.0625rem, 1.0268rem + 0.1786vw, 1.1875rem); /* 17 to 19 */
+    --step-1: clamp(1.275rem, 1.2152rem + 0.2991vw, 1.4844rem); /* 20.4 to 23.8 */
+    --step-2: clamp(1.53rem, 1.437rem + 0.465vw, 1.8555rem); /* 24.5 to 29.7 */
+    --step-3: clamp(1.836rem, 1.6979rem + 0.6905vw, 2.3193rem); /* 29.4 to 37.1 */
+    --step-4: clamp(2.2032rem, 2.0044rem + 0.9942vw, 2.8992rem); /* 35.3 to 46.4 */
+    --step-5: clamp(2.6438rem, 2.3638rem + 1.4002vw, 3.624rem); /* 42.3 to 58 */
+
+    --space-3xs: clamp(0.25rem, 0.2321rem + 0.0893vw, 0.3125rem); /* 4 to 5 */
+    --space-2xs: clamp(0.5rem, 0.4643rem + 0.1786vw, 0.625rem); /* 8 to 10 */
+    --space-xs: clamp(0.8125rem, 0.7946rem + 0.0893vw, 0.875rem); /* 13 to 14 */
+    --space-s: clamp(1.0625rem, 1.0268rem + 0.1786vw, 1.1875rem); /* 17 to 19 */
+    --space-m: clamp(1.625rem, 1.5893rem + 0.1786vw, 1.75rem); /* 26 to 28 */
+    --space-l: clamp(2.125rem, 2.0536rem + 0.3571vw, 2.375rem); /* 34 to 38 */
+    --space-xl: clamp(3.1875rem, 3.0804rem + 0.5357vw, 3.5625rem); /* 51 to 57 */
+    --space-2xl: clamp(4.25rem, 4.1071rem + 0.7143vw, 4.75rem); /* 68 to 76 */
+    --space-3xl: clamp(6.375rem, 6.1607rem + 1.0714vw, 7.125rem); /* 102 to 114 */
+    /* One-up pairs: grow faster than one step, for gutters and the air between sections. */
+    --space-2xs-xs: clamp(0.5rem, 0.3929rem + 0.5357vw, 0.875rem); /* 8 to 14 */
+    --space-xs-s: clamp(0.8125rem, 0.7054rem + 0.5357vw, 1.1875rem); /* 13 to 19 */
+    --space-s-m: clamp(1.0625rem, 0.8661rem + 0.9821vw, 1.75rem); /* 17 to 28 */
+    --space-m-l: clamp(1.625rem, 1.4107rem + 1.0714vw, 2.375rem); /* 26 to 38 */
+    --space-l-xl: clamp(2.125rem, 1.7143rem + 2.0536vw, 3.5625rem); /* 34 to 57 */
+    --space-xl-2xl: clamp(3.1875rem, 2.7411rem + 2.2321vw, 4.75rem); /* 51 to 76 */
+    --space-2xl-3xl: clamp(4.25rem, 3.4286rem + 4.1071vw, 7.125rem); /* 68 to 114 */
+    /* A custom pair: the air above and below each section of the home page. */
+    --space-section: clamp(5.5rem, 5.0357rem + 2.3214vw, 7.125rem); /* 88 to 114 */
+
+    /* Paper: a hairline and a soft layered shadow, never glass. */
+    --shadow-paper:
+      0 1px 2px light-dark(rgb(60 30 20 / 0.06), rgb(0 0 0 / 0.35)),
+      0 14px 32px -22px light-dark(rgb(60 30 20 / 0.42), rgb(0 0 0 / 0.7));
+    --shadow-line:
+      0 0 0 3px light-dark(rgb(240 199 102 / 0.22), rgb(240 199 102 / 0.14)),
+      0 14px 32px -22px light-dark(rgb(120 80 20 / 0.5), rgb(0 0 0 / 0.7));
+  }
+
+  :root[data-scheme="light"] {
     color-scheme: light;
+  }
+
+  :root[data-scheme="dark"] {
+    color-scheme: dark;
   }
 
   *,
@@ -104,7 +209,33 @@
     background: var(--color-sandalwood);
     color: var(--color-ink);
     font-family: var(--font-body);
+    font-size: var(--step-0);
     line-height: 1.6;
+  }
+
+  /* A quiet warm field behind every page, so the floating glass has colour to frost. Decoration only. */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      radial-gradient(
+        60% 45% at 0% 0%,
+        light-dark(rgb(244 200 170 / 0.32), rgb(150 80 50 / 0.16)),
+        transparent 70%
+      ),
+      radial-gradient(
+        50% 40% at 100% 8%,
+        light-dark(rgb(46 120 98 / 0.1), rgb(46 120 98 / 0.12)),
+        transparent 70%
+      ),
+      radial-gradient(
+        70% 50% at 50% 100%,
+        light-dark(rgb(232 217 181 / 0.32), rgb(120 90 40 / 0.1)),
+        transparent 70%
+      );
   }
 
   h1,
@@ -113,6 +244,13 @@
     font-family: var(--font-heading);
     font-weight: 600;
     line-height: 1.15;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+
+  p,
+  li {
+    text-wrap: pretty;
   }
 
   a {
@@ -120,15 +258,22 @@
     text-underline-offset: 0.2em;
   }
 
+  /* A link inside running text is underlined, so it is told apart from the words around it without colour
+     (WCAG 2.2 SC 1.4.1; axe's link-in-text-block). Links with a class of their own are styled where they are. */
+  :where(p, li) > a:not([class]) {
+    text-decoration-line: underline;
+    text-decoration-thickness: 1px;
+  }
+
   :focus-visible {
     outline: 3px solid var(--color-kaveri);
-    outline-offset: 2px;
+    outline-offset: 3px;
   }
 }
 
 @layer components {
   .eyebrow {
-    font-size: 13px;
+    font-size: var(--step--1);
     font-weight: 600;
     letter-spacing: 0.14em;
     text-transform: uppercase;
@@ -139,26 +284,80 @@
     letter-spacing: normal;
   }
 
-  /* Glass, by the rules of docs/decisions/2026-11-29-the-rich-hero-and-glass.md:
+  /* A reading measure for running text. */
+  .measure {
+    max-width: 65ch;
+  }
+
+  /* The logo for the page's scheme: logo.svg on light grounds, logo-on-dark.svg on dark ones. Two images, one hidden,
+     because a <picture> media query would follow the device and not the family site's switch. */
+  .logo-dark {
+    display: none;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-scheme="light"]) .logo-light {
+      display: none;
+    }
+
+    :root:not([data-scheme="light"]) .logo-dark {
+      display: block;
+    }
+  }
+
+  :root[data-scheme="dark"] .logo-light {
+    display: none;
+  }
+
+  :root[data-scheme="dark"] .logo-dark {
+    display: block;
+  }
+
+  /* Glass, by the rules of docs/decisions/2026-11-29-the-rich-hero-and-glass.md and their refinement in
+     docs/decisions/2026-12-01-space-glass-and-two-schemes.md:
      a. only the floating layer has it: the header, the hero's logo card and its place tag;
-     b. no page has more than those three (scripts/check-built-site.py counts them);
+     b. no page has more than those three (scripts/check-built-site.py counts them), and never glass on glass;
      c. blur 24px and saturate 170% from 768 px up, blur 10px below, never animated, with the -webkit- prefix;
-     d. solid #FFFCF6 with no blur where backdrop-filter is not supported, for less transparency, and for more contrast;
+     d. solid paper with no blur where backdrop-filter is not supported, for less transparency, for more contrast and
+        in forced colours;
      e. only short labels sit on it;
-     f. a bright rim, an inner top highlight and one soft, large, faint shadow. */
+     f. tinted by the scheme (warm white in light, warm ink in dark, never white on dark), a hairline rim, a 1 px inner
+        highlight and one soft, large, faint shadow. */
   .glass {
-    /* At least .58 white everywhere, so its labels keep AA even over the dark green band. */
-    background: linear-gradient(135deg, rgb(255 255 255 / 0.8), rgb(255 255 255 / 0.58));
-    border: 1.5px solid rgb(255 255 255 / 0.85);
+    /* At least .64 opaque everywhere, so its labels keep AA even over the dark green band (tests/test_colour_contrast.py). */
+    background: linear-gradient(135deg, var(--color-glass-top), var(--color-glass-bottom));
+    border: 1px solid light-dark(rgb(255 255 255 / 0.85), rgb(255 236 214 / 0.14));
     box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.95),
-      0 22px 60px -22px rgb(60 30 20 / 0.35);
+      inset 0 1px 0 light-dark(rgb(255 255 255 / 0.95), rgb(255 240 220 / 0.1)),
+      0 22px 60px -22px light-dark(rgb(60 30 20 / 0.35), rgb(0 0 0 / 0.65));
     -webkit-backdrop-filter: blur(10px);
     backdrop-filter: blur(10px);
   }
 
+  /* The header's extended backdrop (Josh W. Comeau, "Next-level frosted glass"): the blur sits on a layer twice the
+     header's height, masked back to the header, so the header frosts the colour just below it before it slides
+     under. The header clips it to its rounded edge. */
+  .glass-nav {
+    overflow: clip;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  .glass-nav::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 -100%;
+    z-index: -1;
+    pointer-events: none;
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    -webkit-mask-image: linear-gradient(to bottom, #000 0 50%, transparent 50% 100%);
+    mask-image: linear-gradient(to bottom, #000 0 50%, transparent 50% 100%);
+  }
+
   @media (min-width: 768px) {
-    .glass {
+    .glass:not(.glass-nav),
+    .glass-nav::before {
       -webkit-backdrop-filter: blur(24px) saturate(170%);
       backdrop-filter: blur(24px) saturate(170%);
     }
@@ -177,6 +376,10 @@
       -webkit-backdrop-filter: none;
       backdrop-filter: none;
     }
+
+    .glass-nav::before {
+      display: none;
+    }
   }
 
   @media (prefers-contrast: more) {
@@ -184,7 +387,24 @@
       background: var(--color-card);
       -webkit-backdrop-filter: none;
       backdrop-filter: none;
-      border: 1px solid var(--color-border);
+      border: 1px solid var(--color-muted);
+    }
+
+    .glass-nav::before {
+      display: none;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .glass {
+      background: Canvas;
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+      border: 1px solid CanvasText;
+    }
+
+    .glass-nav::before {
+      display: none;
     }
   }
 
@@ -224,9 +444,9 @@
 
   /* The language switch: a light track, and the page's language as a red pill with a soft glow. */
   .lang-switch {
-    background: rgb(255 255 255 / 0.45);
-    border: 1px solid rgb(255 255 255 / 0.9);
-    box-shadow: inset 0 1px 2px rgb(60 30 20 / 0.08);
+    background: light-dark(rgb(255 255 255 / 0.45), rgb(255 240 220 / 0.06));
+    border: 1px solid light-dark(rgb(255 255 255 / 0.9), rgb(255 236 214 / 0.12));
+    box-shadow: inset 0 1px 2px light-dark(rgb(60 30 20 / 0.08), rgb(0 0 0 / 0.3));
   }
 
   .lang-on {
@@ -237,29 +457,56 @@
       0 6px 14px -6px rgb(138 43 30 / 0.7);
   }
 
+  /* Hover and focus: a short colour change, never movement, and none when motion is reduced. */
+  @media (prefers-reduced-motion: no-preference) {
+    a,
+    button,
+    summary {
+      transition:
+        color 150ms ease,
+        background-color 150ms ease,
+        border-color 150ms ease,
+        box-shadow 150ms ease;
+    }
+  }
+
   /* The hero's buttons: red with an inner top highlight and a soft red glow; a light pill with green text. Neither
      is glass: no backdrop-filter. */
   .btn-red {
     color: var(--color-on-red);
-    background: linear-gradient(180deg, #a84a30 0%, #9a3b26 55%, #842c1b 100%);
+    background: linear-gradient(
+      180deg,
+      var(--color-btn-red-top) 0%,
+      #9a3b26 55%,
+      var(--color-btn-red-bottom) 100%
+    );
     box-shadow:
       inset 0 1.5px 0 rgb(255 220 200 / 0.6),
       inset 0 -6px 14px rgb(70 15 5 / 0.25),
-      0 16px 30px -12px rgb(138 43 30 / 0.75),
+      0 16px 30px -12px light-dark(rgb(138 43 30 / 0.75), rgb(0 0 0 / 0.6)),
       0 0 0 1px rgb(120 35 20 / 0.35);
+  }
+
+  .btn-red:hover {
+    background: linear-gradient(180deg, #9a3b26 0%, #8a2b1e 100%);
   }
 
   .btn-light {
     color: var(--color-kaveri);
-    background: linear-gradient(180deg, rgb(255 255 255 / 0.75), rgb(255 255 255 / 0.35));
-    border: 1.5px solid rgb(30 90 87 / 0.35);
+    background: linear-gradient(180deg, var(--color-btn-light-top), var(--color-btn-light-bottom));
+    border: 1.5px solid light-dark(rgb(30 90 87 / 0.35), rgb(121 194 186 / 0.45));
     box-shadow:
-      inset 0 1px 0 #fff,
-      0 12px 26px -16px rgb(30 90 87 / 0.5);
+      inset 0 1px 0 light-dark(#fff, rgb(255 240 220 / 0.12)),
+      0 12px 26px -16px light-dark(rgb(30 90 87 / 0.5), rgb(0 0 0 / 0.6));
   }
 
-  /* The hero: layered light, a clay sphere, thin white curves and soft spots, all decorative and aria-hidden. The
-     light reaches up behind the floating header; the hero clips everything else at its sides and bottom. */
+  .btn-light:hover {
+    border-color: var(--color-kaveri);
+  }
+
+  /* The hero: layered light, a clay sphere, thin curves and soft spots, all decorative and aria-hidden. The light
+     reaches up behind the floating header; the hero clips everything else at its sides and bottom. In dark the light
+     is dimmed to embers and a deep green glow. */
   .hero {
     position: relative;
     isolation: isolate;
@@ -271,23 +518,31 @@
     position: absolute;
     inset: -16rem 0 0;
     z-index: -2;
+    --sky-green: light-dark(rgb(46 120 98 / 0.55), rgb(46 120 98 / 0.32));
     background:
-      radial-gradient(60% 60% at 92% 22%, rgb(46 120 98 / 0.55), transparent 60%),
-      radial-gradient(50% 50% at 78% 72%, rgb(126 170 150 / 0.45), transparent 65%),
-      radial-gradient(55% 50% at 12% 22%, rgb(244 200 170 / 0.65), transparent 70%),
-      radial-gradient(40% 40% at 45% 52%, rgb(255 240 226 / 0.9), transparent 70%),
-      linear-gradient(180deg, #f7ede4, #efe3d8);
+      radial-gradient(60% 60% at 92% 22%, var(--sky-green), transparent 60%),
+      radial-gradient(
+        50% 50% at 78% 72%,
+        light-dark(rgb(126 170 150 / 0.45), rgb(70 110 95 / 0.22)),
+        transparent 65%
+      ),
+      radial-gradient(
+        55% 50% at 12% 22%,
+        light-dark(rgb(244 200 170 / 0.65), rgb(150 80 50 / 0.3)),
+        transparent 70%
+      ),
+      radial-gradient(
+        40% 40% at 45% 52%,
+        light-dark(rgb(255 240 226 / 0.9), rgb(70 48 36 / 0.55)),
+        transparent 70%
+      ),
+      linear-gradient(180deg, var(--color-hero-top), var(--color-hero-bottom));
   }
 
   /* On phones the green light sits behind the eyebrow's end: softer there, so it keeps AA. */
   @media (max-width: 767px) {
     .hero-sky {
-      background:
-        radial-gradient(60% 60% at 92% 22%, rgb(46 120 98 / 0.4), transparent 60%),
-        radial-gradient(50% 50% at 78% 72%, rgb(126 170 150 / 0.45), transparent 65%),
-        radial-gradient(55% 50% at 12% 22%, rgb(244 200 170 / 0.65), transparent 70%),
-        radial-gradient(40% 40% at 45% 52%, rgb(255 240 226 / 0.9), transparent 70%),
-        linear-gradient(180deg, #f7ede4, #efe3d8);
+      --sky-green: light-dark(rgb(46 120 98 / 0.4), rgb(46 120 98 / 0.26));
     }
   }
 
@@ -295,25 +550,25 @@
      eyebrow keeps at least 4.6:1 in both languages (docs/decisions/2026-11-29-the-rich-hero-and-glass.md). */
   @media (max-width: 379px) {
     .hero-sky {
-      background:
-        radial-gradient(60% 60% at 92% 22%, rgb(46 120 98 / 0.3), transparent 60%),
-        radial-gradient(50% 50% at 78% 72%, rgb(126 170 150 / 0.45), transparent 65%),
-        radial-gradient(55% 50% at 12% 22%, rgb(244 200 170 / 0.65), transparent 70%),
-        radial-gradient(40% 40% at 45% 52%, rgb(255 240 226 / 0.9), transparent 70%),
-        linear-gradient(180deg, #f7ede4, #efe3d8);
+      --sky-green: light-dark(rgb(46 120 98 / 0.3), rgb(46 120 98 / 0.22));
     }
+  }
+
+  .hero-curves {
+    color: light-dark(#fff, rgb(255 230 205 / 0.22));
   }
 
   .hero-sphere {
     position: absolute;
     z-index: -1;
     border-radius: 50%;
+    /* In dark, the clay is dimmed to embers, so it does not glare on the dark ground. */
     background: radial-gradient(
       circle at 62% 28%,
-      #e7a486 0,
-      #c8775a 30%,
-      #a4523a 58%,
-      #7e3826 80%
+      light-dark(#e7a486, #6e4334) 0,
+      light-dark(#c8775a, #5a3324) 30%,
+      light-dark(#a4523a, #47261a) 58%,
+      light-dark(#7e3826, #331b12) 80%
     );
   }
 
@@ -322,14 +577,18 @@
     position: absolute;
     inset: 0;
     border-radius: 50%;
-    background: radial-gradient(circle at 70% 20%, rgb(255 236 220 / 0.55), transparent 35%);
+    background: radial-gradient(
+      circle at 70% 20%,
+      light-dark(rgb(255 236 220 / 0.55), rgb(255 220 190 / 0.12)),
+      transparent 35%
+    );
   }
 
   .hero-spot {
     position: absolute;
     z-index: -1;
     border-radius: 50%;
-    background: rgb(255 255 255 / 0.55);
+    background: light-dark(rgb(255 255 255 / 0.55), rgb(255 225 195 / 0.07));
     filter: blur(18px);
   }
 
@@ -337,16 +596,26 @@
     position: absolute;
     z-index: -1;
     border-radius: 50%;
-    background: radial-gradient(circle, rgb(70 150 120 / 0.45), transparent 65%);
+    background: radial-gradient(
+      circle,
+      light-dark(rgb(70 150 120 / 0.45), rgb(70 150 120 / 0.28)),
+      transparent 65%
+    );
     filter: blur(30px);
   }
 
-  /* The title's soft emboss: a light 1 px highlight below and a soft dark shadow. */
+  /* The title's soft emboss: a light 1 px highlight below and a soft dark shadow; in dark, only a deep shadow. */
   .hero-title {
     font-weight: 700;
     text-shadow:
-      0 1px 0 rgb(255 255 255 / 0.7),
-      0 3px 10px rgb(80 40 20 / 0.18);
+      0 1px 0 light-dark(rgb(255 255 255 / 0.7), rgb(0 0 0 / 0.35)),
+      0 3px 10px light-dark(rgb(80 40 20 / 0.18), rgb(0 0 0 / 0.45));
+  }
+
+  /* Page headings outside the hero: a crisp 1 px lift, no blur, which stays sharp on phones. */
+  .page-title {
+    font-weight: 700;
+    text-shadow: 0 1px 0 light-dark(rgb(255 255 255 / 0.8), rgb(0 0 0 / 0.5));
   }
 
   /* The logo card's highlights: a light from the top left, a warm one at the bottom right, and a streak. */
@@ -357,8 +626,16 @@
     border-radius: inherit;
     pointer-events: none;
     background:
-      radial-gradient(120% 80% at 15% 0%, rgb(255 255 255 / 0.75), transparent 40%),
-      radial-gradient(70% 60% at 100% 100%, rgb(255 220 200 / 0.35), transparent 60%);
+      radial-gradient(
+        120% 80% at 15% 0%,
+        light-dark(rgb(255 255 255 / 0.75), rgb(255 240 220 / 0.08)),
+        transparent 40%
+      ),
+      radial-gradient(
+        70% 60% at 100% 100%,
+        light-dark(rgb(255 220 200 / 0.35), rgb(200 120 90 / 0.12)),
+        transparent 60%
+      );
   }
 
   .hero-card::after {
@@ -369,7 +646,7 @@
     width: 30%;
     height: 10%;
     border-radius: 50%;
-    background: rgb(255 255 255 / 0.75);
+    background: light-dark(rgb(255 255 255 / 0.75), rgb(255 240 220 / 0.1));
     filter: blur(10px);
     transform: rotate(-12deg);
     pointer-events: none;
@@ -377,7 +654,7 @@
 
   .hero-logo {
     position: relative;
-    filter: drop-shadow(0 12px 16px rgb(60 30 20 / 0.25));
+    filter: drop-shadow(0 12px 16px light-dark(rgb(60 30 20 / 0.25), rgb(0 0 0 / 0.45)));
   }
 
   /* The "Our name" band: the logo's dark green with a soft lift, and blurred leaves behind. */
@@ -420,8 +697,16 @@
     height: 34rem;
     z-index: -1;
     background:
-      radial-gradient(70% 60% at 100% 0%, rgb(46 120 98 / 0.22), transparent 70%),
-      radial-gradient(60% 50% at 0% 0%, rgb(244 200 170 / 0.55), transparent 70%);
+      radial-gradient(
+        70% 60% at 100% 0%,
+        light-dark(rgb(46 120 98 / 0.22), rgb(46 120 98 / 0.16)),
+        transparent 70%
+      ),
+      radial-gradient(
+        60% 50% at 0% 0%,
+        light-dark(rgb(244 200 170 / 0.55), rgb(150 80 50 / 0.2)),
+        transparent 70%
+      );
   }
 
   /* The bar's red segment is the family the address points into, the first one at the start. */
@@ -439,17 +724,19 @@
   .keeper-card {
     border: 2.5px solid transparent;
     background:
-      linear-gradient(160deg, #fffdf8, #fff4de) padding-box,
+      linear-gradient(160deg, light-dark(#fffdf8, #2b2118), light-dark(#fff4de, #231a12))
+      padding-box,
       linear-gradient(135deg, #f1d58f, #b9832f 38%, #f0c766 62%, #9c6a22) border-box;
     box-shadow:
-      0 0 0 6px rgb(240 199 102 / 0.16),
-      0 18px 30px -22px rgb(120 80 20 / 0.45);
+      0 0 0 6px light-dark(rgb(240 199 102 / 0.16), rgb(240 199 102 / 0.1)),
+      0 18px 30px -22px light-dark(rgb(120 80 20 / 0.45), rgb(0 0 0 / 0.7));
   }
 
   .keeper-ring {
     border: 3px solid transparent;
     background:
-      radial-gradient(circle at 35% 30%, #fff8e6, #f6e4b8) padding-box,
+      radial-gradient(circle at 35% 30%, light-dark(#fff8e6, #3a2c15), light-dark(#f6e4b8, #2c2210))
+      padding-box,
       linear-gradient(135deg, #f1d58f, #b9832f, #f0c766) border-box;
   }
 

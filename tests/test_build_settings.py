@@ -36,7 +36,7 @@ AUTH = {
     "auth/sign-out.html": "Sign out of the family site?",
     "auth/signed-out.html": f"You{APOSTROPHE}re signed out",
 }
-SIGN_OUT_LINK = '<a href="/auth/sign-out" lang="en"'
+SIGN_OUT_LINK = 'href="/auth/sign-out" lang="en"'
 LABEL = ">Family</span>"
 pytestmark = pytest.mark.build
 
@@ -144,11 +144,16 @@ def test_family_mode_has_the_five_sign_in_pages(family: Path) -> None:
     assert "Continue with Google" in sign_in
 
 
-def test_only_the_sign_out_page_has_a_form_and_it_posts(family: Path) -> None:
-    forms = {name: page.count("<form") for name, page in pages(family).items() if "<form" in page}
-    assert forms == {"auth/sign-out.html": 1}
-    page = pages(family)["auth/sign-out.html"]
-    assert re.search(r'<form[^>]* method="post"[^>]* action="/auth/logout"', page)
+def test_the_forms_are_the_sign_out_page_s_and_each_page_s_scheme_switch(family: Path) -> None:
+    """Only the sign-out page signs out; every page has the colour scheme switch: once under a
+    sign-in page's card, and in the header and the footer of every other page
+    (docs/decisions/2026-12-01-space-glass-and-two-schemes.md)."""
+    for name, page in pages(family).items():
+        sign_out = re.findall(r'<form[^>]* method="post"[^>]* action="/auth/logout"', page)
+        scheme = re.findall(r'<form method="post" action="/prefs/theme"', page)
+        assert len(sign_out) == (name == "auth/sign-out.html"), name
+        assert len(scheme) == (1 if name.startswith("auth/") else 2), name
+        assert page.count("<form") == len(sign_out) + len(scheme), name
 
 
 def test_family_mode_pages_carry_the_label_and_two_sign_out_links(family: Path) -> None:
@@ -168,9 +173,14 @@ def test_the_family_header_and_footer_use_only_classes_the_pages_already_use(
 ) -> None:
     """Tailwind writes a class into the one stylesheet whenever any source names it, so a new class
     in family mode's header or footer would change the public build's stylesheet too. A class may
-    come from a page of either build, or from any other source Tailwind reads in both modes."""
+    come from a page of either build, or from any other source Tailwind reads in both modes. The
+    colour scheme switch is left out: a public build never imports it ("@scheme-switch"), and its
+    classes are its own scoped styles, on family pages only."""
     frame = re.compile(r"<header.*?</header>|<footer.*?</footer>", re.DOTALL)
-    family_pages = {n: p for n, p in pages(family).items() if not n.startswith("auth/")}
+    switch = re.compile(r'<form method="post" action="/prefs/theme".*?</form>', re.DOTALL)
+    family_pages = {
+        n: switch.sub("", p) for n, p in pages(family).items() if not n.startswith("auth/")
+    }
     used = set().union(*(classes(p) for p in pages(public).values()))
     used |= set().union(*(classes(frame.sub("", p)) for p in family_pages.values()))
     src = ROOT / "site" / "src"

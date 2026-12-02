@@ -539,8 +539,9 @@ def test_the_colour_legend_names_the_three(family: Path, name: str) -> None:
 
 
 def luminance(colour: str) -> float:
-    """WCAG 2.2's relative luminance of a #rrggbb colour."""
-    channels = [int(colour[i : i + 2], 16) / 255 for i in (1, 3, 5)]
+    """WCAG 2.2's relative luminance of a #rgb or #rrggbb colour."""
+    hex6 = colour[1:] if len(colour) == 7 else "".join(c * 2 for c in colour[1:])
+    channels = [int(hex6[i : i + 2], 16) / 255 for i in (0, 2, 4)]
     r, g, b = (c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in channels)
     return 0.2126 * r + 0.7152 * g + 0.0722 * b
 
@@ -551,12 +552,25 @@ def contrast(a: str, b: str) -> float:
 
 
 def test_the_three_colours_pass_non_text_contrast_on_a_card(family: Path) -> None:
-    """WCAG 2.2 SC 1.4.11: a ring or an edge needs 3:1 against the card it sits on."""
+    """WCAG 2.2 SC 1.4.11: a ring or an edge needs 3:1 against its card, in both schemes.
+
+    Every colour is written once as light-dark(light, dark). For the browsers the build still
+    serves, it writes each one as lightningcss's two variables, which color-scheme switches; the
+    built stylesheet is read for both values. tests/test_colour_contrast.py checks every other pair
+    from the source.
+    """
     own, site = own_and_site_stylesheets(family)
-    tokens = dict(re.findall(r"--color-([a-z-]+):\s*(#[0-9a-f]{6})\b", site + own))
-    for name in COLOUR.values():
-        for ground in ("card", "sand"):
-            assert contrast(tokens[name], tokens[ground]) >= 3, (name, ground)
+    found = re.findall(
+        r"--color-([a-z-]+):\s*var\(--lightningcss-light,\s*(#[0-9a-f]{3,6})\)\s*"
+        r"var\(--lightningcss-dark,\s*(#[0-9a-f]{3,6})\)",
+        site + own,
+    )
+    tokens = {name: (light, dark) for name, light, dark in found}
+    for scheme in (0, 1):
+        for name in COLOUR.values():
+            for ground in ("card", "sand"):
+                ratio = contrast(tokens[name][scheme], tokens[ground][scheme])
+                assert ratio >= 3, (name, ground, scheme)
 
 
 # The reviewer's fixes of 2026-11-30 (the second addendum of the 2026-11-30 decision record)
@@ -905,3 +919,61 @@ def test_the_family_build_passes_the_built_site_check(family: Path) -> None:
         check=False,
     )
     assert done.returncode == 0, done.stdout + done.stderr
+
+
+# The colour scheme switch (docs/decisions/2026-12-01-space-glass-and-two-schemes.md)
+
+THEME_FORM = re.compile(r"<form\b[^>]*action=\"/prefs/theme\"[^>]*>.*?</form>", re.S)
+
+
+def canonical(name: str) -> str:
+    """A built page's address: no .html, and / for the home page."""
+    path = "/" + name.removesuffix(".html")
+    return "/" if path == "/index" else path.removesuffix("/index")
+
+
+def test_every_family_page_has_the_switch_posting_back_to_its_own_address(family: Path) -> None:
+    """Device, Light and Dark, built with Device pressed, and back holding the page's address."""
+    names = sorted(str(p.relative_to(family)) for p in family.rglob("*.html"))
+    assert "auth/sign-in.html" in names
+    assert "people.html" in names
+    for name in names:
+        html = page(family, name)
+        forms = THEME_FORM.findall(html)
+        assert forms, name
+        for form in forms:
+            assert re.search(r'<form method="post" action="/prefs/theme"', form), name
+            backs = re.findall(r'<input type="hidden" name="back" value="([^"]*)"', form)
+            assert backs == [canonical(name)], (name, backs)
+            pressed = r'name="scheme" value="([a-z]+)" aria-pressed="(true|false)"'
+            buttons = re.findall(pressed, form)
+            assert buttons == [("device", "true"), ("light", "false"), ("dark", "false")], name
+
+
+def test_the_switch_on_phones_is_in_the_footer_only(family: Path) -> None:
+    """The owner chose the footer for phones: the header keeps one row, with no compact switch."""
+    html = page(family, "family-tree.html")
+    places = re.findall(r'action="/prefs/theme"[^>]*data-place="([a-z]+)"', html)
+    assert sorted(places) == ["footer", "header"]
+
+
+def test_a_public_page_has_no_switch(public: Path) -> None:
+    for p in public.rglob("*.html"):
+        assert "/prefs/theme" not in p.read_text(encoding="utf-8"), p.name
+
+
+@pytest.mark.parametrize("mode", ["family", "public"])
+def test_every_footer_link_is_a_44px_target_on_phones_and_24px_elsewhere(
+    family: Path, public: Path, mode: str
+) -> None:
+    """WCAG 2.2 SC 2.5.8 asks at least 24 px; phones get 44. Both builds share the footer."""
+    out = family if mode == "family" else public
+    for name in ("index.html", "family-tree.html", "privacy.html"):
+        nav = re.search(r'<nav id="site-nav".*?</nav>', page(out, name), re.S)
+        assert nav, name
+        links = re.findall(r"<a\b[^>]*>", nav.group(0))
+        assert len(links) >= 7, name
+        for link in links:
+            classes = re.search(r'class="([^"]*)"', link)
+            assert classes, (name, link)
+            assert {"min-h-11", "sm:min-h-6"} <= set(classes.group(1).split()), (name, link)

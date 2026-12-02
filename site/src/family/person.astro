@@ -40,14 +40,14 @@ const numbers = [
   { term: "Grandchildren", value: grandchildren(p) },
   { term: allSiblings ? "Brothers and sisters" : "Known brothers and sisters", value: brothers.length },
 ].filter((n) => n.value > 0);
-const heading = "mb-2 flex items-center gap-2 text-xs font-semibold tracking-widest text-muted uppercase";
-const button = "inline-flex min-h-11 items-center gap-1.5 rounded-full px-3.5 py-2 text-[13.5px] font-semibold no-underline transition-colors sm:min-h-0";
+const heading = "mb-(--space-xs) flex items-center gap-2 text-(length:--step--2) font-semibold tracking-widest text-muted uppercase";
+const button = "inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 py-2 text-(length:--step--1) font-semibold no-underline sm:min-h-10";
 const crumb = "inline-flex min-h-6 items-center text-muted no-underline hover:text-ink hover:underline";
 ---
 
 <Page lang="en" page="/family-tree" title={`${name} · Vergalin family tree`} description={`${name}'s family in the Vergalin family tree.`}>
   <div class="tree-page relative isolate">
-    <div class="mx-auto max-w-6xl px-4 pt-8 pb-12 sm:px-5 sm:pt-12">
+    <div class="mx-auto max-w-6xl px-(--space-s-m) pt-(--space-l-xl) pb-(--space-xl-2xl)">
       <Breadcrumb>
         <BreadcrumbList>
           <BreadcrumbItem><a href="/family-tree" class={crumb}>Family tree</a></BreadcrumbItem>
@@ -58,14 +58,14 @@ const crumb = "inline-flex min-h-6 items-center text-muted no-underline hover:te
         </BreadcrumbList>
       </Breadcrumb>
 
-      <Card tone={p.creator ? "creator" : onLine(p.id) ? "line" : "default"} class="mt-4">
-        <CardContent class="flex flex-wrap items-center gap-4">
+      <Card tone={p.creator ? "creator" : onLine(p.id) ? "line" : "default"} class="mt-(--space-m)">
+        <CardContent class="flex flex-wrap items-center gap-(--space-s)">
           <Avatar tone={tone(p)} size="lg"><AvatarFallback>{initial(p)}</AvatarFallback></Avatar>
           <div class="flex min-w-0 flex-1 flex-col gap-1.5">
             {p.creator && <Badge variant="creator" class="self-start">Creator of the family tree</Badge>}
-            <h1 class={`hero-title text-[clamp(30px,2.6vw+1.2rem,48px)] leading-[1.08] ${p.unnamed ? "italic" : ""}`}>{name}</h1>
-            {kin && <p data-slot="relation" class="font-heading text-[17px] text-lead italic">{kin}</p>}
-            <div class="flex flex-wrap items-center gap-1.5 text-[13.5px] text-muted">
+            <h1 class={`page-title text-(length:--step-4) leading-[1.08] ${p.unnamed ? "italic" : ""}`}>{name}</h1>
+            {kin && <p data-slot="relation" class="font-heading text-(length:--step-1) text-lead italic">{kin}</p>}
+            <div class="flex flex-wrap items-center gap-1.5 text-(length:--step--1) text-muted">
               <span class="sr-only">{genderWords[genderOf(p)]}</span>
               {p.years && <span class="me-1">{p.years}</span>}
               {onLine(p.id) && creator && <Badge variant="line">{creator.name}'s line</Badge>}
@@ -75,21 +75,21 @@ const crumb = "inline-flex min-h-6 items-center text-muted no-underline hover:te
           </div>
         </CardContent>
         <CardFooter>
-          {creator && creator.id !== p.id && <a href={`/people/${creator.id}`} class={`${button} bg-primary text-on-red shadow-sm hover:bg-[#7a2418]`}>Back to {creator.name}</a>}
+          {creator && creator.id !== p.id && <a href={`/people/${creator.id}`} class={`${button} bg-primary text-on-red shadow-sm hover:bg-red-hover`}>Back to {creator.name}</a>}
           {anchor && <a href={`/family-tree/all#${anchor}`} class={`${button} bg-card text-ink ring-1 ring-tree-edge hover:ring-tree-gold`}>See in the tree</a>}
           <a href="/people" class={`${button} text-temple hover:bg-accent`}>Everyone</a>
         </CardFooter>
       </Card>
 
-      <div class="mt-7 grid gap-x-10 gap-y-7 min-[1000px]:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
-        <div class="relative grid gap-6 ps-[22px]">
-          <span class="absolute top-1.5 bottom-1.5 left-[7px] w-0.5 rounded-sm bg-linear-to-b from-[#d9ae57] to-[#b9832f]" aria-hidden="true" />
+      <div class="mt-(--space-xl) grid gap-x-(--space-xl) gap-y-(--space-l) min-[1000px]:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
+        <div class="relative grid gap-(--space-l) ps-[22px]">
+          <span class="absolute top-1.5 bottom-1.5 left-[7px] w-0.5 rounded-sm bg-linear-to-b from-thread-start to-thread-end" aria-hidden="true" />
           <section aria-labelledby="parents" data-section="parents">
             <h2 id="parents" class={heading}>Parents</h2>
             {p.parents.length > 0 ? (
               <CoupleCard context="person" id={p.parents[0] as string} partner={p.parents[1] ?? null} />
             ) : (
-              <p class="rounded-xl border border-dashed border-[#cdbfa6] bg-card/50 px-3 py-2.5 text-[13.5px] text-muted">Not recorded yet.</p>
+              <p class="rounded-xl border border-dashed border-note-border bg-card/50 px-(--space-s) py-(--space-xs) text-(length:--step--1) text-muted">Not recorded yet.</p>
             )}
           </section>
           {p.partners.length > 0 ? (
@@ -105,29 +105,29 @@ const crumb = "inline-flex min-h-6 items-center text-muted no-underline hover:te
           {p.children.length > 0 && (
             <section aria-labelledby="children" data-section="children">
               <h2 id="children" class={heading}>Their children · {complete ? p.children.length : `${p.children.length} known`}</h2>
-              {!complete && <p class="-mt-1 mb-2 text-[12.5px] text-muted">More may not be recorded.</p>}
-              <ol class="grid gap-2 sm:grid-cols-2">
+              {!complete && <p class="-mt-1 mb-(--space-xs) text-(length:--step--1) text-muted">More may not be recorded.</p>}
+              <ol class="grid gap-(--space-xs-s) sm:grid-cols-2">
                 {p.children.map((c) => <li><CoupleCard context="person" id={c} partner={person(c).partners[0] ?? null} /></li>)}
               </ol>
             </section>
           )}
         </div>
-        <aside class="grid content-start gap-6">
+        <aside class="grid content-start gap-(--space-l)">
           {brothers.length > 0 && (
             <section aria-labelledby="siblings" data-section="siblings">
               <h2 id="siblings" class={heading}>Brothers and sisters · {allSiblings ? brothers.length : `${brothers.length} known`}</h2>
-              {!allSiblings && <p class="-mt-1 mb-2 text-[12.5px] text-muted">More may not be recorded.</p>}
-              <ol class="grid gap-2">{brothers.map((s) => <li><CoupleCard context="person" id={s} partner={null} /></li>)}</ol>
+              {!allSiblings && <p class="-mt-1 mb-(--space-xs) text-(length:--step--1) text-muted">More may not be recorded.</p>}
+              <ol class="grid grid-cols-1 gap-(--space-xs-s)">{brothers.map((s) => <li><CoupleCard context="person" id={s} partner={null} /></li>)}</ol>
             </section>
           )}
           {numbers.length > 0 && (
-            <section aria-labelledby="numbers" data-section="numbers" class="rounded-2xl border border-tree-edge bg-card/60 p-4">
+            <section aria-labelledby="numbers" data-section="numbers" class="rounded-2xl border border-tree-edge bg-card p-(--space-s) shadow-(--shadow-paper)">
               <h2 id="numbers" class={heading}>In numbers</h2>
               <dl class="grid grid-cols-3 gap-2 text-center">
                 {numbers.map((n) => (
                   <div>
-                    <dt class="text-[12px] text-muted">{n.term}</dt>
-                    <dd class="font-heading text-[22px] font-semibold text-ink">{n.value}</dd>
+                    <dt class="text-(length:--step--1) leading-tight text-muted">{n.term}</dt>
+                    <dd class="mt-1 font-heading text-(length:--step-3) font-semibold text-ink">{n.value}</dd>
                   </div>
                 ))}
               </dl>
@@ -135,7 +135,7 @@ const crumb = "inline-flex min-h-6 items-center text-muted no-underline hover:te
           )}
         </aside>
       </div>
-      <div class="mt-10"><GenderLegend /></div>
+      <div class="mt-(--space-xl)"><GenderLegend /></div>
     </div>
   </div>
 </Page>
