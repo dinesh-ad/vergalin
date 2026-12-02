@@ -8,7 +8,8 @@
 <h1 align="center">Vergalin</h1>
 
 <p align="center">
-  Of the roots. The family's home on the web, in English and Tamil.
+  Of the roots. The family's genealogy and home on the web, in English and Tamil.<br>
+  <span lang="ta">வேர்களின். எங்கள் குடும்பத்தின் வம்சாவளி.</span>
 </p>
 
 <p align="center">
@@ -41,9 +42,10 @@
 
 ## What this is
 
-Vergalin, வேர்களின், means "of the roots". This repository holds our family's website, vergalin.com: who we are, the
-land we come from, the ancestors who came before us, and the privacy policy of Vergalin Backup, the family's private
-backup tool. The site is built from `site/`.
+Vergalin, வேர்களின், means "of the roots". It is our family's genealogy.
+<span lang="ta">இது எங்கள் குடும்பத்தின் வம்சாவளியைச் சொல்லும் தளம்.</span> This repository holds its website, vergalin.com:
+who we are, the land we come from, the ancestors who came before us, and the privacy policy of Vergalin Backup, the
+family's private backup tool. The site is built from `site/`.
 
 ## What is on the site
 

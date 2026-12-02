@@ -61,10 +61,9 @@ const man = card.kind === "deceased" && card.gender === "man";
       <span class="keeper-ring grid size-[58px] shrink-0 place-items-center rounded-full font-heading text-(length:--step-2) font-bold text-creator-ink" aria-hidden="true">
         {card.initial}
       </span>
-      <span class="flex min-w-0 flex-col items-start gap-1.5">
-        <span class="lang-on rounded-full px-3 py-1 text-(length:--step--2) font-semibold tracking-[0.14em] uppercase">Keeper of the roots</span>
+      <span class="flex min-w-0 flex-col items-start gap-1.5 pe-8">
+        <span class="lang-on max-w-full rounded-full px-3 py-1 text-(length:--step--2) font-semibold tracking-[0.06em] uppercase">Creator of the family tree</span>
         <span class="font-heading text-(length:--step-3) leading-[1.15] font-bold">{card.name}</span>
-        <span class="text-(length:--step--1) text-meta">Keeps this family tree</span>
       </span>
     </div>
   )

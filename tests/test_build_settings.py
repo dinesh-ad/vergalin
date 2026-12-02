@@ -15,6 +15,7 @@ import subprocess
 import sys
 import tempfile
 from collections.abc import Iterator
+from html import unescape
 from pathlib import Path
 
 import pytest
@@ -108,6 +109,30 @@ def test_public_mode_shows_no_living_name_or_year(public: Path) -> None:
         assert "Born " not in page, name
         assert NOINDEX not in page, name
     assert "Former partner" not in tree
+
+
+def description(page: str) -> str:
+    found = re.search(r'<meta name="description" content="([^"]*)"', page)
+    assert found is not None
+    return unescape(found.group(1))
+
+
+def test_the_home_and_tree_descriptions_say_genealogy(public: Path) -> None:
+    """The homes keep the Vergalin Backup clause, which Google's verification reads, unchanged."""
+    html = pages(public)
+    home, tamil = description(html["index.html"]), description(html["ta.html"])
+    assert "its genealogy and family tree" in home
+    assert home.endswith(", and the home of Vergalin Backup.")
+    assert "வம்சாவளி" in tamil
+    assert tamil.endswith(", Vergalin Backup கருவியின் இல்லம்.")
+    assert "genealogy by generation" in description(html["family-tree.html"])
+
+
+def test_the_public_tree_names_the_creator_and_never_a_keeper(public: Path) -> None:
+    tree = pages(public)["family-tree.html"]
+    assert tree.count("Creator of the family tree") == 1
+    assert "the creator of the family tree. Tap" in tree
+    assert [w for w in ("Keeper of the roots", "Keeps this", "who keeps") if w in tree] == []
 
 
 def test_family_mode_shows_names_and_marks_every_page_noindex(family: Path) -> None:
