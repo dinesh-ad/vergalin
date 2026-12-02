@@ -90,7 +90,7 @@ done
 | `site/src/family/` | Family mode only: the sign-in pages, the colour scheme switch (`SchemeSwitch.astro`), and the tree, person and Everyone pages with their model (`model.ts`) and stylesheet |
 | `site/src/styles/global.css`, `tests/test_colour_contrast.py` | Every colour (light and dark, with `light-dark()`), the fluid type and space scale, and the glass; the test that scores every colour pair in both schemes |
 | `site/src/family/ui/` | bejamas/ui's Card, Badge, Avatar, Separator and Breadcrumb, copied by hand and restyled (`REUSE.toml`) |
-| `tests/fixtures/tree/`, `tests/fixtures/public-build.sha256` | The made-up trees the build tests use; the public build's manifest |
+| `tests/fixtures/tree/`, `tests/fixtures/public-build.sha256` | The made-up trees the build tests use, who everyone is to each viewer (`viewers-kinship.txt`) and the creator's view before viewers (`creator-view.json`); the public build's manifest |
 | `docs/decisions/` | Why each decision was made |
 | `docs/invariants.md` | The rules family mode's tree must keep, each with its test |
 
@@ -162,6 +162,22 @@ the tree page (through the `@tree-page` alias in `astro.config.mjs`), `/family-t
   recorded". One person's two entries agree on it. Family mode colours and shapes each card by it (the addendum of
   the decision record above). Public data never gives a living person a gender: the rules above and
   `tests/test_family_tree.py` refuse it.
+
+Every relative sees the tree from their own place
+([docs/decisions/2026-12-02-every-relative-sees-the-tree-from-their-own-place.md](docs/decisions/2026-12-02-every-relative-sees-the-tree-from-their-own-place.md)).
+One build holds every viewpoint, and the host that serves it picks, by three marks on elements that are never inside one
+another:
+
+- `data-for-viewer="<id>"`: for that living person only, and `hidden` in the build. The host shows the signed-in
+  viewer's, without `hidden`, and removes everyone else's.
+- `data-for-viewer=""`: the creator's view, shown in the build. The host keeps it for someone not linked to a person in
+  the tree and removes it for a linked viewer.
+- `data-not-for-viewer="<id>"`: for everyone but that person, shown in the build. The host removes it for that viewer.
+
+Anything in family mode that depends on who is looking uses them (`You.astro`, `ToViewer.astro`, `OwnWords.astro`,
+`ViewerWelcome.astro`); no mark goes on a sign-in page. The home page's welcome line comes through the
+`@viewer-welcome` alias, as the switch does. A change to the words changes `viewers-kinship.txt` by hand, from the drawn
+tree.
 
 Family mode's stylesheet, `site/src/family/family.css`, names each folder it scans and keeps the site's layers; a new
 folder under `site/src/family/` needs its own `@source` line. The rules and their tests: [docs/invariants.md](docs/invariants.md).

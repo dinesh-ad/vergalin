@@ -2,7 +2,9 @@
 
 Date: 2026-11-30
 Status: accepted; its line on the public tree's keeper wording is superseded by
-[Genealogy, the creator and the locked hearts](2026-12-02-genealogy-creator-and-locked-hearts.md)
+[Genealogy, the creator and the locked hearts](2026-12-02-genealogy-creator-and-locked-hearts.md), and the second
+addendum's line on how a person relates to the creator by
+[Every relative sees the tree from their own place](2026-12-02-every-relative-sees-the-tree-from-their-own-place.md)
 Supersedes: for family mode only, the lines of [The family tree on phones](2026-11-29-the-family-tree-on-phones.md)
 that show the living as "Living, kept private", follow one line per family, and fix the family bar to two families.
 The public tree keeps them.
