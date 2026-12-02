@@ -232,7 +232,7 @@ def year_problems(tree: Path) -> list[str]:
 def _is_year(value: object, person: Entry) -> bool:
     if value is None:
         return person.get("living") is not True
-    return isinstance(value, int) and not isinstance(value, bool) and 1000 <= value <= 9999
+    return isinstance(value, int) and 1000 <= value <= 9999
 
 
 def _texts(node: object, where: str) -> Iterator[tuple[str, str]]:
