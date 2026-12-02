@@ -183,3 +183,19 @@ The design, its sources and its numbers: [docs/decisions/2026-12-01-space-glass-
   (`scripts/check-headers.py` pins the public policy; the host's own tests pin the family one).
 - Every footer link is a 44 px target on phones and at least 24 px from 640 px, in both builds
   (`test_family_mode_pages.py::test_every_footer_link_is_a_44px_target_on_phones_and_24px_elsewhere`).
+
+## Birth dates: years only
+
+- No file, path or commit message, and no pull request's commits, title or description, holds a full date within 40
+  characters of a birth word, in English or Tamil; a date elsewhere is allowed. A finding says where, never the date
+  (`test_check_birth_dates.py`, every test). The hooks and CI run it
+  (`::test_the_hooks_run_it_at_commit_in_ci_and_on_the_message`, `::test_ci_checks_the_pull_requests_commits_and_text`).
+- The check and the pattern are the same files wherever they are used (`::test_a_shared_file_matches_its_recorded_sha256`).
+- In the tree and the made-up trees a year is four figures, or null for someone who has died; a person who has died carries
+  only the listed fields; no text or key is a full date (`test_family_tree.py::test_the_tree_holds_years_only`,
+  `::test_every_made_up_file_holds_years_only`, `::test_a_field_for_a_day_or_a_month_fails`,
+  `::test_a_year_that_is_not_four_figures_fails`, `::test_a_full_date_in_any_text_fails`).
+- No built page holds a full date, in text or attributes, but the privacy pages' own inside `<time>`
+  (`test_check_built_site.py::test_a_full_date_on_a_page_fails_and_is_not_shown`,
+  `::test_a_date_inside_time_passes_on_the_privacy_pages_only`,
+  `::test_a_date_outside_time_fails_on_a_privacy_page_too`, `::test_numbers_that_draw_and_name_files_are_not_dates`).

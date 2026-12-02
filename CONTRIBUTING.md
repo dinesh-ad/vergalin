@@ -19,6 +19,7 @@ From the repository root, unless the command starts with `cd deploy` or `cd site
 | Run one test | `uv run --locked pytest tests/test_check_headers.py::test_the_real_file_passes` |
 | Lint, format and types | `uv run --locked ruff check`, `uv run --locked ruff format --check`, `uv run --locked mypy` |
 | Check the headers | `uv run --locked python -B scripts/check-headers.py` |
+| Check the staged files for a full birth date | `uv run --locked python -B scripts/check-birth-dates.py files` |
 | Check the staged files for family names | `uv run --locked python -B scripts/check-family-names.py files` |
 | Strip a photo before adding it | `exiftool -all= -tagsFromFile @ -Orientation -overwrite_original <photo>` |
 | Check images for metadata | `uv run --locked python -B scripts/check-photo-metadata.py <image>...` |
@@ -36,8 +37,9 @@ From the repository root, unless the command starts with `cd deploy` or `cd site
 | Remake the site's fonts | download the three releases and the Cinzel font that `scripts/make-fonts.py` names, then `uv run --locked python -B scripts/make-fonts.py <Lora zip> <Source Sans 3 VF zip> <Noto Serif Tamil zip> <Cinzel-Regular.ttf>` |
 | Show a person's photo on the family tree | strip it as above, save it as `site/src/assets/photos/<id>.jpg` with the person's id from `site/src/data/family-tree.json`, and set that person's `"photo"` from `null` to `"<id>.jpg"`; photos kept private stay in the family's private records, not in this repository |
 
-The hooks need `uv`, `gitleaks`, `lychee` and `exiftool` on PATH and libmagic for `reuse`; the preview needs Node 24
-with corepack. Python is 3.14.10, as `.python-version` says; uv installs it on first use.
+The hooks need `uv`, `gitleaks`, `lychee` and `exiftool` on PATH, libmagic for `reuse`, and Node 24 with corepack and
+the site's tools installed for `Biome (site)`, which runs at commit when a file under `site/` changes; the preview needs
+Node 24 with corepack too. Python is 3.14.10, as `.python-version` says; uv installs it on first use.
 
 The family-names hooks read two lists outside the repository, one name per line, which the maintainer creates:
 `~/.config/vergalin/family-names.txt`, every family name (it may be a link to a list kept for other records), and
@@ -81,6 +83,7 @@ done
 | `.github/workflows/deploy.yml` | The deploy: checks and SBOM, attestations, upload from `production`; `tests/test_deploy_workflow.py` keeps its triggers, secrets and pins |
 | `scripts/check-headers.py` | The header check the `headers` hook runs |
 | `scripts/check-family-names.py` | The family-names hooks; reads only the two lists above and prints where, never a name |
+| `scripts/check-birth-dates.py`, `scripts/privacy_patterns.py` | Refuse a full birth date (see Boundaries), and the patterns they and the built-site check read; `tests/test_check_birth_dates.py` |
 | `scripts/check-photo-metadata.py`, `tests/fixtures/photos/` | The photo check, and the stripped images its tests plant tags into |
 | `tests/conftest.py` | The throwaway-repository guard every test runs under, with fake names lists |
 | `scripts/check-suppressions.sh`, `.github/scripts/` | Copies of other projects' files (see Boundaries) |
@@ -100,6 +103,8 @@ done
 anchor), a `title`, an optional `note`, and a `root`: its earliest known person. Any person may have a `partner`
 and `children`, oldest first, so each generation nests under the one before; `"birthOrder": true` on a parent says
 the children's order is their birth order.
+
+Years only: `born` and `died` are four figures or `null`, no field holds a day or a month, and no text holds a full date.
 
 - **A person who has died** has `id`, `en`, `ta`, `gender` (`man` or `woman`), `born`, `died`, `approx` (the years
   are estimates, shown as "About") and `photo` (`null`, or `"<id>.jpg"`).
@@ -197,6 +202,11 @@ regenerates that manifest in the same pull request: `uv run --locked python -B t
 - Never write an email address or a phone number in any page, file or commit, nor a family member's name unless it is
   on the approved ancestors' list.
 - Never read, print or copy the names lists.
+- Never write anyone's full birth date, in a file, a path, a commit message or a pull request: the year only. The hooks
+  and CI refuse a full date within 40 characters of a birth word, English or Tamil; a date elsewhere, such as a
+  decision's, is fine. `scripts/check-birth-dates.py` and `scripts/privacy_patterns.py` are shared, byte for byte, with the
+  checks of the family's own data: change them there in the same step, and their sha256 in
+  `tests/test_check_birth_dates.py`.
 - Never add a photo before stripping it with the command above: location, camera and author data must not be
   published.
 - Never edit `.github/scripts/` or `scripts/check-suppressions.sh` by hand: copy the file again from its source and
