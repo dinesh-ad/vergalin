@@ -199,6 +199,10 @@ regenerates that manifest in the same pull request: `uv run --locked python -B t
   (the header's extended backdrop sits on its own `::before`).
 - Never give a component in `site/` a `client:` directive, and never add a UI framework integration: the build then
   writes JavaScript, and the policy allows none.
+- Never write a role word (husband, wife, son, daughter, keeper, or the Tamil words) on any page, in either mode or
+  language: a card shows a name and years, and an unnamed partner reads "<Name>'s partner"
+  ([docs/decisions/2026-12-02-genealogy-creator-and-locked-hearts.md](docs/decisions/2026-12-02-genealogy-creator-and-locked-hearts.md);
+  `tests/test_build_settings.py` refuses them).
 - Never give a living person in `site/src/data/family-tree.json` a name, Tamil name, years, gender or photo; the
   creator of the tree is the one living person with a name, and only deceased ancestors get photos
   (`tests/test_family_tree.py` refuses the rest).

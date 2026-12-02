@@ -70,7 +70,7 @@ The design and its numbers: the addendum of
   for a woman, stone when not recorded), its avatar's ring, and hidden "man", "woman" or "gender not recorded"
   (`::test_each_row_shows_its_gender_by_edge_ring_and_hidden_text`); an unnamed partner is not recorded
   (`::test_the_unnamed_partner_is_not_recorded`).
-- The deceased keep their tinted avatar and role word and gain the edge; the creator keeps the gold ring and gains the
+- The deceased keep their tinted avatar and gain the edge; the creator keeps the gold ring and gains the
   edge (`::test_the_deceased_keep_their_avatar_and_gain_the_edge`,
   `::test_the_creator_keeps_the_gold_ring_and_gains_the_edge`).
 - A living person carries no role word (`::test_a_living_person_with_a_gender_carries_no_role_word`).
@@ -116,6 +116,21 @@ The design, its sources and its numbers: the second addendum of
   (`::test_someone_without_a_partner_shows_their_card_without_a_heading`).
 - The family bar is solid and sticks only below a one-row header
   (`::test_the_family_bar_is_solid_and_sticks_only_below_a_one_row_header`).
+
+## Words, the switch and the sign
+
+The design, its sources and its numbers: [docs/decisions/2026-12-02-genealogy-creator-and-locked-hearts.md](decisions/2026-12-02-genealogy-creator-and-locked-hearts.md).
+
+- The home and tree descriptions say genealogy, and the Vergalin Backup clause is unchanged
+  (`test_build_settings.py::test_the_home_and_tree_descriptions_say_genealogy`).
+- The public tree names the creator once and never a keeper
+  (`test_build_settings.py::test_the_public_tree_names_the_creator_and_never_a_keeper`).
+- Every language switch says தமிழ் in full (`test_build_settings.py::test_every_language_switch_says_tamil_in_full`).
+- The public tree and the home preview tell a man from a woman by ring shape and hidden words, in the page's language
+  (`test_build_settings.py::test_the_public_tree_shows_gender_by_ring_shape_and_hidden_words`,
+  `::test_the_home_preview_tells_gender_by_hidden_words_in_the_page_s_language`).
+- The couple sign is two locked hearts, decoration beside a couple and an image named once in the key
+  (`test_build_settings.py::test_the_couple_sign_is_two_locked_hearts`).
 
 ## Space, light and dark, and the switch
 

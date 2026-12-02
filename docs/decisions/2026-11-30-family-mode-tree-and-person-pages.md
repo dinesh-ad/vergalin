@@ -1,7 +1,8 @@
 # Family mode's tree: everyone named, branches that open, and a page per person
 
 Date: 2026-11-30
-Status: accepted
+Status: accepted; its line on the public tree's keeper wording is superseded by
+[Genealogy, the creator and the locked hearts](2026-12-02-genealogy-creator-and-locked-hearts.md)
 Supersedes: for family mode only, the lines of [The family tree on phones](2026-11-29-the-family-tree-on-phones.md)
 that show the living as "Living, kept private", follow one line per family, and fix the family bar to two families.
 The public tree keeps them.
