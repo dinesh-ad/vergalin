@@ -14,6 +14,7 @@
 // The decision record is docs/decisions/2026-12-05-a-measured-accessibility-baseline.md. Any finding exits 1.
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { createRequire } from "node:module";
+import { availableParallelism } from "node:os";
 import { delimiter, join, resolve, sep } from "node:path";
 import { parseArgs } from "node:util";
 import AxeBuilder from "@axe-core/playwright";
@@ -39,7 +40,13 @@ const ZOOM_BASES = [
 ];
 const ZOOMS = [2, 2.5, 3, 4, 5]; // Chrome's zoom levels from 200% to its 500% maximum
 const TEXT = "h1, h2, h3, p, li";
-const POOL = 4;
+// As many pages at once as the machine can run, at most 8: on 16 cores 8 beat 4 and 2 (the accessibility decision
+// record, Faster); GitHub's runner has 4.
+const POOL = Math.min(availableParallelism(), 8);
+// axe is asked for violations only, and runs in the page itself (legacy mode) rather than finishing in a second blank
+// page: no page here can load a frame (default-src 'none'), the one thing legacy mode gives up.
+const axe = (page) =>
+  new AxeBuilder({ page }).options({ resultTypes: ["violations"] }).setLegacyMode(true);
 
 const started = Date.now();
 const { values: options, positionals } = parseArgs({
@@ -292,7 +299,7 @@ function layoutFindings(label, { scrollWidth, width, clipped }) {
 async function checkAxe(path, size, scheme) {
   const { context, page } = await open(path, size, scheme);
   try {
-    const results = await new AxeBuilder({ page }).withTags(TAGS).analyze();
+    const results = await axe(page).withTags(TAGS).analyze();
     for (const violation of results.violations) {
       for (const node of violation.nodes) {
         findings.push(
@@ -451,7 +458,7 @@ async function checkSkipLink(path, size, scheme) {
     if (!(await page.evaluate(colorsSettle))) {
       findings.push(`${label}: the focused skip link's colours never settle`);
     }
-    const contrast = await new AxeBuilder({ page })
+    const contrast = await axe(page)
       .include('a[href="#main"]')
       .withRules(["color-contrast"])
       .analyze();
