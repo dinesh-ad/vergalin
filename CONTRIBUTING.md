@@ -32,6 +32,11 @@ From the repository root, unless the command starts with `cd deploy` or `cd site
 | Build the site | `cd site && corepack pnpm run build`, into `site/dist/` |
 | Check the built site | `uv run --locked python -B scripts/check-built-site.py site/dist` |
 | Preview the site without the host's headers | `cd site && corepack pnpm run preview`, then open http://localhost:4321 |
+| Check every built page's accessibility | build it, then `cd site && corepack pnpm run accessibility dist` (needs Chrome; `CHROME` names another) |
+| Check family mode's accessibility, on the made-up tree | `cd site && SITE_MODE=family TREE_DATA=../tests/fixtures/tree/family-mode.json corepack pnpm exec astro build --outDir .astro/family-dist && corepack pnpm run accessibility .astro/family-dist --tree ../tests/fixtures/tree/family-mode.json` |
+| Run the accessibility checker's own tests | `uv run --locked pytest -q -m browser` (needs Chrome) |
+| Move playwright-core to a release that supports a newer Chrome | `cd site && corepack pnpm add -D --save-exact playwright-core@<version>`, the newest release at least 7 days old whose Chromium (its `browsers.json`) is at least Chrome's major version; pnpm refuses a newer one; then run the three rows above |
+| Check the live site against a build of what is deployed | `uv run --locked python -B scripts/check-live-site.py site/dist https://vergalin.com` (the deploy runs it after each deploy) |
 | Remake the README's pictures in `docs/images/` | `cd site && corepack pnpm run readme-images` (needs Chrome; `CHROME` names another) |
 | Check the site's lockfile ages | `cd site && corepack pnpm install --frozen-lockfile --lockfile-only` |
 | Remake the site's fonts | download the three releases and the Cinzel font that `scripts/make-fonts.py` names, then `uv run --locked python -B scripts/make-fonts.py <Lora zip> <Source Sans 3 VF zip> <Noto Serif Tamil zip> <Cinzel-Regular.ttf>` |
@@ -47,7 +52,8 @@ The family-names hooks read two lists outside the repository, one name per line,
 Without them every commit is refused. They run only on a contributor's machine, at commit, at commit-msg and at
 push, because CI has no lists ([why](docs/decisions/2026-11-28-family-names-only-approved-ancestors.md)).
 
-CI runs on every pull request. The checks to pass are `Gate summary`, `Secret scan / Full history`, `Local links`,
+CI runs on every pull request; its Accessibility job, behind `Gate summary`, runs the checks of the Accessibility section
+below. The checks to pass are `Gate summary`, `Secret scan / Full history`, `Local links`,
 `dependency-age` and `Analyze (actions)`. The commit policy, inside `Repository checks`, reads the repository variable
 `ALLOWED_COMMIT_IDENTITIES`.
 
@@ -77,6 +83,10 @@ done
 | `site/public/logo.svg`, `site/public/logo-on-dark.svg`, `site/src/assets/icon.svg` | The maintainer's logo, traced from the family's own artwork: for light grounds, for dark grounds, and the browser tab; the favicon and the Apple touch icon are drawn from them at build time |
 | `site/src/data/family-tree.json`, `site/src/lib/tree.ts` | The public family tree, as families (see Family tree data); what the tree page and the home preview read from it |
 | `site/scripts/readme-images.mjs`, `docs/images/` | Remakes the README's pictures from the built site; the pictures |
+| `site/scripts/serve-dist.mjs` | Serves a built folder as the host does, with its `/*` headers; the pictures and the accessibility checks use it |
+| `site/scripts/accessibility.mjs`, `tests/test_accessibility.py` | The accessibility checks of every built page, and their tests (see Accessibility) |
+| `scripts/check-live-site.py`, `tests/test_check_live_site.py` | The check of the live site after every deploy, and its tests |
+| `tests/test_type_scale.py` | Every type step still doubles by 500% zoom |
 | `scripts/make-fonts.py`, `scripts/check-built-site.py` | Make the site's font subsets; check the built files |
 | the `.jsonc` file at the root | The host's settings: files only, no script, the 404 page |
 | `deploy/` | The tool that previews and uploads the site, pinned in `pnpm-lock.yaml`; the age and install-script rules in `pnpm-workspace.yaml` |
@@ -190,11 +200,30 @@ folder under `site/src/family/` needs its own `@source` line. The rules and thei
 The rules above and `tests/test_family_tree.py` apply to this repository's own tree file. The build tests, which the
 default pytest run leaves out and CI's Site job runs, are `uv run --locked pytest -q -m build`:
 `tests/test_build_settings.py` builds a made-up tree in both modes, and `tests/test_public_build.py` checks the default
-public build byte for byte against `tests/fixtures/public-build.sha256`. A deliberate change to the public site
+public build byte for byte against `tests/fixtures/public-build.sha256`. The browser tests, which the default run also
+leaves out and CI's Accessibility job runs, are `uv run --locked pytest -q -m browser`. A deliberate change to the public site
 regenerates that manifest in the same pull request: `uv run --locked python -B tests/test_public_build.py --write`.
+
+## Accessibility
+
+Every built page is checked in Chrome, in light and dark, at a desktop and a phone width
+([decision](docs/decisions/2026-12-05-a-measured-accessibility-baseline.md), rules in [docs/invariants.md](docs/invariants.md)):
+axe-core's WCAG 2.0, 2.1 and 2.2 A and AA rules, reflow at 320 px, text at 200% that still doubles by 500% zoom, and
+the skip link, whose focused colours must pass axe's color-contrast rule in light and dark once their 150 ms fade
+has stopped. Family mode's person pages share one template, so with `--tree` (the tree file the build was made from)
+the first person page of each kind in that file (creator, unnamed, former partner, deceased, living) gets every check
+and the others get axe once (light, 390 px), reflow at 320 px and the keyboard check; a kind with no page fails. A
+finding names the page, the rule, the element and, for axe, its help page. The browser is the Chrome
+already installed (GitHub's runner has one), driven by `playwright-core` with no browser download; each run prints both
+versions and warns when Chrome is ahead of the Chromium playwright-core is built for. When Chrome will not start, move
+playwright-core as the Commands table says. No axe rule is disabled; one disabled later is named in the checker, its
+commit and its pull request, with the reason. A person still tests the site with a screen reader once a year, since
+axe-core finds "on average 57% of WCAG issues" (its README).
 
 ## Boundaries
 
+- Never remove the skip link or move it from first in `<body>`, and keep one `<main id="main">` on every page
+  (`site/scripts/accessibility.mjs`).
 - Never add a script, another web font, analytics, a cookie or a request to another site: `site/public/_headers` allows
   only the site's own files.
 - Never name the host's product or its tool outside the host's settings file, `deploy/` and the deploy workflow; write "the

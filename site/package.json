@@ -9,7 +9,8 @@
     "build": "ASTRO_TELEMETRY_DISABLED=1 astro build",
     "check": "ASTRO_TELEMETRY_DISABLED=1 astro check && biome ci --error-on-warnings .",
     "preview": "ASTRO_TELEMETRY_DISABLED=1 astro preview --host localhost --port 4321",
-    "readme-images": "ASTRO_TELEMETRY_DISABLED=1 astro build && node scripts/readme-images.mjs"
+    "readme-images": "ASTRO_TELEMETRY_DISABLED=1 astro build && node scripts/readme-images.mjs",
+    "accessibility": "node scripts/accessibility.mjs"
   },
   "dependencies": {
     "@tailwindcss/vite": "4.3.5",
@@ -21,7 +22,10 @@
   },
   "devDependencies": {
     "@astrojs/check": "0.9.12",
+    "@axe-core/playwright": "4.14.1",
     "@biomejs/biome": "2.6.8",
+    "axe-core": "4.14.1",
+    "playwright-core": "1.65.1",
     "typescript": "6.0.3"
   }
 }
