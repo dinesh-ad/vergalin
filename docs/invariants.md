@@ -136,6 +136,12 @@ the couple sign: [docs/decisions/2026-12-05-the-infinity-sign-joins-two-partners
   `::test_the_place_names_are_in_both_scripts`).
 - The public site names only Salem district, Tamil Nadu, as where the family comes from, and the Mettur Dam: no
   built file names another place in the district (`::test_the_public_build_names_only_salem_district`).
+- On the family site a person's Tamil name, where their record has one, shows after the English, inside `lang="ta"`,
+  wherever the person is named in their own right: tree, couple and branch cards, the person page's heading, the
+  Everyone list and the home preview. A person without one shows no empty element, and no family page has Tamil outside
+  `lang="ta"` (`test_family_mode_pages.py::test_a_tamil_name_shows_with_the_english_wherever_the_person_is_named`,
+  `::test_a_person_without_a_tamil_name_shows_no_empty_element`,
+  `::test_every_tamil_word_on_the_family_site_is_inside_lang_ta`).
 - Family mode's home preview tells a man from a woman by hidden words
   (`::test_the_home_preview_tells_gender_by_hidden_words_in_the_page_s_language`).
 - The couple sign is an infinity sign, one path in the text colour, decoration beside a couple and an image named

@@ -139,7 +139,8 @@ The build reads two settings from the environment
 ([docs/decisions/2026-11-29-tree-build-settings.md](docs/decisions/2026-11-29-tree-build-settings.md)):
 
 - `SITE_MODE`: `public`, the default and what this repository deploys, or `family`. Family mode shows living people's
-  names and birth years (`en` and `born`), keeps a person with `"unnamed": true` a private card, shows a former partner
+  names and birth years (`en` and `born`), and anyone's Tamil name (`ta`) beside the English where the record has
+  one, keeps a person with `"unnamed": true` a private card, shows a former partner
   (`"former": true`) only with `"consent": true`, and marks every page noindex. Any other value fails the build.
 - `TREE_DATA`: the tree file to build, as a path from the folder the build runs in; family mode only, and required
   there. The public build reads no tree. A missing file fails the build.
