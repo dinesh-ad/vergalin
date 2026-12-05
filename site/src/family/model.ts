@@ -23,6 +23,7 @@ import data from "@tree-data";
 interface Entry {
   id?: string;
   en?: string | null;
+  ta?: string | null;
   gender?: string;
   born?: number | null;
   actualBorn?: number;
@@ -57,6 +58,7 @@ export interface Place {
 export interface Person {
   id: string;
   name: string | null; // null: unnamed, or a deceased person whose name is not known
+  ta: string | null; // their name in Tamil, shown after the English where the record has it; null without a name
   living: boolean;
   creator: boolean;
   unnamed: boolean;
@@ -159,6 +161,7 @@ function record(e: Entry, family: Family, generation: number): Person {
     p = {
       id: e.id,
       name: e.unnamed ? null : (e.en ?? null),
+      ta: e.unnamed || !e.en ? null : (e.ta ?? null),
       living: e.living === true,
       creator: e.creator === true,
       unnamed: e.unnamed === true,

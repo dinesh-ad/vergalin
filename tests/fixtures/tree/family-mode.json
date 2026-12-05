@@ -4,12 +4,12 @@
     {
       "id": "alder", "title": "Example Alder's family",
       "root": {
-        "id": "a01", "en": "Example Alder", "ta": null, "gender": "man", "born": 1880, "died": 1950, "approx": true, "photo": null,
-        "partner": {"id": "a02", "en": "Example Bryony", "ta": null, "gender": "woman", "born": null, "died": 1955, "approx": false, "photo": null},
+        "id": "a01", "en": "Example Alder", "ta": "எக்ஸாம்பிள் ஆல்டர்", "gender": "man", "born": 1880, "died": 1950, "approx": true, "photo": null,
+        "partner": {"id": "a02", "en": "Example Bryony", "ta": "எக்ஸாம்பிள் பிரையனி", "gender": "woman", "born": null, "died": 1955, "approx": false, "photo": null},
         "birthOrder": true, "childrenComplete": true,
         "children": [
           {
-            "id": "a03", "en": "Example Cedar", "ta": null, "gender": "man", "born": 1910, "died": 1980, "approx": true, "photo": null,
+            "id": "a03", "en": "Example Cedar", "ta": "எக்ஸாம்பிள் சீடர்", "gender": "man", "born": 1910, "died": 1980, "approx": true, "photo": null,
             "partner": {"id": "a04", "en": "Example Dahlia", "ta": null, "gender": "woman", "born": 1915, "died": 1990, "approx": true, "photo": null},
             "birthOrder": true,
             "children": [
@@ -18,19 +18,19 @@
                 "partner": {"id": "a07", "en": "Example Holly", "ta": null, "gender": "woman", "born": 1938, "died": 2010, "approx": false, "photo": null}
               },
               {
-                "id": "p01", "living": true, "gender": "man", "en": "Example Fennel", "born": 1940,
+                "id": "p01", "living": true, "gender": "man", "en": "Example Fennel", "ta": "எக்ஸாம்பிள் ஃபென்னல்", "born": 1940,
                 "partner": {"id": "p02", "living": true, "gender": "man", "en": "Example Basil", "born": 1942},
                 "children": [{"id": "p03", "living": true, "gender": "woman", "en": "Example Clover", "born": 1968}]
               },
               {
                 "id": "p04", "living": true, "gender": "man", "line": true, "en": "Example Garnet", "born": 1945,
-                "partner": {"id": "p05", "living": true, "gender": "woman", "en": "Example Hazel", "born": 1948, "from": "hawthorn"},
+                "partner": {"id": "p05", "living": true, "gender": "woman", "en": "Example Hazel", "ta": "எக்ஸாம்பிள் ஹேசல்", "born": 1948, "from": "hawthorn"},
                 "children": [
                   {
                     "id": "p06", "living": true, "gender": "woman", "en": "Example Laurel", "born": 1972, "partner": {"id": "p07", "living": true, "unnamed": true},
                     "children": [{"id": "p51", "living": true, "gender": "woman", "en": "Example Wisteria", "born": 2005}]
                   },
-                  {"id": "p08", "living": true, "gender": "man", "creator": true, "en": "Example Rowan", "partner": {"id": "p09", "living": true, "gender": "man", "en": "Example Nettle", "born": 1976, "from": "sloe"}}
+                  {"id": "p08", "living": true, "gender": "man", "creator": true, "en": "Example Rowan", "ta": "எக்ஸாம்பிள் ரோவன்", "partner": {"id": "p09", "living": true, "gender": "man", "en": "Example Nettle", "born": 1976, "from": "sloe"}}
                 ]
               },
               {
@@ -83,7 +83,7 @@
         "partner": {"id": "p20", "living": true, "gender": "woman", "en": "Example Heather", "born": 1925},
         "birthOrder": true,
         "children": [
-          {"id": "p05", "living": true, "gender": "woman", "line": true, "en": "Example Hazel", "born": 1948},
+          {"id": "p05", "living": true, "gender": "woman", "line": true, "en": "Example Hazel", "ta": "எக்ஸாம்பிள் ஹேசல்", "born": 1948},
           {
             "id": "p21", "living": true, "gender": "woman", "en": "Example Iris", "born": 1950,
             "partner": {"id": "p22", "living": true, "gender": "man", "en": "Example Jasper", "born": 1949},

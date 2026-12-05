@@ -60,6 +60,7 @@ export interface Photo {
 
 export interface Person {
   name: string; // in the page's language, or "<Name>'s partner", or "Name unknown"
+  ta: string | null; // family mode: their Tamil name, shown after the English where the record has it
   initial: string; // the name's first letter, for the ring when there is no photo; empty with no name
   years: string;
   gender: "man" | "woman";
@@ -154,6 +155,7 @@ async function person(entry: Entry, lang: Lang, size: number, of?: Entry): Promi
     throw new Error(`family-tree.json: ${entry.id} has no gender man or woman`);
   return {
     name: shown,
+    ta: FAMILY && name !== null ? (entry.ta ?? null) : null,
     initial: initial(name, lang),
     years: years(entry, lang),
     gender: entry.gender,

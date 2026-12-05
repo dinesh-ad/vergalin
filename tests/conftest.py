@@ -7,17 +7,75 @@ in that folder, so no test reads the maintainer's lists.
 """
 
 import os
+import re
 import shutil
 import subprocess
 import sys
 from collections.abc import Callable
+from html.parser import HTMLParser
 from pathlib import Path
+from typing import override
 
 import pytest
 
 TIMEOUT = 60  # seconds for one command (standard 4.4)
 
 type Run = Callable[..., subprocess.CompletedProcess[str]]
+type TamilOutside = Callable[[str], list[str]]
+
+TAMIL = re.compile(r"[\u0b80-\u0bff]")
+VOID = frozenset(
+    {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "wbr"}
+)
+
+
+class LangCheck(HTMLParser):
+    """Every Tamil character, in text or in an attribute, and the language it sits under."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.stack: list[tuple[str, str | None]] = []
+        self.outside: list[str] = []
+        self.in_head_text = False
+
+    def lang(self) -> str | None:
+        return next((lang for _, lang in reversed(self.stack) if lang is not None), None)
+
+    @override
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        own = dict(attrs).get("lang")
+        lang = own if own is not None else self.lang()
+        for name, value in attrs:
+            if value and TAMIL.search(value) and (lang != "ta" or tag in {"meta", "title"}):
+                self.outside.append(f"<{tag} {name}>: {value[:30]}")
+        if tag not in VOID:
+            self.stack.append((tag, own))
+        self.in_head_text = tag == "title"
+
+    @override
+    def handle_endtag(self, tag: str) -> None:
+        while self.stack:
+            if self.stack.pop()[0] == tag:
+                break
+        self.in_head_text = False
+
+    @override
+    def handle_data(self, data: str) -> None:
+        if TAMIL.search(data) and (self.lang() != "ta" or self.in_head_text):
+            self.outside.append(data.strip()[:30])
+
+
+@pytest.fixture
+def tamil_outside() -> TamilOutside:
+    """Every Tamil word in a page that a screen reader would not read in Tamil (WCAG 3.1.2): text
+    or an attribute outside lang="ta", or any Tamil in the title or a meta element."""
+
+    def _outside(html: str) -> list[str]:
+        check = LangCheck()
+        check.feed(html)
+        return check.outside
+
+    return _outside
 
 
 @pytest.fixture(autouse=True)

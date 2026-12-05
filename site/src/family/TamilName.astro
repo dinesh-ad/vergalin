@@ -1,0 +1,15 @@
+---
+// A person's Tamil name after their English one, where their record has it
+// (docs/decisions/2026-12-05-an-english-site-with-tamil-names.md): inside lang="ta", so a screen reader reads it in
+// Tamil (WCAG 3.1.2), and after a space, so a link or heading reads the English first. With no Tamil name it writes
+// nothing, not even the space. A Tamil word is wider than its English, so a long one may wrap rather than be cut off
+// at 320 px (WCAG 1.4.10).
+interface Props {
+  ta: string | null;
+  class: string;
+}
+
+const { ta, class: className } = Astro.props;
+---
+
+{ta && <>{" "}<span lang="ta" class={`min-w-0 max-w-full wrap-break-word ${className}`}>{ta}</span></>}
