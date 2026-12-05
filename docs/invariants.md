@@ -119,7 +119,8 @@ The design, its sources and its numbers: the second addendum of
 
 ## Words, the switch and the sign
 
-The design, its sources and its numbers: [docs/decisions/2026-12-02-genealogy-creator-and-locked-hearts.md](decisions/2026-12-02-genealogy-creator-and-locked-hearts.md).
+The design, its sources and its numbers: [docs/decisions/2026-12-02-genealogy-creator-and-locked-hearts.md](decisions/2026-12-02-genealogy-creator-and-locked-hearts.md);
+the couple sign: [docs/decisions/2026-12-05-the-infinity-sign-joins-two-partners.md](decisions/2026-12-05-the-infinity-sign-joins-two-partners.md).
 
 - The home and tree descriptions say genealogy, and the Vergalin Backup clause is unchanged
   (`test_build_settings.py::test_the_home_and_tree_descriptions_say_genealogy`).
@@ -129,8 +130,10 @@ The design, its sources and its numbers: [docs/decisions/2026-12-02-genealogy-cr
 - The public tree and the home preview tell a man from a woman by ring shape and hidden words, in the page's language
   (`test_build_settings.py::test_the_public_tree_shows_gender_by_ring_shape_and_hidden_words`,
   `::test_the_home_preview_tells_gender_by_hidden_words_in_the_page_s_language`).
-- The couple sign is two locked hearts, decoration beside a couple and an image named once in the key
-  (`test_build_settings.py::test_the_couple_sign_is_two_locked_hearts`).
+- The couple sign is an infinity sign, one path in the text colour, decoration beside a couple and an image named
+  "Infinity sign" once in the key; no page has the hearts (`test_build_settings.py::test_the_couple_sign_is_an_infinity_sign`).
+- In family mode a former partner's couple, and only that one, has the sign with a break, and the key names it once
+  (`test_build_settings.py::test_a_former_partner_gets_the_sign_with_a_break`).
 
 ## Every relative's own place (family mode)
 

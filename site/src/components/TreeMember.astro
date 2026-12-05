@@ -28,7 +28,7 @@ const join = [
         <TreeCard card={member.card} couple />
       </li>
       <li aria-hidden="true" class={join}>
-        <MarriageSign />
+        <MarriageSign ended={member.partner.kind === "living" && member.partner.former} />
       </li>
       <li>
         <TreeCard card={member.partner} couple />

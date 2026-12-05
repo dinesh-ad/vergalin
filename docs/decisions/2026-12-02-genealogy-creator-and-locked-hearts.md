@@ -1,7 +1,8 @@
 # Genealogy, the creator, no role words, and the locked hearts
 
 Date: 2026-12-02
-Status: accepted
+Status: accepted; its couple sign, the locked hearts, is superseded by
+[The infinity sign joins two partners](2026-12-05-the-infinity-sign-joins-two-partners.md)
 Supersedes: in [The family tree on phones](2026-11-29-the-family-tree-on-phones.md), the "EN and த" switch and the
 "Keeper" badge and wording; in [Partners on the public tree](2026-11-29-partners-on-the-public-tree.md), the two
 interlocking rings and the word "keeper"; in
@@ -42,7 +43,8 @@ two locked hearts in place of the two rings.
   dark: no overflow, and at least 13.7 px between the wordmark and the switch. Below 375 px the pills' padding is 4 px
   (from 10), the wordmark 15 px (from 17) and the header's side padding 8 px (from 10); with the old sizes the row fits
   only from about 356 px. The English pill is 24.6 px wide at least (WCAG 2.2 SC 2.5.8 asks 24).
-- **The couple sign is two locked hearts**, an original drawing, one inline SVG: a 24 x 24 grid, a 2 px stroke, round
+- **(Superseded by [The infinity sign joins two partners](2026-12-05-the-infinity-sign-joins-two-partners.md).)**
+  **The couple sign is two locked hearts**, an original drawing, one inline SVG: a 24 x 24 grid, a 2 px stroke, round
   caps and joins, 1 px of padding, and gaps at the two crossings so that it reads as locked. The end points are on whole
   or half pixels. It follows Lucide's icon guide (2 px strokes, at least 1 px padding; read by the reviewer on
   2026-12-02). It is 24 px everywhere; at 18 px the gaps close. It takes the text colour, so it follows both schemes and

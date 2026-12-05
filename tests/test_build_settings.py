@@ -186,22 +186,39 @@ def test_the_home_preview_tells_gender_by_hidden_words_in_the_page_s_language(
             assert len(re.findall(rf'class="sr-only" lang="\w\w">{word}<', html[name])) == 2, name
 
 
-def test_the_couple_sign_is_two_locked_hearts(public: Path, family: Path) -> None:
-    """Decoration beside a couple, an image named once in the key; never the old rings."""
+def test_the_couple_sign_is_an_infinity_sign(public: Path, family: Path) -> None:
+    """Decoration beside a couple, an image named once in the key; no hearts, no rings."""
     for build_ in (public, family):
         tree = pages(build_)["family-tree.html"]
+        assert "locked hearts" not in tree
         assert "interlocking rings" not in tree
-        assert tree.count('aria-label="Two locked hearts"') == 1
-        assert re.search(r"</svg>\s*joins two partners\.", tree)
-        signs = re.findall(r'<svg[^>]*viewBox="0 0 24 24".*?</svg>', tree, re.DOTALL)
+        assert tree.count('aria-label="Infinity sign"') == 1
+        assert re.search(
+            r'aria-label="Infinity sign"[^>]*>.*?</svg>\s*joins two partners\.', tree, re.DOTALL
+        )
+        signs = re.findall(r'<svg[^>]*data-sign="infinity".*?</svg>', tree, re.DOTALL)
         assert len(signs) > 1
         for sign in signs:
+            assert 'viewBox="0 0 24 24"' in sign
             assert 'stroke="currentColor"' in sign
-            assert sign.count("<path") == 2
-            assert 'width="24"' in sign
-            assert 'stroke-width="2"' in sign
-            assert "size-" not in sign
-            assert ('aria-hidden="true"' in sign) != ('role="img"' in sign)
+            assert sign.count("<path") == 1
+    assert 'data-sign="ended"' not in "".join(pages(public).values())
+
+
+def test_a_former_partner_gets_the_sign_with_a_break(family: Path) -> None:
+    """Only the couple that ended carries the broken sign, and the key names it once."""
+    tree = pages(family)["family-tree.html"]
+    couples = re.findall(r'<ul aria-label="Couple".*?</ul>', tree, re.DOTALL)
+    ended = [c for c in couples if 'data-sign="ended"' in c]
+    assert len(ended) == 1
+    assert "Example Former" in ended[0]
+    assert all("Example Former" not in c for c in couples if c not in ended)
+    assert tree.count('aria-label="Infinity sign with a break"') == 1
+    assert re.search(
+        r'aria-label="Infinity sign with a break"[^>]*>.*?</svg>\s*joins two former partners\.',
+        tree,
+        re.DOTALL,
+    )
 
 
 def test_family_mode_shows_names_and_marks_every_page_noindex(family: Path) -> None:

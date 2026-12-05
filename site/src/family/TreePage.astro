@@ -19,6 +19,8 @@ interface Props {
 
 const { all = false } = Astro.props;
 const views = families();
+// A former partner is shown only with consent; the key names the sign with a break only when one is on the tree.
+const formerShown = [...people.values()].some((p) => p.former);
 const size = (id: string) => [...people.values()].filter((p) => p.places.some((x) => x.id === id)).length;
 const names = familyList.map((f) => f.title.replace(/'s family$/, ""));
 const listed = names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names.at(-1)}` : (names[0] ?? "");
@@ -93,8 +95,15 @@ const dot =
       </div>
       <p class="mt-(--space-xl) text-(length:--step--1) text-muted">Years marked "about" are estimates.</p>
       <p class="mt-1 flex items-center gap-1.5 text-(length:--step--1) text-muted">
-        <MarriageSign label="Two locked hearts" class="text-tree-tag" /> joins two partners.
+        <MarriageSign label="Infinity sign" class="text-tree-tag" /> joins two partners.
       </p>
+      {
+        formerShown && (
+          <p class="mt-1 flex items-center gap-1.5 text-(length:--step--1) text-muted">
+            <MarriageSign label="Infinity sign with a break" ended class="text-tree-tag" /> joins two former partners.
+          </p>
+        )
+      }
       <GenderLegend />
     </div>
   </div>
