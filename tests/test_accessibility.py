@@ -245,6 +245,7 @@ def test_a_skip_link_after_another_link_fails(tmp_path: Path) -> None:
     code, out = run(tmp_path, {"index.html": html})
     assert code == 1
     assert "the first Tab focuses a to /, not a skip link to #main" in out
+    assert '/: the first focusable element is <a href="/">, not a skip link to #main' in out
 
 
 def test_a_skip_link_shown_before_focus_fails(tmp_path: Path) -> None:
@@ -274,6 +275,7 @@ def test_a_main_without_its_id_fails(tmp_path: Path) -> None:
     code, out = run(tmp_path, {"index.html": page('<main id="main">', "<main>")})
     assert code == 1
     assert '/ [light, 1440 px keyboard]: the page needs exactly one <main id="main">' in out
+    assert '/: the page needs exactly one <main id="main">' in out
     assert "/ [light, 1440 px keyboard]: after the skip link, Tab does not land in main" in out
 
 
@@ -423,3 +425,47 @@ def test_a_skip_link_whose_colours_never_settle_fails(tmp_path: Path) -> None:
     code, out = run(tmp_path, {"index.html": PAGE}, STYLE + pulse)
     assert code == 1
     assert "/ [light, 1440 px keyboard]: the focused skip link's colours never settle" in out
+
+
+def test_every_page_is_read_for_its_skip_link_and_main_without_a_browser(tmp_path: Path) -> None:
+    """Same language and layout as the home page: only its HTML is read for the keyboard rules."""
+    pages = {
+        "index.html": PAGE,
+        "other.html": page('<main id="main">', "<main>"),
+        "zz.html": page(SKIP + "\n", '<a href="/elsewhere">First</a>\n    ' + SKIP + "\n"),
+    }
+    code, out = run(tmp_path, pages)
+    assert code == 1
+    assert '/other: the page needs exactly one <main id="main">' in out
+    assert "/other [light, 1440 px keyboard]" not in out
+    assert (
+        '/zz: the first focusable element is <a href="/elsewhere">, not a skip link to #main'
+        in out
+    )
+    assert "skip link: the keyboard check on / (en)" in out
+
+
+def test_the_keyboard_check_runs_once_per_language(tmp_path: Path) -> None:
+    tamil = PAGE.replace('<html lang="en">', '<html lang="ta">')
+    style = STYLE + "html:lang(ta) .skip-link:focus { color: #bbb; }\n"
+    code, out = run(
+        tmp_path, {"index.html": PAGE, "ta.html": tamil, "ta/other.html": tamil}, style
+    )
+    assert code == 1
+    assert "skip link: the keyboard check on / (en), /ta (ta);" in out
+    assert "/ta [light, 1440 px keyboard]: axe color-contrast on the focused skip link" in out
+    assert "/ta/other [light, 1440 px keyboard]" not in out
+
+
+def test_the_keyboard_check_runs_once_per_layout(tmp_path: Path) -> None:
+    # A second layout: the skip link just before main, no header; its focused link sits off screen.
+    signin = page('\n    <header class="top"><a href="/">Home</a></header>', "")
+    style = STYLE + ".skip-link:focus:has(+ main) { top: -10rem; }\n"
+    code, out = run(tmp_path, {"index.html": PAGE, "sign-in.html": signin}, style)
+    assert code == 1
+    assert "skip link: the keyboard check on / (en), /sign-in (en);" in out
+    assert (
+        "/sign-in [light, 1440 px keyboard]: the focused skip link is not shown in the viewport"
+        in out
+    )
+    assert "/ [light, 1440 px keyboard]: the focused skip link is not shown" not in out

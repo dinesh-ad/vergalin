@@ -57,10 +57,12 @@ function address(name) {
   return `/${path.replace(/(\/index)?\.html$/, "")}`;
 }
 
-const pages = readdirSync(folder, { recursive: true })
-  .filter((name) => name.endsWith(".html") && statSync(join(folder, name)).isFile())
-  .map(address)
-  .sort();
+const files = new Map(
+  readdirSync(folder, { recursive: true })
+    .filter((name) => name.endsWith(".html") && statSync(join(folder, name)).isFile())
+    .map((name) => [address(name), name]),
+);
+const pages = [...files.keys()].sort();
 if (pages.length === 0) {
   process.stderr.write(`${folder}: no built page to check\n`);
   process.exit(1);
@@ -111,6 +113,33 @@ if (options.tree !== undefined) {
     if (path.startsWith("/people/") && !sampled.has(path)) unopened.add(path);
   }
 }
+
+// Every page, read from its built HTML without a browser: its first focusable element is the skip link to #main, and
+// it has one <main id="main">. The skip link is the same markup on every page of a layout, so the browser checks it by
+// keyboard on the first page of each group that shares the page's language, the link's markup and the element after
+// it; a new layout or language is a new group.
+const FOCUSABLE =
+  /<(?:a\s[^>]*\bhref=|area\s[^>]*\bhref=|button\b|input\b(?![^>]*\btype="hidden")|select\b|textarea\b|summary\b|iframe\b|[a-z][a-z0-9-]*\s[^>]*\btabindex="[0-9]+")[^>]*>/i;
+const groups = new Map();
+for (const path of pages) {
+  const html = readFileSync(join(folder, files.get(path)), "utf8");
+  const body = html.slice(Math.max(0, html.search(/<body\b/i)));
+  const first = FOCUSABLE.exec(body)?.[0];
+  if (first === undefined || !/^<a\s[^>]*\bhref="#main"/i.test(first)) {
+    const what = first === undefined ? "missing" : first.slice(0, 60);
+    findings.push(`${path}: the first focusable element is ${what}, not a skip link to #main`);
+  }
+  const mains = body.match(/<main\b[^>]*>/gi) ?? [];
+  if (mains.length !== 1 || !/\bid="main"/.test(mains[0])) {
+    findings.push(`${path}: the page needs exactly one <main id="main">`);
+  }
+  if (unopened.has(path)) continue;
+  const lang = /<html\b[^>]*\blang="([^"]*)"/i.exec(html)?.[1] ?? "";
+  const link = /(<a\s[^>]*\bhref="#main"[^>]*>[^<]*<\/a>)\s*<([a-z][a-z0-9-]*)/i.exec(body);
+  const key = [lang, link?.[1] ?? "no skip link", link?.[2] ?? ""].join(" | ");
+  if (!groups.has(key)) groups.set(key, path);
+}
+const keyboard = new Set(groups.values());
 
 /** CHROME, or the named program found on PATH. */
 function chromePath() {
@@ -167,6 +196,10 @@ if (options.tree !== undefined) {
     `person pages: every check on ${full.join(", ") || "none"}; the other ${unopened.size}, the same template, are not opened\n`,
   );
 }
+
+process.stdout.write(
+  `skip link: the keyboard check on ${[...groups].map(([key, path]) => `${path} (${key.split(" | ")[0] || "no lang"})`).join(", ")}; every page read from its HTML\n`,
+);
 
 const { server, origin } = await serve(folder);
 
@@ -447,7 +480,9 @@ for (const path of pages) {
   if (unopened.has(path)) continue;
   for (const size of SIZES) {
     for (const scheme of SCHEMES) tasks.push(() => checkAxe(path, size, scheme));
-    for (const scheme of SCHEMES) tasks.push(() => checkSkipLink(path, size, scheme));
+    if (keyboard.has(path)) {
+      for (const scheme of SCHEMES) tasks.push(() => checkSkipLink(path, size, scheme));
+    }
   }
   for (const base of ZOOM_BASES) tasks.push(() => checkZoom(path, base));
   for (const scheme of SCHEMES) tasks.push(() => checkReflow(path, scheme));
