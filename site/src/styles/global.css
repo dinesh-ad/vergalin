@@ -8,6 +8,11 @@
    classes in the public stylesheet. */
 @source not "../../scripts";
 
+/* Two classes family mode's shared markup needs that no public page uses any more, now the public tree is gone: the
+   "Family" label's border in the header and the welcome line's spacing on family mode's home. Named here so both
+   builds' stylesheet keep them. */
+@source inline("border-tree-gold mb-(--space-m)");
+
 /* Every colour of the site, in this one place, each written once for light and dark with light-dark(): the browser
    picks by the page's colour scheme (docs/decisions/2026-12-01-space-glass-and-two-schemes.md). tests/
    test_colour_contrast.py computes every text, ring and focus pair from these values in both schemes. Turmeric and
@@ -482,19 +487,11 @@
     background: linear-gradient(90deg, var(--color-gold), transparent);
   }
 
-  /* The language switch: a light track, and the page's language as a red pill with a soft glow. */
+  /* The light track the phone header's Menu button sits in. */
   .lang-switch {
     background: light-dark(rgb(255 255 255 / 0.45), rgb(255 240 220 / 0.06));
     border: 1px solid light-dark(rgb(255 255 255 / 0.9), rgb(255 236 214 / 0.12));
     box-shadow: inset 0 1px 2px light-dark(rgb(60 30 20 / 0.08), rgb(0 0 0 / 0.3));
-  }
-
-  .lang-on {
-    color: var(--color-on-red);
-    background: linear-gradient(180deg, #a84a30, #8a2b1e);
-    box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.35),
-      0 6px 14px -6px rgb(138 43 30 / 0.7);
   }
 
   /* Hover and focus: a short colour change, never movement, and none when motion is reduced. */
@@ -749,22 +746,6 @@
       );
   }
 
-  /* The bar's red segment is the family the address points into, the first one at the start. */
-  .tree-bar a {
-    color: var(--color-lead);
-  }
-
-  .tree-page:not(:has(:target)) .tree-bar a:first-child,
-  .tree-page:has([data-bar-family="1"]:target, [data-bar-family="1"] :target)
-    .tree-bar
-    a[data-bar-link="1"],
-  .tree-page:has([data-bar-family="2"]:target, [data-bar-family="2"] :target)
-    .tree-bar
-    a[data-bar-link="2"] {
-    color: var(--color-on-red);
-    background: linear-gradient(180deg, #a84a30, #8a2b1e);
-  }
-
   .creator-card {
     border: 2.5px solid transparent;
     background:
@@ -782,27 +763,5 @@
       radial-gradient(circle at 35% 30%, light-dark(#fff8e6, #3a2c15), light-dark(#f6e4b8, #2c2210))
       padding-box,
       linear-gradient(135deg, #f1d58f, #b9832f, #f0c766) border-box;
-  }
-
-  /* A fold's summary: a pill with a chevron that turns when it opens. */
-  .tree-fold > summary {
-    list-style: none;
-  }
-
-  .tree-fold > summary::-webkit-details-marker {
-    display: none;
-  }
-
-  .tree-fold > summary::before {
-    content: "";
-    width: 7px;
-    height: 7px;
-    border: solid var(--color-tree-tag);
-    border-width: 0 2px 2px 0;
-    transform: rotate(-45deg);
-  }
-
-  .tree-fold[open] > summary::before {
-    transform: rotate(45deg);
   }
 }

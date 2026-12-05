@@ -322,6 +322,9 @@ def test_the_family_header_and_footer_use_only_classes_the_pages_already_use(
     used = set().union(*(classes(p) for p in pages(public).values()))
     used |= set().union(*(classes(frame.sub("", p)) for p in family_pages.values()))
     src = ROOT / "site" / "src"
+    css = (src / "styles" / "global.css").read_text(encoding="utf-8")
+    for inline in re.findall(r'@source inline\("([^"]*)"\)', css):
+        used |= set(inline.split())
     for source in src.rglob("*"):
         markup = source.parent.name == "family" or source == src / "layouts" / "Page.astro"
         if source.suffix in {".astro", ".ts"} and not markup:
