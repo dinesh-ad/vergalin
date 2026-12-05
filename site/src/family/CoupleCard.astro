@@ -30,7 +30,7 @@ const tone = person(main).creator ? "creator" : onLine(main) ? "line" : "default
       </li>
       <li data-card="joined" class="relative ms-10 mt-2 sm:ms-11">
         <span aria-hidden="true" class="absolute -top-2 -left-[21px] h-[26px] border-l-2 border-dashed border-tag-border" />
-        <span aria-hidden="true" class="absolute top-[8px] -left-[36px] grid size-8 place-items-center rounded-full bg-card text-tree-tag ring-1 ring-tag-border"><MarriageSign /></span>
+        <span aria-hidden="true" class="absolute top-[8px] -left-[36px] grid size-8 place-items-center rounded-full bg-card text-tree-tag ring-1 ring-tag-border"><MarriageSign ended={person(main).former || person(joined).former} /></span>
         <Card tone="joined"><PersonRow id={joined} place="joined" context={context} quiet={quiet} /></Card>
       </li>
     </ul>

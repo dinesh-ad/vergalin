@@ -1,15 +1,23 @@
 ---
-// The sign that joins two partners: two locked hearts, an original drawing on a 24 x 24 grid with a 2 px stroke
-// (docs/decisions/2026-12-02-genealogy-creator-and-locked-hearts.md), so it needs no font. Each crossing is a real gap
-// in the strand below, so the hearts read as locked on any ground; smaller than 24 px the gaps close. It takes the text
-// colour, so it follows both colour schemes and forced colours. Beside a couple it is decoration (aria-hidden): the list
-// around the two people says "Couple". Given a label, as in the page's footnote, it is an image with that name.
+// The sign that joins two partners: an infinity sign, genealogy's long-standing stand-in for the marriage sign
+// (docs/decisions/2026-12-05-the-infinity-sign-joins-two-partners.md). Original: the lemniscate of Bernoulli,
+// x = 10 cos t / (1 + sin² t) and y = 1.3 x 10 sin t cos t / (1 + sin² t) about (12, 12), stretched 1.3 times in height
+// so each loop stays open at 16 px, sampled 32 times and joined smoothly, drawn once on a 24 x 24 grid with a 2 px
+// stroke, so it needs no font. For a former partner ("ended") the right loop has a break at its top, genealogy's rings
+// divided. It takes the text colour, so it follows both colour schemes and forced colours. Beside a couple it is
+// decoration (aria-hidden): the list around the two people says "Couple". Given a label, as in the page's key, it is an
+// image with that name.
 interface Props {
   label?: string;
+  ended?: boolean;
   class?: string;
 }
 
-const { label, class: className = "" } = Astro.props;
+const { label, ended = false, class: className = "" } = Astro.props;
+const full =
+  "M22 12C22 12.8 21.77 13.73 21.45 14.4C21.12 15.06 20.57 15.64 20.06 16.01C19.54 16.37 18.91 16.53 18.35 16.59C17.8 16.64 17.23 16.51 16.71 16.33C16.2 16.16 15.73 15.86 15.28 15.55C14.84 15.24 14.45 14.86 14.06 14.48C13.68 14.1 13.34 13.68 12.99 13.27C12.65 12.85 12.33 12.42 12 12C11.67 11.58 11.35 11.15 11.01 10.73C10.66 10.32 10.32 9.9 9.94 9.52C9.55 9.14 9.16 8.76 8.72 8.45C8.27 8.14 7.8 7.84 7.29 7.67C6.77 7.49 6.2 7.36 5.65 7.41C5.09 7.47 4.46 7.63 3.94 7.99C3.43 8.36 2.88 8.94 2.55 9.6C2.23 10.27 2 11.2 2 12C2 12.8 2.23 13.73 2.55 14.4C2.88 15.06 3.43 15.64 3.94 16.01C4.46 16.37 5.09 16.53 5.65 16.59C6.2 16.64 6.77 16.51 7.29 16.33C7.8 16.16 8.27 15.86 8.72 15.55C9.16 15.24 9.55 14.86 9.94 14.48C10.32 14.1 10.66 13.68 11.01 13.27C11.35 12.85 11.67 12.42 12 12C12.33 11.58 12.65 11.15 12.99 10.73C13.34 10.32 13.68 9.9 14.06 9.52C14.45 9.14 14.84 8.76 15.28 8.45C15.73 8.14 16.2 7.84 16.71 7.67C17.23 7.49 17.8 7.36 18.35 7.41C18.91 7.47 19.54 7.63 20.06 7.99C20.57 8.36 21.12 8.94 21.45 9.6C21.77 10.27 22 11.2 22 12Z";
+const broken =
+  "M20.06 7.99C20.57 8.36 21.12 8.94 21.45 9.6C21.77 10.27 22 11.2 22 12C22 12.8 21.77 13.73 21.45 14.4C21.12 15.06 20.57 15.64 20.06 16.01C19.54 16.37 18.91 16.53 18.35 16.59C17.8 16.64 17.23 16.51 16.71 16.33C16.2 16.16 15.73 15.86 15.28 15.55C14.84 15.24 14.45 14.86 14.06 14.48C13.68 14.1 13.34 13.68 12.99 13.27C12.65 12.85 12.33 12.42 12 12C11.67 11.58 11.35 11.15 11.01 10.73C10.66 10.32 10.32 9.9 9.94 9.52C9.55 9.14 9.16 8.76 8.72 8.45C8.27 8.14 7.8 7.84 7.29 7.67C6.77 7.49 6.2 7.36 5.65 7.41C5.09 7.47 4.46 7.63 3.94 7.99C3.43 8.36 2.88 8.94 2.55 9.6C2.23 10.27 2 11.2 2 12C2 12.8 2.23 13.73 2.55 14.4C2.88 15.06 3.43 15.64 3.94 16.01C4.46 16.37 5.09 16.53 5.65 16.59C6.2 16.64 6.77 16.51 7.29 16.33C7.8 16.16 8.27 15.86 8.72 15.55C9.16 15.24 9.55 14.86 9.94 14.48C10.32 14.1 10.66 13.68 11.01 13.27C11.35 12.85 11.67 12.42 12 12C12.33 11.58 12.65 11.15 12.99 10.73C13.34 10.32 13.68 9.9 14.06 9.52";
 ---
 
 <svg
@@ -22,10 +30,10 @@ const { label, class: className = "" } = Astro.props;
   stroke-linecap="round"
   stroke-linejoin="round"
   class={`shrink-0 ${className}`}
+  data-sign={ended ? "ended" : "infinity"}
   role={label ? "img" : undefined}
   aria-label={label}
   aria-hidden={label ? undefined : "true"}
 >
-  <path d="M13.5 10.5C12.26 12.74 10.13 14.37 8 16.5C5 13.5 2 11.5 2 7.5A3 3 0 0 1 8 7.5A3 3 0 0 1 12.5 5" />
-  <path d="M10 11V10.5A3 3 0 0 1 16 10.5A3 3 0 0 1 22 10.5C22 14.5 19 16.5 16 19.5C14.77 18.27 13.54 17.21 12.5 16" />
+  <path d={ended ? broken : full} />
 </svg>
