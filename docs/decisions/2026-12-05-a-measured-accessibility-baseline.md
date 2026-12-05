@@ -136,3 +136,50 @@ page, so every check runs outside the pages, on the built files and on the live 
 - Family mode's view is the creator's. Each viewer's own blocks are `hidden` in the build, so they are not checked.
 - The public stylesheet gains the `.skip-link` rules only. `site/scripts/` is no longer a Tailwind source, so the
   checker's words never become classes.
+
+## Faster (2026-12-05, VG-19)
+
+The Accessibility job took 7m46s on GitHub; most of it repeated the same template. It now:
+
+- **Runs only what a pull request touches.** The job's first step reads `git diff --name-only HEAD^1 HEAD`. A pull
+  request's checkout is GitHub's merge commit ("`GITHUB_SHA` for this event is the last merge commit of the pull
+  request merge branch", [events](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#pull_request)),
+  so its first parent is the base, and the checkout fetches two commits.
+  - The browser work runs when the change touches `site/`, the tree fixtures, the checker's tests, `.nvmrc` (the Node
+    that builds and checks) or `ci.yml`.
+  - The checker's own tests run when it touches the checker, `site/package.json`, its lockfile (a bump of axe or
+    playwright-core), `.nvmrc`, `.python-version` (the Python that runs them), `tests/conftest.py` (the guard they run
+    under), `pyproject.toml` or `uv.lock`.
+  - Otherwise the steps skip and the job passes. A push to main runs everything.
+- **Stops opening the other person pages.** Only the first person page of each kind is opened. No check without a
+  browser covers data-dependent clipping, so a long name that clips on another person page is no longer found; the
+  badges that clipped now wrap.
+- **Checks the skip link by keyboard once per group.** The keyboard and contrast check runs once per language and
+  layout: the first page of each group sharing the language, the link's markup and the element after it. Every page
+  is still read from its HTML for the link being first and one `<main id="main">`.
+- **Runs axe faster.** axe is asked for `resultTypes: ["violations"]` and runs in legacy mode, which keeps the run in
+  the page instead of finishing it in a second blank page. Legacy mode gives up only cross-origin frames, and no page
+  here can load a frame.
+  - Each option was measured on its own. `resultTypes` alone saved nothing; on top of legacy mode it saved 7% (family
+    mode) and 5% (public site).
+  - Together they took family mode from 51.4 s to 39.7 s on this machine.
+- **Sizes the pool to the machine.** The pool is `os.availableParallelism()`, at most 8. Measured here with pools of 2,
+  4 and 8, family mode took 53.6 s, 39.6 s and 37.5 s. GitHub's runner has 4 CPUs.
+- **Left out:** new tools (pytest-xdist, Playwright's test runner), larger paid runners, and splitting into parallel
+  jobs, which spreads the same work rather than removing it.
+
+Times on this machine, the job's steps as CI runs them:
+
+| Step | Before | After |
+|---|---|---|
+| Public site | 23.5 s | 15.3 s |
+| Family mode | 120.6 s | 37.3 s |
+| Checker's tests | 122.2 s | 115.5 s, now run only when the checker changes |
+
+GitHub ran about 1.8 times slower than this machine. Estimated on GitHub:
+
+| Pull request | Estimated time |
+|---|---|
+| Touches the site | about 1 minute 45 seconds |
+| Touches the checker | about 5 minutes |
+| Touches neither | a few seconds |

@@ -10,10 +10,11 @@
 //   fading, pass axe's color-contrast rule in light and dark; Enter, then Tab, lands in main.
 // Family mode's person pages share one template: with --tree <the tree file the build was made from>, the first page
 // of each kind of person (creator, unnamed, former partner, deceased, living, in the file's order) gets every check,
-// and every other person page gets axe once (light, 390 px), reflow at 320 px and the keyboard check.
+// and the other person pages, the same template with other data, are not opened in the browser.
 // The decision record is docs/decisions/2026-12-05-a-measured-accessibility-baseline.md. Any finding exits 1.
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { createRequire } from "node:module";
+import { availableParallelism } from "node:os";
 import { delimiter, join, resolve, sep } from "node:path";
 import { parseArgs } from "node:util";
 import AxeBuilder from "@axe-core/playwright";
@@ -39,7 +40,13 @@ const ZOOM_BASES = [
 ];
 const ZOOMS = [2, 2.5, 3, 4, 5]; // Chrome's zoom levels from 200% to its 500% maximum
 const TEXT = "h1, h2, h3, p, li";
-const POOL = 4;
+// As many pages at once as the machine can run, at most 8: on 16 cores 8 beat 4 and 2 (the accessibility decision
+// record, Faster); GitHub's runner has 4.
+const POOL = Math.min(availableParallelism(), 8);
+// axe is asked for violations only, and runs in the page itself (legacy mode) rather than finishing in a second blank
+// page: no page here can load a frame (default-src 'none'), the one thing legacy mode gives up.
+const axe = (page) =>
+  new AxeBuilder({ page }).options({ resultTypes: ["violations"] }).setLegacyMode(true);
 
 const started = Date.now();
 const { values: options, positionals } = parseArgs({
@@ -57,10 +64,12 @@ function address(name) {
   return `/${path.replace(/(\/index)?\.html$/, "")}`;
 }
 
-const pages = readdirSync(folder, { recursive: true })
-  .filter((name) => name.endsWith(".html") && statSync(join(folder, name)).isFile())
-  .map(address)
-  .sort();
+const files = new Map(
+  readdirSync(folder, { recursive: true })
+    .filter((name) => name.endsWith(".html") && statSync(join(folder, name)).isFile())
+    .map((name) => [address(name), name]),
+);
+const pages = [...files.keys()].sort();
 if (pages.length === 0) {
   process.stderr.write(`${folder}: no built page to check\n`);
   process.exit(1);
@@ -91,9 +100,9 @@ function people(tree) {
   return found;
 }
 
-// The person pages that get every check (by address, with their kind) and those that get the lighter set.
+// The person pages that get every check (by address, with their kind) and those not opened.
 const sampled = new Map();
-const lighter = new Set();
+const unopened = new Set();
 if (options.tree !== undefined) {
   const tree = JSON.parse(readFileSync(resolve(options.tree), "utf8"));
   for (const person of people(tree)) {
@@ -108,9 +117,36 @@ if (options.tree !== undefined) {
     }
   }
   for (const path of pages) {
-    if (path.startsWith("/people/") && !sampled.has(path)) lighter.add(path);
+    if (path.startsWith("/people/") && !sampled.has(path)) unopened.add(path);
   }
 }
+
+// Every page, read from its built HTML without a browser: its first focusable element is the skip link to #main, and
+// it has one <main id="main">. The skip link is the same markup on every page of a layout, so the browser checks it by
+// keyboard on the first page of each group that shares the page's language, the link's markup and the element after
+// it; a new layout or language is a new group.
+const FOCUSABLE =
+  /<(?:a\s[^>]*\bhref=|area\s[^>]*\bhref=|button\b|input\b(?![^>]*\btype="hidden")|select\b|textarea\b|summary\b|iframe\b|[a-z][a-z0-9-]*\s[^>]*\btabindex="[0-9]+")[^>]*>/i;
+const groups = new Map();
+for (const path of pages) {
+  const html = readFileSync(join(folder, files.get(path)), "utf8");
+  const body = html.slice(Math.max(0, html.search(/<body\b/i)));
+  const first = FOCUSABLE.exec(body)?.[0];
+  if (first === undefined || !/^<a\s[^>]*\bhref="#main"/i.test(first)) {
+    const what = first === undefined ? "missing" : first.slice(0, 60);
+    findings.push(`${path}: the first focusable element is ${what}, not a skip link to #main`);
+  }
+  const mains = body.match(/<main\b[^>]*>/gi) ?? [];
+  if (mains.length !== 1 || !/\bid="main"/.test(mains[0])) {
+    findings.push(`${path}: the page needs exactly one <main id="main">`);
+  }
+  if (unopened.has(path)) continue;
+  const lang = /<html\b[^>]*\blang="([^"]*)"/i.exec(html)?.[1] ?? "";
+  const link = /(<a\s[^>]*\bhref="#main"[^>]*>[^<]*<\/a>)\s*<([a-z][a-z0-9-]*)/i.exec(body);
+  const key = [lang, link?.[1] ?? "no skip link", link?.[2] ?? ""].join(" | ");
+  if (!groups.has(key)) groups.set(key, path);
+}
+const keyboard = new Set(groups.values());
 
 /** CHROME, or the named program found on PATH. */
 function chromePath() {
@@ -164,9 +200,13 @@ if (options.tree !== undefined) {
     [...sampled].filter(([, k]) => k === kind).map(([path]) => `${path} (${kind})`),
   );
   process.stdout.write(
-    `person pages: the full set on ${full.join(", ") || "none"}; the lighter set on ${lighter.size} others\n`,
+    `person pages: every check on ${full.join(", ") || "none"}; the other ${unopened.size}, the same template, are not opened\n`,
   );
 }
+
+process.stdout.write(
+  `skip link: the keyboard check on ${[...groups].map(([key, path]) => `${path} (${key.split(" | ")[0] || "no lang"})`).join(", ")}; every page read from its HTML\n`,
+);
 
 const { server, origin } = await serve(folder);
 
@@ -259,7 +299,7 @@ function layoutFindings(label, { scrollWidth, width, clipped }) {
 async function checkAxe(path, size, scheme) {
   const { context, page } = await open(path, size, scheme);
   try {
-    const results = await new AxeBuilder({ page }).withTags(TAGS).analyze();
+    const results = await axe(page).withTags(TAGS).analyze();
     for (const violation of results.violations) {
       for (const node of violation.nodes) {
         findings.push(
@@ -418,7 +458,7 @@ async function checkSkipLink(path, size, scheme) {
     if (!(await page.evaluate(colorsSettle))) {
       findings.push(`${label}: the focused skip link's colours never settle`);
     }
-    const contrast = await new AxeBuilder({ page })
+    const contrast = await axe(page)
       .include('a[href="#main"]')
       .withRules(["color-contrast"])
       .analyze();
@@ -444,15 +484,12 @@ async function checkSkipLink(path, size, scheme) {
 
 const tasks = [];
 for (const path of pages) {
-  if (lighter.has(path)) {
-    tasks.push(() => checkAxe(path, PHONE, "light"));
-    tasks.push(() => checkReflow(path, "light"));
-    for (const scheme of SCHEMES) tasks.push(() => checkSkipLink(path, PHONE, scheme));
-    continue;
-  }
+  if (unopened.has(path)) continue;
   for (const size of SIZES) {
     for (const scheme of SCHEMES) tasks.push(() => checkAxe(path, size, scheme));
-    for (const scheme of SCHEMES) tasks.push(() => checkSkipLink(path, size, scheme));
+    if (keyboard.has(path)) {
+      for (const scheme of SCHEMES) tasks.push(() => checkSkipLink(path, size, scheme));
+    }
   }
   for (const base of ZOOM_BASES) tasks.push(() => checkZoom(path, base));
   for (const scheme of SCHEMES) tasks.push(() => checkReflow(path, scheme));

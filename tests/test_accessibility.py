@@ -245,6 +245,7 @@ def test_a_skip_link_after_another_link_fails(tmp_path: Path) -> None:
     code, out = run(tmp_path, {"index.html": html})
     assert code == 1
     assert "the first Tab focuses a to /, not a skip link to #main" in out
+    assert '/: the first focusable element is <a href="/">, not a skip link to #main' in out
 
 
 def test_a_skip_link_shown_before_focus_fails(tmp_path: Path) -> None:
@@ -274,6 +275,7 @@ def test_a_main_without_its_id_fails(tmp_path: Path) -> None:
     code, out = run(tmp_path, {"index.html": page('<main id="main">', "<main>")})
     assert code == 1
     assert '/ [light, 1440 px keyboard]: the page needs exactly one <main id="main">' in out
+    assert '/: the page needs exactly one <main id="main">' in out
     assert "/ [light, 1440 px keyboard]: after the skip link, Tab does not land in main" in out
 
 
@@ -290,7 +292,7 @@ def test_a_skip_link_whose_target_is_outside_main_fails(tmp_path: Path) -> None:
 # A made-up tree of ids and the fields that give a person's kind: d1 and d2 have died, c1 is the
 # creator, u1 is unnamed, x1 and x2 are former partners (x1 has no page, as one without consent),
 # and l1 and l2 are living. In file order the first of each kind with a page is d1 (deceased), c1
-# (creator), l1 (living), u1 (unnamed) and x2 (former partner); d2 and l2 get the lighter set.
+# (creator), l1 (living), u1 (unnamed) and x2 (former partner); d2 and l2 are not opened.
 TREE = {
     "version": 1,
     "families": [
@@ -347,9 +349,9 @@ def sampled(tmp_path_factory: pytest.TempPathFactory) -> tuple[int, str]:
 def test_the_full_set_runs_on_the_first_person_page_of_each_kind(sampled: tuple[int, str]) -> None:
     _, out = sampled
     assert (
-        "person pages: the full set on /people/c1 (creator), /people/u1 (unnamed),"
+        "person pages: every check on /people/c1 (creator), /people/u1 (unnamed),"
         " /people/x2 (former partner), /people/d1 (deceased), /people/l1 (living);"
-        " the lighter set on 2 others"
+        " the other 2, the same template, are not opened"
     ) in out
 
 
@@ -359,12 +361,9 @@ def test_a_sampled_person_page_keeps_every_check(sampled: tuple[int, str]) -> No
     assert "/people/c1 [dark, 1440 px]: axe color-contrast" in out
 
 
-def test_another_person_page_gets_the_lighter_set_only(sampled: tuple[int, str]) -> None:
-    code, out = sampled
-    assert code == 1
-    assert "/people/l2 [light, 390 px]: axe color-contrast" in out
-    assert "/people/l2 [dark, " not in out
-    assert "/people/l2 [light, 1440 px]" not in out
+def test_the_other_person_pages_are_not_opened(sampled: tuple[int, str]) -> None:
+    _, out = sampled
+    assert "/people/l2 [" not in out
 
 
 def test_a_kind_with_no_page_fails(tmp_path: Path) -> None:
@@ -426,3 +425,47 @@ def test_a_skip_link_whose_colours_never_settle_fails(tmp_path: Path) -> None:
     code, out = run(tmp_path, {"index.html": PAGE}, STYLE + pulse)
     assert code == 1
     assert "/ [light, 1440 px keyboard]: the focused skip link's colours never settle" in out
+
+
+def test_every_page_is_read_for_its_skip_link_and_main_without_a_browser(tmp_path: Path) -> None:
+    """Same language and layout as the home page: only its HTML is read for the keyboard rules."""
+    pages = {
+        "index.html": PAGE,
+        "other.html": page('<main id="main">', "<main>"),
+        "zz.html": page(SKIP + "\n", '<a href="/elsewhere">First</a>\n    ' + SKIP + "\n"),
+    }
+    code, out = run(tmp_path, pages)
+    assert code == 1
+    assert '/other: the page needs exactly one <main id="main">' in out
+    assert "/other [light, 1440 px keyboard]" not in out
+    assert (
+        '/zz: the first focusable element is <a href="/elsewhere">, not a skip link to #main'
+        in out
+    )
+    assert "skip link: the keyboard check on / (en)" in out
+
+
+def test_the_keyboard_check_runs_once_per_language(tmp_path: Path) -> None:
+    tamil = PAGE.replace('<html lang="en">', '<html lang="ta">')
+    style = STYLE + "html:lang(ta) .skip-link:focus { color: #bbb; }\n"
+    code, out = run(
+        tmp_path, {"index.html": PAGE, "ta.html": tamil, "ta/other.html": tamil}, style
+    )
+    assert code == 1
+    assert "skip link: the keyboard check on / (en), /ta (ta);" in out
+    assert "/ta [light, 1440 px keyboard]: axe color-contrast on the focused skip link" in out
+    assert "/ta/other [light, 1440 px keyboard]" not in out
+
+
+def test_the_keyboard_check_runs_once_per_layout(tmp_path: Path) -> None:
+    # A second layout: the skip link just before main, no header; its focused link sits off screen.
+    signin = page('\n    <header class="top"><a href="/">Home</a></header>', "")
+    style = STYLE + ".skip-link:focus:has(+ main) { top: -10rem; }\n"
+    code, out = run(tmp_path, {"index.html": PAGE, "sign-in.html": signin}, style)
+    assert code == 1
+    assert "skip link: the keyboard check on / (en), /sign-in (en);" in out
+    assert (
+        "/sign-in [light, 1440 px keyboard]: the focused skip link is not shown in the viewport"
+        in out
+    )
+    assert "/ [light, 1440 px keyboard]: the focused skip link is not shown" not in out
