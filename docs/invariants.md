@@ -231,23 +231,30 @@ tree, and `tests/test_accessibility.py` (marker `browser`) proves each rule fail
   `::test_text_that_doubles_only_at_500_percent_passes_and_says_so`).
 - Every type step's largest size is at most 2.5 times its smallest (`test_type_scale.py::test_every_step_is_read`,
   `::test_every_step_doubles_by_500_percent_zoom`, `::test_a_step_wider_than_two_and_a_half_times_fails`).
-- The first Tab on every page focuses a skip link to `#main`, hidden before it has focus, then shown in the viewport
-  above everything else; after Enter, Tab lands in the page's one `<main id="main">`
-  (`test_accessibility.py::test_a_page_without_a_skip_link_fails`, `::test_a_skip_link_after_another_link_fails`,
+- Every page's first focusable element, read from its built HTML, is the skip link to `#main`, and the page has one
+  `<main id="main">` (`test_accessibility.py::test_every_page_is_read_for_its_skip_link_and_main_without_a_browser`). On the first page of
+  each group sharing the language, the link's markup and the element after it, the first Tab focuses the skip link,
+  hidden before it has focus, then shown in the viewport above everything else; after Enter, Tab lands in main
+  (`::test_the_keyboard_check_runs_once_per_language`, `::test_the_keyboard_check_runs_once_per_layout`,
+  `::test_a_page_without_a_skip_link_fails`, `::test_a_skip_link_after_another_link_fails`,
   `::test_a_skip_link_shown_before_focus_fails`, `::test_a_focused_skip_link_off_screen_fails`,
   `::test_a_focused_skip_link_under_the_header_fails`, `::test_a_main_without_its_id_fails`,
   `::test_a_skip_link_whose_target_is_outside_main_fails`).
 - Once its colours stop changing (polled frame by frame, never a fixed wait), the focused skip link passes axe's
-  color-contrast rule, in light and dark, on every page and width the keyboard check visits
+  color-contrast rule, in light and dark, at both widths on each page the keyboard check visits
   (`::test_a_focused_skip_link_that_fails_contrast_fails`,
   `::test_a_focused_skip_link_that_fails_only_in_dark_is_found_in_dark`,
   `::test_a_skip_link_is_measured_after_its_colours_stop_fading`,
   `::test_a_skip_link_whose_colours_never_settle_fails`).
 - With `--tree`, the first person page of each kind in the tree file (creator, unnamed, former partner, deceased,
-  living) gets every check, every other person page gets axe in light at 390 px, reflow at 320 px and the keyboard
-  check, and a kind with no page fails (`::test_the_full_set_runs_on_the_first_person_page_of_each_kind`,
+  living) gets every check, the other person pages (the same template) are not opened in the browser, and a kind with
+  no page fails (`::test_the_full_set_runs_on_the_first_person_page_of_each_kind`,
   `::test_a_kind_with_no_page_fails`, `::test_a_sampled_person_page_keeps_every_check`,
-  `::test_another_person_page_gets_the_lighter_set_only`, `::test_without_a_tree_every_person_page_gets_every_check`).
+  `::test_the_other_person_pages_are_not_opened`, `::test_without_a_tree_every_person_page_gets_every_check`).
+- CI's Accessibility job runs its browser work only when a pull request touches `site/`, the tree fixtures, the
+  checker's tests or `ci.yml`, and the checker's own tests only when it touches the checker, its packages or the pytest
+  settings; a push to main runs everything, and skipped steps leave the job passing
+  (`test_ci_workflow.py`, every test).
 - Each run names Chrome's and playwright-core's versions; a Chrome ahead of the Chromium playwright-core is built for
   gives a GitHub warning and the run goes on; a Chrome that does not start fails in one line with the update step
   (`::test_it_prints_chromes_and_playwrights_versions`, `::test_a_chrome_ahead_of_playwright_warns_and_goes_on`,

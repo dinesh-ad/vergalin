@@ -212,7 +212,11 @@ axe-core's WCAG 2.0, 2.1 and 2.2 A and AA rules, reflow at 320 px, text at 200% 
 the skip link, whose focused colours must pass axe's color-contrast rule in light and dark once their 150 ms fade
 has stopped. Family mode's person pages share one template, so with `--tree` (the tree file the build was made from)
 the first person page of each kind in that file (creator, unnamed, former partner, deceased, living) gets every check
-and the others get axe once (light, 390 px), reflow at 320 px and the keyboard check; a kind with no page fails. A
+and the others are not opened; a kind with no page fails. Every page is read from its HTML for the skip link being
+first and one `<main id="main">`; the keyboard and contrast check runs in the browser on the first page of each
+language and layout. In CI the Accessibility job's first step reads the pull request's changed files: the browser
+work runs only when they touch `site/`, the tree fixtures, the checker's tests or `ci.yml`, and the checker's own
+tests only when they touch the checker, its packages or the pytest settings; a push to main runs everything. A
 finding names the page, the rule, the element and, for axe, its help page. The browser is the Chrome
 already installed (GitHub's runner has one), driven by `playwright-core` with no browser download; each run prints both
 versions and warns when Chrome is ahead of the Chromium playwright-core is built for. When Chrome will not start, move
