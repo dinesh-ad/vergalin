@@ -32,6 +32,8 @@ const switchTo = (code: Lang): Page => (page === null || (code === "ta" && engli
 // keeps its colour, so its contrast is unchanged.
 const current =
   "aria-[current=page]:underline aria-[current=page]:decoration-tree-gold aria-[current=page]:decoration-2 aria-[current=page]:underline-offset-[6px]";
+// The family tree: family mode's page; on the public site, the home page's invitation to sign in on the family site.
+const treeHref = family ? url(lang, "/family-tree") : url(lang, "/", "family");
 const languages = [
   { code: "en", label: "English", short: "EN" },
   { code: "ta", label: "தமிழ்", short: "தமிழ்" },
@@ -73,8 +75,8 @@ const languages = [
           <a href={url(lang, "/", "name")} class="text-ink no-underline hover:underline">{s.name}</a>
           <a href={url(lang, "/", "place")} class="text-ink no-underline hover:underline">{s.place}</a>
           <a
-            href={url(lang, "/family-tree")}
-            hreflang={lang === "en" ? undefined : "en"}
+            href={treeHref}
+            hreflang={family && lang !== "en" ? "en" : undefined}
             class={`text-ink no-underline hover:underline ${current}`}
             aria-current={page === "/family-tree" ? "page" : undefined}>{s.tree}</a
           >
@@ -135,8 +137,8 @@ const languages = [
           <li><a class={footLink} href={url(lang, "/", "place")}>{s.place}</a></li>
           <li>
             <a class={footLink}
-              href={url(lang, "/family-tree")}
-              hreflang={lang === "en" ? undefined : "en"}
+              href={treeHref}
+              hreflang={family && lang !== "en" ? "en" : undefined}
               aria-current={page === "/family-tree" ? "page" : undefined}>{s.tree}</a
             >
           </li>

@@ -1,2 +1,4 @@
-# The family tree has only an English page; its old Tamil address goes there.
-/ta/family-tree /family-tree 301
+# The public site shows no family tree: its old addresses go to the family site, which asks a relative to sign in
+# and then shows the tree (docs/decisions/2026-12-05-a-general-public-site.md).
+/family-tree https://family.vergalin.com/family-tree 301
+/ta/family-tree https://family.vergalin.com/family-tree 301

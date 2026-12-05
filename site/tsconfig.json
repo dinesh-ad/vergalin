@@ -6,7 +6,7 @@
     "paths": {
       "@/*": ["./src/*"],
       "@tree-data": ["./src/data/family-tree.json"],
-      "@tree-page": ["./src/components/FamilyTree.astro"],
+      "@home-tree": ["./src/components/HomeTree.astro"],
       "@scheme-switch": ["./src/family/SchemeSwitch.astro"],
       "@viewer-welcome": ["./src/family/ViewerWelcome.astro"]
     },

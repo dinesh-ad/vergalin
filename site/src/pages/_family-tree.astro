@@ -1,0 +1,8 @@
+---
+// Family mode's tree page, at /family-tree. The "_" keeps Astro from routing it in a public build; astro.config.mjs
+// injects it in family mode only, from this folder so the build's stylesheet chunks stay as they were
+// (docs/decisions/2026-12-05-a-general-public-site.md).
+import TreePage from "../family/TreePage.astro";
+---
+
+<TreePage lang="en" />

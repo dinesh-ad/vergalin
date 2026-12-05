@@ -29,6 +29,10 @@ export const home = {
     treeHeading: "The ones who came before",
     treeNote: "Only ancestors who have passed away are shown here. Living family stay private.",
     openTree: "Open the full tree",
+    privateHeading: "Kept for the family",
+    privateNote:
+      "The family tree is private, for relatives only. Sign in with your Google account to see it.",
+    signIn: "Sign in to see the family tree",
     backupText:
       "Vergalin Backup is the family’s private backup tool, used by one family member for the family’s own files.",
     backupLink: "How Vergalin Backup handles your data: the privacy policy",
@@ -61,6 +65,10 @@ export const home = {
     treeHeading: "எங்களுக்கு முன் வந்தவர்கள்",
     treeNote: "மறைந்த முன்னோர் மட்டுமே இங்கே காட்டப்படுகின்றனர். உயிருடன் உள்ளவர்களின் விவரங்கள் தனிப்பட்டவை.",
     openTree: "முழுக் குடும்ப மரத்தைப் பார்க்க",
+    privateHeading: "குடும்பத்துக்காக மட்டும்",
+    privateNote:
+      "குடும்ப மரம் தனிப்பட்டது, உறவினர்களுக்கு மட்டுமே. அதைப் பார்க்க உங்கள் Google கணக்கில் உள்நுழையுங்கள்.",
+    signIn: "உள்நுழைந்து குடும்ப மரத்தைப் பார்க்க",
     backupText:
       "Vergalin Backup என்பது குடும்பத்தின் தனிப்பட்ட காப்புப்பிரதிக் கருவி; குடும்ப உறுப்பினர் ஒருவர் குடும்பத்தின் சொந்தக் கோப்புகளுக்காக இதைப் பயன்படுத்துகிறார்.",
     backupLink: "Vergalin Backup உங்கள் தரவை எப்படிக் கையாள்கிறது: தனியுரிமைக் கொள்கை",

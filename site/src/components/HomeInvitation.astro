@@ -1,0 +1,33 @@
+---
+// The public home's family tree section: the tree is private, and relatives sign in on the family site to see it
+// (the "@home-tree" alias in astro.config.mjs; docs/decisions/2026-12-05-a-general-public-site.md). The same section,
+// eyebrow, heading, note and button as family mode's preview, with no tree.
+import { home } from "../content/home";
+import type { Lang } from "../i18n";
+import { buttonVariants } from "./ui/button";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const s = home[lang];
+const button = "h-auto rounded-full px-6 py-3 text-(length:--step-0) no-underline";
+---
+
+<section id="family" class="bg-sand" aria-labelledby="family-heading">
+  <div class="mx-auto max-w-6xl px-(--space-s-m) py-(--space-section)">
+    <div class="flex flex-wrap items-end justify-between gap-(--space-m)">
+      <div class="min-w-0">
+        <p class="eyebrow text-kaveri">{s.treeEyebrow}</p>
+        <h2 id="family-heading" class="mt-(--space-s) text-(length:--step-4) wrap-break-word">{s.privateHeading}</h2>
+      </div>
+      <p class="max-w-sm text-muted">{s.privateNote}</p>
+    </div>
+    <p class="mt-(--space-xl) text-center">
+      <a href="https://family.vergalin.com/family-tree" class={buttonVariants({ class: `${button} max-w-full bg-kaveri text-center whitespace-normal text-on-teal hover:bg-kaveri/85` })}
+        >{s.signIn}</a
+      >
+    </p>
+  </div>
+</section>

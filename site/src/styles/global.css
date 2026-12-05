@@ -755,8 +755,12 @@
   }
 
   .tree-page:not(:has(:target)) .tree-bar a:first-child,
-  .tree-page:has(#vahuran:target, #vahuran :target) .tree-bar a[href="#vahuran"],
-  .tree-page:has(#chinnathambi:target) .tree-bar a[href="#chinnathambi"] {
+  .tree-page:has([data-bar-family="1"]:target, [data-bar-family="1"] :target)
+    .tree-bar
+    a[data-bar-link="1"],
+  .tree-page:has([data-bar-family="2"]:target, [data-bar-family="2"] :target)
+    .tree-bar
+    a[data-bar-link="2"] {
     color: var(--color-on-red);
     background: linear-gradient(180deg, #a84a30, #8a2b1e);
   }

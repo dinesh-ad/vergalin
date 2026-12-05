@@ -1,0 +1,35 @@
+---
+// Family mode's home: the preview of the tree and a link to the whole tree (the "@home-tree" alias in astro.config.mjs).
+import { home } from "../content/home";
+import { type Lang, url } from "../i18n";
+import TreePreview from "./TreePreview.astro";
+import { buttonVariants } from "./ui/button";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const s = home[lang];
+const button = "h-auto rounded-full px-6 py-3 text-(length:--step-0) no-underline";
+---
+
+<section id="tree" class="bg-sand" aria-labelledby="tree-heading">
+  <div class="mx-auto max-w-6xl px-(--space-s-m) py-(--space-section)">
+    <div class="flex flex-wrap items-end justify-between gap-(--space-m)">
+      <div>
+        <p class="eyebrow text-kaveri">{s.treeEyebrow}</p>
+        <h2 id="tree-heading" class="mt-(--space-s) text-(length:--step-4) wrap-break-word">{s.treeHeading}</h2>
+      </div>
+      <p class="max-w-sm text-muted">{s.treeNote}</p>
+    </div>
+    <div class="mt-(--space-xl)">
+      <TreePreview lang={lang} />
+    </div>
+    <p class="mt-(--space-xl) text-center">
+      <a href={url(lang, "/family-tree")} hreflang={lang === "en" ? undefined : "en"} class={buttonVariants({ class: `${button} max-w-full bg-kaveri text-center whitespace-normal text-on-teal hover:bg-kaveri/85` })}
+        >{s.openTree}</a
+      >
+    </p>
+  </div>
+</section>
