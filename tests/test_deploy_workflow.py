@@ -4,7 +4,8 @@ A deploy holds the host's token, so each property that keeps it safe has a test:
 request can reach, every secret only in the deploy job and only there the protected environment,
 the right to sign only in the attest job, every job on main only, a running deploy never
 cancelled, every action pinned by a full commit SHA, the same built directory checked, attested and
-uploaded, and no build in the job that holds the token.
+uploaded, no build in the job that holds the token, and a check of the live site after the deploy
+that holds nothing but read access.
 
 There is no YAML library here, so deploy.yml is read as text, as the gate test reads ci.yml.
 """
@@ -31,7 +32,9 @@ def _head() -> str:
 def _jobs() -> dict[str, str]:
     parts = JOB.split(_text().split("\njobs:\n", 1)[1])
     jobs = {parts[i]: parts[i + 1] for i in range(1, len(parts), 2)}
-    assert set(jobs) == {"build", "attest", "deploy"}, f"deploy.yml read as jobs {sorted(jobs)}"
+    assert set(jobs) == {"build", "attest", "deploy", "live-check"}, (
+        f"deploy.yml read as jobs {sorted(jobs)}"
+    )
     return jobs
 
 
@@ -92,7 +95,7 @@ def test_the_same_built_directory_is_checked_attested_and_uploaded() -> None:
     assert f"scripts/check-headers.py {BUILT}/_headers" in jobs["build"]
     assert f"scan dir:{BUILT} " in jobs["build"]
     assert re.findall(r"^ {10}path: (\S+)$", jobs["build"], re.MULTILINE)[0] == f"{BUILT}/"
-    for job in ("attest", "deploy"):
+    for job in ("attest", "deploy", "live-check"):
         downloads = re.findall(r"name: site\n {10}path: (\S+)", jobs[job])
         assert downloads == [BUILT], f"{job} downloads the site to {downloads}"
     assert re.findall(r'subject-path: "([^"]+)"', jobs["attest"]) == [f"{BUILT}/**"] * 2
@@ -105,3 +108,14 @@ def test_the_job_that_holds_the_token_never_builds_the_site() -> None:
     assert "working-directory: site" not in deploy
     assert "pnpm run build" not in deploy
     assert "astro" not in deploy
+
+
+def test_the_live_check_runs_after_the_deploy_with_read_access_only() -> None:
+    check = _jobs()["live-check"]
+    assert "    needs: deploy\n" in check
+    assert "    permissions:\n      contents: read\n    steps:" in check
+    assert "persist-credentials: false" in check
+    assert "secrets." not in check
+    assert "environment:" not in check
+    run = "scripts/check-live-site.py site/dist https://vergalin.com\n"
+    assert f"run: uv run --locked python -B {run}" in check

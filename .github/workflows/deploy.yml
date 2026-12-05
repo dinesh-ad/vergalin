@@ -1,12 +1,14 @@
 # Build site/ and deploy site/dist to vergalin.com on every push to main, from the protected "production" environment.
 #
-# Three jobs, so the job that runs the repository's code never holds the right to sign:
+# Four jobs, so the job that runs the repository's code never holds the right to sign:
 # - build: builds site/ as CI's Site job does, runs the site's checks on the built files and makes an SPDX SBOM of
 #   site/dist, with no secret and no write permission;
 # - attest: build provenance and the SBOM attested on the files themselves, so any live file can be checked by its
 #   own sha256 (CONTRIBUTING.md);
 # - deploy: uploads exactly the attested files with wrangler, installed from deploy/pnpm-lock.yaml with install
-#   scripts blocked, not with Cloudflare's own action, which resolves the tool and its dependencies at run time.
+#   scripts blocked, not with Cloudflare's own action, which resolves the tool and its dependencies at run time;
+# - live-check: after the deploy, with no secret and read access only, fetches every built page from the live site and
+#   fails unless each answers as built, with no script and the headers scripts/check-headers.py requires.
 # download-artifact checks each artifact's digest itself and fails on a mismatch.
 # tests/test_deploy_workflow.py keeps the triggers, the secrets, the environment and the pins as they are here.
 #
@@ -191,3 +193,28 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: corepack pnpm exec wrangler deploy --config ../wrangler.jsonc
+
+  live-check:
+    name: Check the live site
+    if: github.ref == 'refs/heads/main'
+    needs: deploy
+    runs-on: ubuntu-latest
+    # The check tries for about 5 minutes (10 attempts, 30 s apart) while the deploy spreads.
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # The pages to fetch are the attested files themselves, not a list kept by hand.
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: site
+          path: site/dist
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          version: "0.13.7"
+          enable-cache: false
+      - name: Every page answers as built, with no script and the security headers
+        run: uv run --locked python -B scripts/check-live-site.py site/dist https://vergalin.com
