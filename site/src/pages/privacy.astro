@@ -1,8 +1,11 @@
 ---
 // The privacy policy that Google's consent screen links to. Its text is the policy: change it only on purpose.
+import { SITE_MODE } from "astro:env/server";
 import Page from "../layouts/Page.astro";
 
 const h2 = "mt-8 text-(length:--step-2) font-semibold";
+// The public site shows no family; the family site, which shows the tree, does not say so.
+const family = SITE_MODE === "family";
 ---
 
 <Page
@@ -62,6 +65,7 @@ const h2 = "mt-8 text-(length:--step-2) font-semibold";
     <section aria-labelledby="site">
       <h2 id="site" class={h2}>This website</h2>
       <p>vergalin.com sets no cookies, runs no scripts and does no tracking or analytics.</p>
+      {!family && <p>It shows no family: no family tree, no names and no relationships. The family tree is on the family’s private site, and only relatives who sign in can see it.</p>}
       <p>The site’s host processes each request, including the visitor’s IP address, only to deliver the page.</p>
     </section>
 

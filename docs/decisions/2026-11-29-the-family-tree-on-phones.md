@@ -5,7 +5,7 @@ Status: accepted; its lines about how couples are joined and which families the 
 [Partners on the public tree](2026-11-29-partners-on-the-public-tree.md); in family mode only, its lines on living
 private cards, one line per family and a family bar of two are superseded by
 [Family mode's tree](2026-11-30-family-mode-tree-and-person-pages.md); its switch and keeper wording by
-[Genealogy, the creator and the locked hearts](2026-12-02-genealogy-creator-and-locked-hearts.md)
+[Genealogy, the creator and the locked hearts](2026-12-02-genealogy-creator-and-locked-hearts.md); the public tree page itself is superseded by [A general public site](2026-12-05-a-general-public-site.md): the public site shows no tree; its language switch by [An English site, with Tamil only for names and places](2026-12-05-an-english-site-with-tamil-names.md)
 Supersedes: the family tree card and generation lines of [The site's design](2026-11-28-the-site-design.md)
 
 ## Context

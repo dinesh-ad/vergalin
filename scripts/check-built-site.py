@@ -10,7 +10,7 @@ in a family mode build, which is the build with auth/sign-out.html: that page ho
 form, posted to /auth/logout (docs/decisions/2026-11-29-family-sign-in-pages.md), and every page
 may hold the colour scheme switch, at most two forms posted to /prefs/theme, in its header and
 footer (docs/decisions/2026-12-01-space-glass-and-two-schemes.md). A public build holds none.
-No page holds a full date, in its text or its attributes, but the privacy pages' own date inside
+No page holds a full date, in its text or its attributes, but the privacy page's own date inside
 <time>: no one's birth date is ever shown, only a year (docs/invariants.md). Attributes that hold
 drawing, style or file data are not read as text. A finding never shows the date.
 Usage: check-built-site.py <the built folder, site/dist>
@@ -30,8 +30,8 @@ SIGN_OUT_PAGE: Final = Path("auth/sign-out.html")
 SIGN_OUT_FORM: Final = {"method": "post", "action": "/auth/logout"}
 SCHEME_FORM: Final = {"method": "post", "action": "/prefs/theme"}
 MOST_SCHEME_FORMS: Final = 2
-# The privacy pages state their effective date in <time>; nowhere else may a full date appear.
-DATED_PAGES: Final = frozenset({Path("privacy.html"), Path("ta/privacy.html")})
+# The privacy page states its effective date in <time>; nowhere else may a full date appear.
+DATED_PAGES: Final = frozenset({Path("privacy.html")})
 NOT_TEXT: Final = frozenset({"class", "d", "points", "viewbox", "transform", "src", "srcset"})
 
 

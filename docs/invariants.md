@@ -10,6 +10,10 @@ This file starts with family mode's tree (2026-11-30); the older rules are in CO
 - Every public page links only the site's own stylesheet, and a public build has no person page, `/people` or
   `/family-tree/all` (`test_family_mode_pages.py::test_every_public_page_links_only_the_sites_own_stylesheet`,
   `::test_every_person_has_a_page_and_public_mode_has_none`).
+- The public build shows no family: no tree page, no person, no family name or title in any file it ships (pages,
+  stylesheet, `_redirects`, `_headers`), no id selector in its stylesheet, the invitation to sign in on the family site
+  and the old tree addresses sent there by 301
+  (`test_build_settings.py::test_the_public_site_shows_no_family`).
 
 ## Family mode's stylesheet (`site/src/family/family.css`)
 
@@ -122,14 +126,18 @@ The design, its sources and its numbers: the second addendum of
 The design, its sources and its numbers: [docs/decisions/2026-12-02-genealogy-creator-and-locked-hearts.md](decisions/2026-12-02-genealogy-creator-and-locked-hearts.md);
 the couple sign: [docs/decisions/2026-12-05-the-infinity-sign-joins-two-partners.md](decisions/2026-12-05-the-infinity-sign-joins-two-partners.md).
 
-- The home and tree descriptions say genealogy, and the Vergalin Backup clause is unchanged
-  (`test_build_settings.py::test_the_home_and_tree_descriptions_say_genealogy`).
-- The public tree names the creator once and never a keeper
-  (`test_build_settings.py::test_the_public_tree_names_the_creator_and_never_a_keeper`).
-- Every language switch says தமிழ் in full (`test_build_settings.py::test_every_language_switch_says_tamil_in_full`).
-- The public tree and the home preview tell a man from a woman by ring shape and hidden words, in the page's language
-  (`test_build_settings.py::test_the_public_tree_shows_gender_by_ring_shape_and_hidden_words`,
-  `::test_the_home_preview_tells_gender_by_hidden_words_in_the_page_s_language`).
+- The home description says genealogy, and the Vergalin Backup clause is unchanged
+  (`test_build_settings.py::test_the_home_descriptions_say_genealogy`).
+- The site is in English: neither build has a Tamil page or a language switch, and the old Tamil addresses answer 301
+  with the English pages (`test_build_settings.py::test_neither_build_has_a_tamil_page_or_a_language_switch`,
+  `::test_the_old_tamil_addresses_redirect`).
+- Tamil appears only as a name, and every Tamil word sits inside `lang="ta"`; Salem district and Tamil Nadu show their
+  Tamil names beside their English ones (`::test_every_tamil_word_is_inside_lang_ta`,
+  `::test_the_place_names_are_in_both_scripts`).
+- The public site names only Salem district, Tamil Nadu, as where the family comes from, and the Mettur Dam: no
+  built file names another place in the district (`::test_the_public_build_names_only_salem_district`).
+- Family mode's home preview tells a man from a woman by hidden words
+  (`::test_the_home_preview_tells_gender_by_hidden_words_in_the_page_s_language`).
 - The couple sign is an infinity sign, one path in the text colour, decoration beside a couple and an image named
   "Infinity sign" once in the key; no page has the hearts (`test_build_settings.py::test_the_couple_sign_is_an_infinity_sign`).
 - In family mode a former partner's couple, and only that one, has the sign with a break, and the key names it once
@@ -203,13 +211,12 @@ The design, its sources and its numbers: [docs/decisions/2026-12-01-space-glass-
   `::test_a_listed_file_passes_this_rule_and_only_it`, `::test_the_list_names_only_lockfiles_and_font_licences`,
   `::test_a_message_is_checked_and_holds_no_marker`, `::test_a_pull_request_is_checked_and_holds_no_marker`).
 - The check and the pattern are the same files wherever they are used (`::test_a_shared_file_matches_its_recorded_sha256`).
-- In the tree and the made-up trees a year is four figures, or null for someone who has died; a person who has died carries
-  only the listed fields; no text or key is a full date (`test_family_tree.py::test_the_tree_holds_years_only`,
-  `::test_every_made_up_file_holds_years_only`, `::test_a_field_for_a_day_or_a_month_fails`,
+- In the made-up trees a year is four figures, or null for someone who has died; a person who has died carries
+  only the listed fields; no text or key is a full date (`test_family_tree.py::test_every_made_up_file_holds_years_only`, `::test_a_field_for_a_day_or_a_month_fails`,
   `::test_a_year_that_is_not_four_figures_fails`, `::test_a_full_date_in_any_text_fails`).
 - No built page holds a full date, in text or attributes, but the privacy pages' own inside `<time>`
   (`test_check_built_site.py::test_a_full_date_on_a_page_fails_and_is_not_shown`,
-  `::test_a_date_inside_time_passes_on_the_privacy_pages_only`,
+  `::test_a_date_inside_time_passes_on_the_privacy_page_only`,
   `::test_a_date_outside_time_fails_on_a_privacy_page_too`, `::test_numbers_that_draw_and_name_files_are_not_dates`).
 
 ## Accessibility (every page, both modes)

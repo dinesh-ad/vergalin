@@ -1,7 +1,7 @@
 # The infinity sign joins two partners
 
 Date: 2026-12-05
-Status: accepted
+Status: accepted; its note on a later Tamil tree page is superseded by [An English site, with Tamil only for names and places](2026-12-05-an-english-site-with-tamil-names.md)
 Supersedes: in [Genealogy, the creator, no role words, and the locked hearts](2026-12-02-genealogy-creator-and-locked-hearts.md),
 the couple sign (the two locked hearts)
 

@@ -141,9 +141,7 @@ def test_the_heading_and_description_are_family_modes(family: Path, public: Path
     assert description is not None
     assert all(t in unescape(description.group(1)) for t in titles)
     assert "kept private" not in unescape(description.group(1))
-    assert re.search(
-        r"<h1[^>]*>\s*The ones who came before\s*</h1>", page(public, "family-tree.html")
-    )
+    assert not (public / "family-tree.html").exists(), "the public site shows no tree"
 
 
 def test_the_family_bar_lists_only_the_top_level_families(family: Path) -> None:
@@ -972,7 +970,12 @@ def test_every_footer_link_is_a_44px_target_on_phones_and_24px_elsewhere(
 ) -> None:
     """WCAG 2.2 SC 2.5.8 asks at least 24 px; phones get 44. Both builds share the footer."""
     out = family if mode == "family" else public
-    for name in ("index.html", "family-tree.html", "privacy.html"):
+    names = (
+        ("index.html", "family-tree.html", "privacy.html")
+        if mode == "family"
+        else ("index.html", "privacy.html")
+    )
+    for name in names:
         nav = re.search(r'<nav id="site-nav".*?</nav>', page(out, name), re.S)
         assert nav, name
         links = re.findall(r"<a\b[^>]*>", nav.group(0))

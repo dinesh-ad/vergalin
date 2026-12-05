@@ -1,11 +1,14 @@
 ---
-// The home page, in either language.
+// The home page, in either language. Its family tree section is "@home-tree": family mode's preview of the tree, or
+// on the public site an invitation to sign in to the family site (docs/decisions/2026-12-05-a-general-public-site.md).
+import { SITE_MODE } from "astro:env/server";
+import HomeTree from "@home-tree";
 import ViewerWelcome from "@viewer-welcome";
+import { Picture } from "astro:assets";
+import metturDam from "../assets/mettur-dam-at-dawn.webp";
 import { home } from "../content/home";
 import { type Lang, layout, url } from "../i18n";
 import Page from "../layouts/Page.astro";
-import TreePreview from "./TreePreview.astro";
-import { buttonVariants } from "./ui/button";
 
 interface Props {
   lang: Lang;
@@ -13,7 +16,8 @@ interface Props {
 
 const { lang } = Astro.props;
 const s = home[lang];
-const button = "h-auto rounded-full px-6 py-3 text-(length:--step-0) no-underline";
+// The family tree: family mode's own page; on the public site, the invitation below the story.
+const family = SITE_MODE === "family";
 ---
 
 <Page lang={lang} page="/" title={s.title} description={s.description}>
@@ -39,7 +43,7 @@ const button = "h-auto rounded-full px-6 py-3 text-(length:--step-0) no-underlin
         <h1 id="hero" class="hero-title mt-(--space-s) text-[clamp(46px,5.2vw+1.25rem,96px)] leading-[1.02] tracking-[-0.02em] [&:lang(ta)]:text-[clamp(44px,4vw+1.25rem,84px)]">{s.hero}</h1>
         <p class="mt-(--space-m) max-w-xl text-(length:--step-1) leading-[1.55] text-lead">{s.lead}</p>
         <div class="mt-(--space-l) flex flex-wrap gap-(--space-xs-s)">
-          <a href={url(lang, "/family-tree")} hreflang={lang === "en" ? undefined : "en"} class="btn-red inline-flex items-center gap-3 rounded-full px-7 py-3.5 text-(length:--step-0) font-medium no-underline">
+          <a href={family ? url(lang, "/family-tree") : url(lang, "/", "family")} class="btn-red inline-flex items-center gap-3 rounded-full px-7 py-3.5 text-(length:--step-0) font-medium no-underline">
             {s.seeTree}
             <svg width="22" height="17" viewBox="0 0 26 20" aria-hidden="true" focusable="false">
               <path d="M2 10H23M15 2l8 8-8 8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
@@ -55,7 +59,7 @@ const button = "h-auto rounded-full px-6 py-3 text-(length:--step-0) no-underlin
           <img src="/logo-on-dark.svg" width="390" height="400" alt={layout[lang].logoAlt} class="hero-logo logo-dark w-[68%]" />
         </div>
         <!-- The place tag belongs to the logo card: it sits over the card's lower-right corner. -->
-        <p class="glass absolute -right-2 -bottom-5 rounded-full px-5 py-2 text-(length:--step--1) md:-right-6">{s.placeTag}</p>
+        <p class="glass absolute -right-2 -bottom-5 rounded-full px-5 py-2 text-(length:--step--1) md:-right-6">{s.placeTag[0]} · <span lang="ta">{s.placeTag[1]}</span></p>
       </div>
     </div>
   </section>
@@ -79,7 +83,9 @@ const button = "h-auto rounded-full px-6 py-3 text-(length:--step-0) no-underlin
         <h2 id="name-heading" class="mt-4 text-[clamp(32px,8vw,44px)] wrap-break-word [&:lang(ta)]:text-[clamp(20px,10.3cqi,44px)]">
           {s.nameHeading}
         </h2>
-        <p class="measure mt-(--space-m) text-(length:--step-1) leading-relaxed">{s.nameText}</p>
+        <p class="measure mt-(--space-m) text-(length:--step-1) leading-relaxed">
+          {s.nameText.before}<span lang="ta">{s.nameText.name}</span>{s.nameText.sound}<span lang="ta">{s.nameText.root}</span>{s.nameText.after}
+        </p>
       </div>
     </div>
   </section>
@@ -90,37 +96,30 @@ const button = "h-auto rounded-full px-6 py-3 text-(length:--step-0) no-underlin
       <h2 id="place-heading" class="mt-(--space-s) text-(length:--step-4) wrap-break-word">{s.placeHeading}</h2>
       <p class="measure mt-(--space-m) text-(length:--step-0) leading-relaxed text-muted">{s.placeText}</p>
     </div>
-    <ul class="divide-y divide-border border-y">
-      {
-        s.places.map(([place, note]) => (
-          <li class="py-(--space-s)">
-            <span class="block font-heading text-(length:--step-2) font-semibold">{place}</span>
-            <span class="block text-(length:--step--1) text-muted">{note}</span>
-          </li>
-        ))
-      }
-    </ul>
+    <p class="self-start border-y border-border py-(--space-s)">
+      <span class="block font-heading text-(length:--step-2) font-semibold">
+        {s.origin[0]} · <span lang="ta">{s.origin[1]}</span>
+      </span>
+      <span class="block text-(length:--step--1) text-muted">{s.placeTag[0]} · <span lang="ta">{s.placeTag[1]}</span></span>
+    </p>
+    <!-- A wide picture of the Mettur Dam; WebP only, in five widths, lazy. -->
+    <figure class="md:col-span-2">
+      <Picture
+        src={metturDam}
+        widths={[640, 960, 1280, 1600, 2400]}
+        sizes="(min-width: 1200px) 1120px, 94vw"
+        formats={["webp"]}
+        fallbackFormat="webp"
+        loading="lazy"
+        decoding="async"
+        alt="The Mettur Dam at dawn: a long stone dam across the Kaveri with a wide blue-green reservoir behind it, water pouring from one sluice into the river below, and misty hills on the horizon."
+        class="h-auto w-full rounded-2xl"
+      />
+      <figcaption class="mt-(--space-2xs) text-(length:--step--1) text-muted">{s.damCaption}</figcaption>
+    </figure>
   </section>
 
-  <section id="tree" class="bg-sand" aria-labelledby="tree-heading">
-    <div class="mx-auto max-w-6xl px-(--space-s-m) py-(--space-section)">
-      <div class="flex flex-wrap items-end justify-between gap-(--space-m)">
-        <div>
-          <p class="eyebrow text-kaveri">{s.treeEyebrow}</p>
-          <h2 id="tree-heading" class="mt-(--space-s) text-(length:--step-4) wrap-break-word">{s.treeHeading}</h2>
-        </div>
-        <p class="max-w-sm text-muted">{s.treeNote}</p>
-      </div>
-      <div class="mt-(--space-xl)">
-        <TreePreview lang={lang} />
-      </div>
-      <p class="mt-(--space-xl) text-center">
-        <a href={url(lang, "/family-tree")} hreflang={lang === "en" ? undefined : "en"} class={buttonVariants({ class: `${button} max-w-full bg-kaveri text-center whitespace-normal text-on-teal hover:bg-kaveri/85` })}
-          >{s.openTree}</a
-        >
-      </p>
-    </div>
-  </section>
+  <HomeTree lang={lang} />
 
   <section id="backup" class="mx-auto w-full max-w-3xl px-(--space-s-m) py-(--space-2xl)" aria-labelledby="backup-heading">
     <h2 id="backup-heading" class="text-(length:--step-2)" lang="en">Vergalin Backup</h2>

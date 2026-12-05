@@ -13,11 +13,8 @@ import { serve } from "./serve-dist.mjs";
 const site = new URL("..", import.meta.url).pathname;
 const dist = join(site, "dist");
 const images = join(site, "..", "docs", "images");
-const shots = [
-  { file: "home.webp", path: "/", width: 1440, height: 724 },
-  { file: "family-tree.webp", path: "/family-tree", width: 1440, height: 1300 },
-  { file: "family-tree-phone.webp", path: "/family-tree", width: 390, height: 1500 },
-];
+// The public site shows no family tree, so its pictures are the home page's only.
+const shots = [{ file: "home.webp", path: "/", width: 1440, height: 724 }];
 const { server, origin } = await serve(dist);
 
 // Chrome runs asynchronously, so this process keeps serving the pages while it loads them.

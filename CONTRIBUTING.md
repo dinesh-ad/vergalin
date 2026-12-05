@@ -40,7 +40,6 @@ From the repository root, unless the command starts with `cd deploy` or `cd site
 | Remake the README's pictures in `docs/images/` | `cd site && corepack pnpm run readme-images` (needs Chrome; `CHROME` names another) |
 | Check the site's lockfile ages | `cd site && corepack pnpm install --frozen-lockfile --lockfile-only` |
 | Remake the site's fonts | download the three releases and the Cinzel font that `scripts/make-fonts.py` names, then `uv run --locked python -B scripts/make-fonts.py <Lora zip> <Source Sans 3 VF zip> <Noto Serif Tamil zip> <Cinzel-Regular.ttf>` |
-| Show a person's photo on the family tree | strip it as above, save it as `site/src/assets/photos/<id>.jpg` with the person's id from `site/src/data/family-tree.json`, and set that person's `"photo"` from `null` to `"<id>.jpg"`; photos kept private stay in the family's private records, not in this repository |
 
 The hooks need `uv`, `gitleaks`, `lychee` and `exiftool` on PATH, libmagic for `reuse`, and Node 24 with corepack and
 the site's tools installed for `Biome (site)`, which runs at commit when a file under `site/` changes; the preview needs
@@ -81,7 +80,8 @@ done
 |---|---|
 | `site/` | The site: Astro pages, components and styles in `src/`, `_headers` and the fonts in `public/`, built into `site/dist/` |
 | `site/public/logo.svg`, `site/public/logo-on-dark.svg`, `site/src/assets/icon.svg` | The maintainer's logo, traced from the family's own artwork: for light grounds, for dark grounds, and the browser tab; the favicon and the Apple touch icon are drawn from them at build time |
-| `site/src/data/family-tree.json`, `site/src/lib/tree.ts` | The public family tree, as families (see Family tree data); what the tree page and the home preview read from it |
+| `site/src/lib/tree.ts` | Family mode's home preview of the tree, read from the tree file `TREE_DATA` names (see Family tree data) |
+| `site/src/assets/mettur-dam-at-dawn.webp` | A picture of the Mettur Dam supplied by the owner, 2400 px wide with no metadata: the home page's place banner |
 | `site/scripts/readme-images.mjs`, `docs/images/` | Remakes the README's pictures from the built site; the pictures |
 | `site/scripts/serve-dist.mjs` | Serves a built folder as the host does, with its `/*` headers; the pictures and the accessibility checks use it |
 | `site/scripts/accessibility.mjs`, `tests/test_accessibility.py` | The accessibility checks of every built page, and their tests (see Accessibility) |
@@ -109,7 +109,10 @@ done
 
 ## Family tree data
 
-`site/src/data/family-tree.json` holds `families`, in the order the page shows them. A family has an `id` (its
+The public site shows no family, and this repository holds no tree of its own
+([docs/decisions/2026-12-05-a-general-public-site.md](docs/decisions/2026-12-05-a-general-public-site.md)): family mode
+builds from the tree file `TREE_DATA` names, kept with the family's private records, and the tests build the made-up
+trees in `tests/fixtures/tree/`. A tree file holds `families`, in the order the page shows them. A family has an `id` (its
 anchor), a `title`, an optional `note`, and a `root`: its earliest known person. Any person may have a `partner`
 and `children`, oldest first, so each generation nests under the one before; `"birthOrder": true` on a parent says
 the children's order is their birth order.
@@ -121,15 +124,12 @@ Years only: `born` and `died` are four figures or `null`, no field holds a day o
 - **A living person** is `{"living": true}` and may add only: `line` (on the line down to the creator), `creator`
   (exactly one, who may also carry `en` and `ta`, and never `partner` or `children`), `family` (the count of their
   own living family, shown as a fold), `partner`, `children`, and `from` on a partner (the `id` of the family whose
-  `line` child they are). The page shows each as "Living, kept private". `tests/test_family_tree.py` refuses any
-  other field, and any family that is not one of its blood families.
+  `line` child they are). Family mode adds the fields below.
 
 ### Partners
 
-On the public tree a living person's partner is shown only where leaving them out would invite a wrong guess, and then
-only as a private card. The creator's own partner and in-laws are never in public data. A former partner of a living
-person, after a divorce or separation, is never recorded in public data; any children count in that person's own family
-number. On the private family site the person concerned decides: by default it shows their children only, and with their
+On the private family site the person concerned decides about a former partner of a living person, after a divorce or
+separation: by default it shows their children only, and with their
 consent a former partner appears as "Former partner". For people who have passed away, a marriage that ended may be
 recorded as a plain fact if the family wants it.
 
@@ -141,8 +141,8 @@ The build reads two settings from the environment
 - `SITE_MODE`: `public`, the default and what this repository deploys, or `family`. Family mode shows living people's
   names and birth years (`en` and `born`), keeps a person with `"unnamed": true` a private card, shows a former partner
   (`"former": true`) only with `"consent": true`, and marks every page noindex. Any other value fails the build.
-- `TREE_DATA`: the tree file to build, as a path from the folder the build runs in; by default
-  `site/src/data/family-tree.json`. A missing file fails the build.
+- `TREE_DATA`: the tree file to build, as a path from the folder the build runs in; family mode only, and required
+  there. The public build reads no tree. A missing file fails the build.
 
 Family mode also adds five sign-in pages under `/auth/` (sign in, not on the list, sign-in did not finish, sign out,
 signed out), a "Family" label beside the wordmark, Sign out, last in the header and in the footer's list, and the
@@ -175,8 +175,7 @@ the tree page (through the `@tree-page` alias in `astro.config.mjs`), `/family-t
 - `"childrenComplete": true` on an entry whose child list is complete; without it counts say "known";
 - `gender` on a living person may be `"man"` or `"woman"`, or absent: absent shows the neutral colour, "not
   recorded". One person's two entries agree on it. Family mode colours and shapes each card by it (the addendum of
-  the decision record above). Public data never gives a living person a gender: the rules above and
-  `tests/test_family_tree.py` refuse it.
+  the decision record above).
 
 Every relative sees the tree from their own place
 ([docs/decisions/2026-12-02-every-relative-sees-the-tree-from-their-own-place.md](docs/decisions/2026-12-02-every-relative-sees-the-tree-from-their-own-place.md)).
@@ -197,7 +196,7 @@ tree.
 Family mode's stylesheet, `site/src/family/family.css`, names each folder it scans and keeps the site's layers; a new
 folder under `site/src/family/` needs its own `@source` line. The rules and their tests: [docs/invariants.md](docs/invariants.md).
 
-The rules above and `tests/test_family_tree.py` apply to this repository's own tree file. The build tests, which the
+`tests/test_family_tree.py` keeps the made-up trees to years only. The build tests, which the
 default pytest run leaves out and CI's Site job runs, are `uv run --locked pytest -q -m build`:
 `tests/test_build_settings.py` builds a made-up tree in both modes, and `tests/test_public_build.py` checks the default
 public build byte for byte against `tests/fixtures/public-build.sha256`. The browser tests, which the default run also
@@ -228,6 +227,10 @@ kind of page (keyboard, a phone at 200% zoom, one page with the phone's screen r
 average 57% of WCAG issues" (its README).
 
 ## Boundaries
+
+- Never add a page in another language or a language switch: the site is in English, and Tamil appears only where it
+  is a name, inside `lang="ta"`
+  ([docs/decisions/2026-12-05-an-english-site-with-tamil-names.md](docs/decisions/2026-12-05-an-english-site-with-tamil-names.md)).
 
 - Never remove the skip link or move it from first in `<body>`, and keep one `<main id="main">` on every page
   (`site/scripts/accessibility.mjs`).
@@ -269,9 +272,9 @@ average 57% of WCAG issues" (its README).
   language: a card shows a name and years, and an unnamed partner reads "<Name>'s partner"
   ([docs/decisions/2026-12-02-genealogy-creator-and-locked-hearts.md](docs/decisions/2026-12-02-genealogy-creator-and-locked-hearts.md);
   `tests/test_build_settings.py` refuses them).
-- Never give a living person in `site/src/data/family-tree.json` a name, Tamil name, years, gender or photo; the
-  creator of the tree is the one living person with a name, and only deceased ancestors get photos
-  (`tests/test_family_tree.py` refuses the rest).
+- Never show a family on the public site: no tree, no person, no name and no relationship, in any file the public
+  build ships (`tests/test_build_settings.py::test_the_public_site_shows_no_family`). The tree lives only in family
+  mode.
 - Never add a pull-request trigger, or a secret outside the deploy job, to `.github/workflows/deploy.yml`
   (`tests/test_deploy_workflow.py`); never deploy by hand.
 - A new outside link needs its host added to the last allowlist of `.gitleaks.toml` after review.

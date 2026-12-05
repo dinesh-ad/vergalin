@@ -2,7 +2,7 @@
 
 Date: 2026-12-02
 Status: accepted; its couple sign, the locked hearts, is superseded by
-[The infinity sign joins two partners](2026-12-05-the-infinity-sign-joins-two-partners.md)
+[The infinity sign joins two partners](2026-12-05-the-infinity-sign-joins-two-partners.md); the public tree page's description it sets is superseded by [A general public site](2026-12-05-a-general-public-site.md); its language switch and Tamil description by [An English site, with Tamil only for names and places](2026-12-05-an-english-site-with-tamil-names.md)
 Supersedes: in [The family tree on phones](2026-11-29-the-family-tree-on-phones.md), the "EN and த" switch and the
 "Keeper" badge and wording; in [Partners on the public tree](2026-11-29-partners-on-the-public-tree.md), the two
 interlocking rings and the word "keeper"; in

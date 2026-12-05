@@ -3,9 +3,9 @@
   "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
   // .astro files are checked by astro check; Biome's support for them is experimental. The SVG files are images
   // shown through <img> with alt text and kept as drawn, so the rules for inline SVG do not apply to them; the
-  // font licences in public/fonts and the tree in src/data are copied byte for byte.
+  // font licences in public/fonts are copied byte for byte.
   "files": {
-    "includes": ["**", "!**/*.astro", "!**/*.svg", "!public/fonts", "!src/data", "!pnpm-lock.yaml"]
+    "includes": ["**", "!**/*.astro", "!**/*.svg", "!public/fonts", "!pnpm-lock.yaml"]
   },
   "formatter": { "indentStyle": "space", "lineWidth": 100 },
   "css": { "parser": { "tailwindDirectives": true } },

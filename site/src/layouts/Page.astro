@@ -1,16 +1,16 @@
 ---
-// Every page: the head, a skip link to main (the first thing a keyboard reaches), the floating glass header with the
-// language switch, and the footer with every page. Below 640 px the header is one row: the logo, the wordmark, the
-// language switch and a Menu link down to the footer's list of pages (no details/summary:
-// docs/decisions/2026-11-29-the-family-tree-on-phones.md); below 375 px its padding and wordmark are a little smaller,
-// so தமிழ் fits whole at 320 px. Family mode adds a "Family" label to the wordmark, a Sign out link, last in the header
+// Every page: the head, a skip link to main (the first thing a keyboard reaches), the floating glass header, and the
+// footer with every page. The site is in English; under the wordmark, its Tamil name வேர்களின் is shown inside lang="ta"
+// (docs/decisions/2026-12-05-an-english-site-with-tamil-names.md). Below 640 px the header is one row: the logo, the
+// wordmark and a Menu link down to the footer's list of pages (no details/summary:
+// docs/decisions/2026-11-29-the-family-tree-on-phones.md); below 375 px its padding and wordmark are a little smaller. Family mode adds a "Family" label to the wordmark, a Sign out link, last in the header
 // and in the footer's list (docs/decisions/2026-11-29-family-sign-in-pages.md), and the colour scheme switch beside it
 // ("@scheme-switch", which writes nothing in a public build). Every page follows the device's light or dark scheme; the
 // header's logo follows the page's (docs/decisions/2026-12-01-space-glass-and-two-schemes.md).
 import { SITE_MODE } from "astro:env/server";
 import SchemeSwitch from "@scheme-switch";
 import "../styles/global.css";
-import { englishOnly, type Lang, layout, type Page, url } from "../i18n";
+import { type Lang, layout, type Page, url } from "../i18n";
 
 interface Props {
   lang: Lang;
@@ -26,16 +26,12 @@ const family = SITE_MODE === "family";
 // The footer's links: 44 px tall targets on phones, at least 24 px from 640 px (WCAG 2.2 SC 2.5.8 asks 24).
 const footLink = "inline-flex min-h-11 items-center sm:min-h-6";
 const label = "eyebrow rounded-full border border-tree-gold bg-card px-2 py-1 leading-none text-tree-tag";
-// On an English-only page the Tamil switch goes to the Tamil home page, since there is no Tamil copy.
-const switchTo = (code: Lang): Page => (page === null || (code === "ta" && englishOnly(page)) ? "/" : page);
 // The header's link to the page being shown: a 2 px gold line under the text, as in the approved design; the text
 // keeps its colour, so its contrast is unchanged.
 const current =
   "aria-[current=page]:underline aria-[current=page]:decoration-tree-gold aria-[current=page]:decoration-2 aria-[current=page]:underline-offset-[6px]";
-const languages = [
-  { code: "en", label: "English", short: "EN" },
-  { code: "ta", label: "தமிழ்", short: "தமிழ்" },
-] as const;
+// The family tree: family mode's page; on the public site, the home page's invitation to sign in on the family site.
+const treeHref = family ? url(lang, "/family-tree") : url(lang, "/", "family");
 ---
 
 <!doctype html>
@@ -50,7 +46,6 @@ const languages = [
     {SITE_MODE !== "family" && page === null && <meta name="robots" content="noindex" />}
     {page !== null && <link rel="canonical" href={site + url(lang, page)} />}
     {page !== null && <link rel="alternate" hreflang="en" href={site + url("en", page)} />}
-    {page !== null && !englishOnly(page) && <link rel="alternate" hreflang="ta" href={site + url("ta", page)} />}
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" href="/icon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -64,7 +59,7 @@ const languages = [
           <img src="/logo-on-dark.svg" width="390" height="400" alt="" class="logo-dark h-[33px] w-auto sm:h-[46px] md:h-[58px]" />
           <span class={family ? "flex flex-col items-start" : "flex flex-col"}>
             <span class="wordmark text-[17px] leading-none max-[375px]:text-[15px] sm:text-[21px] md:text-[26px]" lang="en">Vergalin</span>
-            {lang === "ta" && <span class="mt-1 text-xs leading-tight text-lead sm:text-[13px]">வேர்களின்</span>}
+            <span class="mt-1 text-xs leading-tight text-lead sm:text-[13px]" lang="ta">வேர்களின்</span>
             {family && <span class={`mt-1 sm:hidden ${label}`} lang="en">Family</span>}
           </span>
           {family && <span class={`hidden sm:flex ${label}`} lang="en">Family</span>}
@@ -73,45 +68,14 @@ const languages = [
           <a href={url(lang, "/", "name")} class="text-ink no-underline hover:underline">{s.name}</a>
           <a href={url(lang, "/", "place")} class="text-ink no-underline hover:underline">{s.place}</a>
           <a
-            href={url(lang, "/family-tree")}
-            hreflang={lang === "en" ? undefined : "en"}
+            href={treeHref}
             class={`text-ink no-underline hover:underline ${current}`}
             aria-current={page === "/family-tree" ? "page" : undefined}>{s.tree}</a
           >
-          <span class="lang-switch flex rounded-full p-1" role="group" aria-label={s.language}>
-            {
-              languages.map(({ code, label }) => (
-                <a
-                  href={url(code, switchTo(code))}
-                  lang={code}
-                  hreflang={code}
-                  aria-current={code === lang ? "true" : undefined}
-                  class={`rounded-full px-3.5 py-1 no-underline ${code === lang ? "lang-on font-semibold" : "text-ink"}`}
-                >
-                  {label}
-                </a>
-              ))
-            }
-          </span>
           {family && <a href="/auth/sign-out" lang="en" class="text-ink no-underline hover:underline">Sign out</a>}
           <SchemeSwitch place="header" />
         </nav>
         <span class="ms-auto flex shrink-0 items-center gap-1.5 sm:hidden">
-          <span class="lang-switch flex rounded-full p-[3px]" role="group" aria-label={s.language}>
-            {
-              languages.map(({ code, short }) => (
-                <a
-                  href={url(code, switchTo(code))}
-                  lang={code}
-                  hreflang={code}
-                  aria-current={code === lang ? "true" : undefined}
-                  class={`rounded-full px-2.5 py-1 text-(length:--step--1) no-underline max-[375px]:px-1 ${code === lang ? "lang-on font-semibold" : "text-ink"}`}
-                >
-                  {short}
-                </a>
-              ))
-            }
-          </span>
           <a href="#site-nav" class="lang-switch grid size-10 place-items-center rounded-full text-ink">
             <svg viewBox="0 0 18 14" width="18" height="14" aria-hidden="true" class="stroke-current" stroke-width="2" stroke-linecap="round">
               <path d="M1 1h16M1 7h16M1 13h16" />
@@ -135,9 +99,8 @@ const languages = [
           <li><a class={footLink} href={url(lang, "/", "place")}>{s.place}</a></li>
           <li>
             <a class={footLink}
-              href={url(lang, "/family-tree")}
-              hreflang={lang === "en" ? undefined : "en"}
-              aria-current={page === "/family-tree" ? "page" : undefined}>{s.tree}</a
+              href={treeHref}
+                aria-current={page === "/family-tree" ? "page" : undefined}>{s.tree}</a
             >
           </li>
           <li><a class={footLink} href={url(lang, "/privacy")} aria-current={page === "/privacy" ? "page" : undefined}>{s.privacy}</a></li>
