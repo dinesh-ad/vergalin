@@ -10,6 +10,10 @@ This file starts with family mode's tree (2026-11-30); the older rules are in CO
 - Every public page links only the site's own stylesheet, and a public build has no person page, `/people` or
   `/family-tree/all` (`test_family_mode_pages.py::test_every_public_page_links_only_the_sites_own_stylesheet`,
   `::test_every_person_has_a_page_and_public_mode_has_none`).
+- The public build shows no family: no tree page, no person, no family name or title in any file it ships (pages,
+  stylesheet, `_redirects`, `_headers`), no id selector in its stylesheet, the invitation to sign in on the family site
+  in English and Tamil, and the old tree addresses sent there by 301
+  (`test_build_settings.py::test_the_public_site_shows_no_family`).
 
 ## Family mode's stylesheet (`site/src/family/family.css`)
 

@@ -1,7 +1,7 @@
 # Two build settings for the tree
 
 Date: 2026-11-29
-Status: accepted
+Status: accepted; its default tree file is superseded by [A general public site](2026-12-05-a-general-public-site.md): `TREE_DATA` is family mode's only, and required there
 
 ## Context
 

@@ -2,7 +2,7 @@
 
 Date: 2026-11-29
 Status: accepted; its couple sign and the word keeper are superseded by
-[Genealogy, the creator and the locked hearts](2026-12-02-genealogy-creator-and-locked-hearts.md)
+[Genealogy, the creator and the locked hearts](2026-12-02-genealogy-creator-and-locked-hearts.md); what it says about the public tree is superseded by [A general public site](2026-12-05-a-general-public-site.md): the public site shows no tree, and family mode keeps the partners
 Supersedes: the phones record's lines about how couples are joined and which families the page shows, in
 [The family tree on phones](2026-11-29-the-family-tree-on-phones.md)
 

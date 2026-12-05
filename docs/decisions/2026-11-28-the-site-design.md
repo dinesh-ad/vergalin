@@ -4,7 +4,7 @@ Date: 2026-11-28
 Status: accepted; its glass, light and logo lines, and its hero, header and place tag contrast rows, are superseded by
 [The rich hero, the gold tree logo and the glass rules](2026-11-29-the-rich-hero-and-glass.md); its family tree card
 and generation lines by [The family tree on phones](2026-11-29-the-family-tree-on-phones.md); its role words by
-[Genealogy, the creator and the locked hearts](2026-12-02-genealogy-creator-and-locked-hearts.md)
+[Genealogy, the creator and the locked hearts](2026-12-02-genealogy-creator-and-locked-hearts.md); its home page tree preview, on the public site, by [A general public site](2026-12-05-a-general-public-site.md)
 
 ## Context
 

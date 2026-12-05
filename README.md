@@ -20,7 +20,6 @@
 
 <p align="center">
   <a href="https://vergalin.com">Live site</a> ·
-  <a href="https://vergalin.com/family-tree">Family tree</a> ·
   <a href="https://vergalin.com/ta" lang="ta">தமிழ்</a> ·
   <a href="https://vergalin.com/privacy">Privacy</a>
 </p>
@@ -29,29 +28,20 @@
   <img src="docs/images/home.webp" alt="The home page: the embossed title Of the roots. beside the gold tree logo on a large frosted glass card, over soft peach and green light with a clay sphere and thin white curves, under the floating glass header with the VERGALIN wordmark" width="900">
 </p>
 
-<table>
-  <tr>
-    <td width="70%"><img src="docs/images/family-tree.webp" alt="The family tree page on a computer: Vahuran's family and Chinnathambi's family side by side, each a gold thread of numbered generations with couples joined by two locked hearts, and private cards for living family"></td>
-    <td width="30%"><img src="docs/images/family-tree-phone.webp" alt="The family tree on a phone: the one-row header, the title, a bar of two family links, and Vahuran's family down a gold thread"></td>
-  </tr>
-  <tr>
-    <td>The family tree: each family counted from its earliest known ancestor, down the line to the creator.</td>
-    <td>The same page on a phone, where it is built first.</td>
-  </tr>
-</table>
-
 ## What this is
 
 Vergalin, வேர்களின், means "of the roots". It is our family's genealogy.
 <span lang="ta">இது எங்கள் குடும்பத்தின் வம்சாவளியைச் சொல்லும் தளம்.</span> This repository holds its website, vergalin.com:
-who we are, the land we come from, the ancestors who came before us, and the privacy policy of Vergalin Backup, the
-family's private backup tool. The site is built from `site/`.
+what our name means, the land we come from, and the privacy policy of Vergalin Backup, the family's private backup tool.
+It shows no family: the family tree is on the family's private site, where relatives sign in. The site is built from
+`site/`.
 
 ## What is on the site
 
 - **Two languages.** Every page is in English at `/` and in Tamil at `/ta`, with a switch in the header.
-- **The family tree.** Our deceased ancestors by generation, each card with the person's name and years;
-  colour, ring shape and hidden words tell a man from a woman. Each person has a photo switch: a photo shows only when their entry names it.
+- **The family tree is private.** The home page invites relatives to sign in on the family site to see it; the
+  public site shows no tree, no name and no relationship
+  ([why](docs/decisions/2026-12-05-a-general-public-site.md)).
 - **The design.** The family's gold tree logo, traced from our own artwork, on a glass card over soft light, under a
   floating glass header with the VERGALIN wordmark. The glass follows written rules: only a few floating elements,
   readable labels, and solid for visitors who turn transparency down or contrast up. Set in Lora (as Vergalin
@@ -60,9 +50,8 @@ family's private backup tool. The site is built from `site/`.
 ## Privacy by design
 
 > [!NOTE]
-> Living family are never shown on the public site.
+> The public site shows no family: no tree, no name, no relationship.
 
-- The living appear only as a count of private cards, with no name, year or photo.
 - A names guard refuses any family name in a file, a path or a commit, unless it is an approved ancestor's.
 - Every photo has its location, camera and other metadata stripped before it is added, and a check refuses any that
   remain. A photo we keep private is never in this repository.
@@ -105,7 +94,7 @@ The checks, the hooks and everything else are in [CONTRIBUTING.md](CONTRIBUTING.
 
 | Path | Holds |
 |---|---|
-| `site/` | The site: Astro pages, components, styles, fonts and the public family tree data |
+| `site/` | The site: Astro pages, components, styles and fonts |
 | `deploy/` | The tool that previews and uploads the site |
 | `scripts/`, `tests/` | The repository's checks and their tests |
 | `docs/decisions/`, `docs/images/` | Why each decision was made; the pictures in this README |
