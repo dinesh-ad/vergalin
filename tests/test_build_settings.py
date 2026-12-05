@@ -8,6 +8,7 @@ is noindex, and the family build adds the five sign-in pages under auth/, a "Fam
 Sign out link (docs/decisions/2026-11-29-family-sign-in-pages.md).
 """
 
+import hashlib
 import json
 import os
 import re
@@ -364,13 +365,19 @@ TAMIL = re.compile(r"[஀-௿]")
 VOID = frozenset(
     {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "wbr"}
 )
-PLACES = [
-    ("Tamil Nadu", "தமிழ்நாடு"),
-    ("Salem district", "சேலம் மாவட்டம்"),
-    ("Mettur", "மேட்டூர்"),
-    ("Mecheri", "மேச்சேரி"),
-    ("Amaram", "அமரம்"),
-]
+PLACES = [("Tamil Nadu", "தமிழ்நாடு"), ("Salem district", "சேலம் மாவட்டம்")]
+# The SHA-256 of each place name, in English and in Tamil, that the public site must not
+# carry: it names only Salem district, Tamil Nadu. Digests, so this public file does not
+# name them either; check one with `printf %s <word> | sha256sum`.
+UNNAMED_PLACES = frozenset(
+    {
+        "1328c00426879e6846d714b6bea0067b41e1eef1091248a1cf985362cc24196d",
+        "300d8da91fdf63e6a0dee6a4358643c2de87bfeac5774b4af69d35a2fcb8f1cd",
+        "c16b0eef85f7a8aeffe4a9ab136d8f34035c7cb148dc49babe7d86148ec02872",
+        "3a7d9d955c2b81e18c5731d766b549ea9a3131a9e3c066e81dded2a90ebb46a0",
+    }
+)
+WORD = re.compile(r"[\w஀-௿]+")
 
 
 class LangCheck(HTMLParser):
@@ -438,6 +445,24 @@ def test_every_tamil_word_is_inside_lang_ta(public: Path) -> None:
         assert check.outside == [], name
         found_tamil = found_tamil or bool(TAMIL.search(page))
     assert found_tamil, "the names and places are no longer shown in Tamil"
+
+
+def test_the_public_build_names_only_salem_district(public: Path) -> None:
+    """No built file names a place in the district but the district and the Mettur Dam."""
+    texts = {}
+    for path in sorted(public.rglob("*")):
+        if path.is_file():
+            try:
+                texts[path.relative_to(public).as_posix()] = path.read_bytes().decode("utf-8")
+            except UnicodeDecodeError:
+                continue
+    assert "index.html" in texts
+    for name, text in texts.items():
+        digests = {hashlib.sha256(w.encode()).hexdigest() for w in WORD.findall(text)}
+        assert not digests & UNNAMED_PLACES, name
+        assert "Mettur taluk" not in text, name
+    home = texts["index.html"]
+    assert "roots are in Salem district, Tamil Nadu, where the Mettur Dam" in home
 
 
 def test_the_place_names_are_in_both_scripts(public: Path) -> None:

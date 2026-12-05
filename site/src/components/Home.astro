@@ -96,18 +96,12 @@ const family = SITE_MODE === "family";
       <h2 id="place-heading" class="mt-(--space-s) text-(length:--step-4) wrap-break-word">{s.placeHeading}</h2>
       <p class="measure mt-(--space-m) text-(length:--step-0) leading-relaxed text-muted">{s.placeText}</p>
     </div>
-    <ul class="divide-y divide-border border-y">
-      {
-        s.places.map(([place, tamil, note]) => (
-          <li class="py-(--space-s)">
-            <span class="block font-heading text-(length:--step-2) font-semibold">
-              {place} · <span lang="ta">{tamil}</span>
-            </span>
-            <span class="block text-(length:--step--1) text-muted">{note}</span>
-          </li>
-        ))
-      }
-    </ul>
+    <p class="self-start border-y border-border py-(--space-s)">
+      <span class="block font-heading text-(length:--step-2) font-semibold">
+        {s.origin[0]} · <span lang="ta">{s.origin[1]}</span>
+      </span>
+      <span class="block text-(length:--step--1) text-muted">{s.placeTag[0]} · <span lang="ta">{s.placeTag[1]}</span></span>
+    </p>
     <!-- A wide picture of the Mettur Dam; WebP only, in five widths, lazy. -->
     <figure class="md:col-span-2">
       <Picture

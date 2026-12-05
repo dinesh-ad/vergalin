@@ -27,19 +27,14 @@ chose both builds.
   - The family build writes the same lines for its own site.
 - **Tamil stays only where it is a name,** each word inside `lang="ta"`, so a screen reader reads it in Tamil (WCAG
   3.1.2, Language of Parts).
-  - **The five places,** shown beside their English names, as "Mettur · மேட்டூர்". The spellings come from Tamil
-    Wikipedia (read 2026-12-05):
+  - **Where the family comes from,** Salem district, Tamil Nadu, shown beside its English name, as "Salem district ·
+    சேலம் மாவட்டம்". The maintainer decided on 2026-12-05 that the public site names only this place. The spellings
+    are the Tamil Wikipedia articles that English Wikipedia's articles link to (read 2026-12-05):
 
-    | English | Tamil | Source |
-    |---|---|---|
-    | Tamil Nadu | தமிழ்நாடு | linked from English Wikipedia's article |
-    | Salem district | சேலம் மாவட்டம் | linked from English Wikipedia's article |
-    | Mettur | மேட்டூர் | linked from English Wikipedia's article |
-    | Mecheri | மேச்சேரி | linked from English Wikipedia's article |
-    | Amaram | அமரம் | the article அமரம் ஊராட்சி (Amaram Gram Panchayat, in Mecheri block, Salem district) |
-
-    English Wikipedia's "Amaram" is a page of the same name, probably not the village, so it was not used as the
-    source.
+    | English | Tamil |
+    |---|---|
+    | Tamil Nadu | தமிழ்நாடு |
+    | Salem district | சேலம் மாவட்டம் |
   - **The Tamil word the name Vergalin comes from,** வேர்களின், with வேர், in "Our name".
   - **The wordmark's Tamil name,** வேர்களின், under VERGALIN in the header on every page.
 - **People's names** in English and Tamil on the family site are a later decision. This one does not touch them.

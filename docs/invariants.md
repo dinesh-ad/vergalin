@@ -131,8 +131,11 @@ the couple sign: [docs/decisions/2026-12-05-the-infinity-sign-joins-two-partners
 - The site is in English: neither build has a Tamil page or a language switch, and the old Tamil addresses answer 301
   with the English pages (`test_build_settings.py::test_neither_build_has_a_tamil_page_or_a_language_switch`,
   `::test_the_old_tamil_addresses_redirect`).
-- Tamil appears only as a name, and every Tamil word sits inside `lang="ta"`; the five places show their Tamil names
-  beside their English ones (`::test_every_tamil_word_is_inside_lang_ta`, `::test_the_place_names_are_in_both_scripts`).
+- Tamil appears only as a name, and every Tamil word sits inside `lang="ta"`; Salem district and Tamil Nadu show their
+  Tamil names beside their English ones (`::test_every_tamil_word_is_inside_lang_ta`,
+  `::test_the_place_names_are_in_both_scripts`).
+- The public site names only Salem district, Tamil Nadu, as where the family comes from, and the Mettur Dam: no
+  built file names another place in the district (`::test_the_public_build_names_only_salem_district`).
 - Family mode's home preview tells a man from a woman by hidden words
   (`::test_the_home_preview_tells_gender_by_hidden_words_in_the_page_s_language`).
 - The couple sign is an infinity sign, one path in the text colour, decoration beside a couple and an image named

@@ -37,8 +37,8 @@ It shows no family: the family tree is on the family's private site, where relat
 
 ## What is on the site
 
-- **In English, with Tamil names.** The site is in English; Tamil appears only where it is a name: the places the
-  family comes from and the Tamil word the name Vergalin comes from
+- **In English, with Tamil names.** The site is in English; Tamil appears only where it is a name: Salem district
+  and Tamil Nadu, where the family comes from, and the Tamil word the name Vergalin comes from
   ([why](docs/decisions/2026-12-05-an-english-site-with-tamil-names.md)).
 - **The family tree is private.** The home page invites relatives to sign in on the family site to see it; the
   public site shows no tree, no name and no relationship

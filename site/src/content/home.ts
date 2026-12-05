@@ -1,5 +1,5 @@
 // The home page's words. The site is in English; Tamil appears only where it is a name, each shown inside lang="ta":
-// the five places, with their Tamil Wikipedia spellings, and the Tamil word the name comes from
+// Salem district and Tamil Nadu, with their Tamil Wikipedia spellings, and the Tamil word the name comes from
 // (docs/decisions/2026-12-05-an-english-site-with-tamil-names.md). The Vergalin Backup text is the app's description
 // that Google's verification reads: change it only on purpose.
 export const home = {
@@ -26,14 +26,9 @@ export const home = {
     placeEyebrow: "Where we come from",
     placeHeading: "Where the Kaveri meets the plains",
     placeText:
-      "Our family's roots are in Mettur taluk, Salem district, Tamil Nadu: the villages around Mecheri, and Mettur, where the Mettur Dam, finished in 1934, holds back the Kaveri as it leaves the hills.",
-    // Each place: its English name, its Tamil name and a note.
-    places: [
-      ["Salem district", "சேலம் மாவட்டம்", "Tamil Nadu"],
-      ["Mettur", "மேட்டூர்", "the Mettur Dam on the Kaveri"],
-      ["Mecheri", "மேச்சேரி", "Mettur taluk"],
-      ["Amaram", "அமரம்", "a village near Mecheri"],
-    ],
+      "Our family's roots are in Salem district, Tamil Nadu, where the Mettur Dam, finished in 1934, holds back the Kaveri as it leaves the hills.",
+    // Where the family comes from: its English name and its Tamil name. Tamil Nadu, under it, is placeTag.
+    origin: ["Salem district", "சேலம் மாவட்டம்"],
     damCaption: "The Mettur Dam on the Kaveri.",
     treeEyebrow: "Family tree",
     treeHeading: "The ones who came before",
