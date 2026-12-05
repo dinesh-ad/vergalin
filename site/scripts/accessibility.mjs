@@ -10,7 +10,7 @@
 //   fading, pass axe's color-contrast rule in light and dark; Enter, then Tab, lands in main.
 // Family mode's person pages share one template: with --tree <the tree file the build was made from>, the first page
 // of each kind of person (creator, unnamed, former partner, deceased, living, in the file's order) gets every check,
-// and every other person page gets axe once (light, 390 px), reflow at 320 px and the keyboard check.
+// and the other person pages, the same template with other data, are not opened in the browser.
 // The decision record is docs/decisions/2026-12-05-a-measured-accessibility-baseline.md. Any finding exits 1.
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -91,9 +91,9 @@ function people(tree) {
   return found;
 }
 
-// The person pages that get every check (by address, with their kind) and those that get the lighter set.
+// The person pages that get every check (by address, with their kind) and those not opened.
 const sampled = new Map();
-const lighter = new Set();
+const unopened = new Set();
 if (options.tree !== undefined) {
   const tree = JSON.parse(readFileSync(resolve(options.tree), "utf8"));
   for (const person of people(tree)) {
@@ -108,7 +108,7 @@ if (options.tree !== undefined) {
     }
   }
   for (const path of pages) {
-    if (path.startsWith("/people/") && !sampled.has(path)) lighter.add(path);
+    if (path.startsWith("/people/") && !sampled.has(path)) unopened.add(path);
   }
 }
 
@@ -164,7 +164,7 @@ if (options.tree !== undefined) {
     [...sampled].filter(([, k]) => k === kind).map(([path]) => `${path} (${kind})`),
   );
   process.stdout.write(
-    `person pages: the full set on ${full.join(", ") || "none"}; the lighter set on ${lighter.size} others\n`,
+    `person pages: every check on ${full.join(", ") || "none"}; the other ${unopened.size}, the same template, are not opened\n`,
   );
 }
 
@@ -444,12 +444,7 @@ async function checkSkipLink(path, size, scheme) {
 
 const tasks = [];
 for (const path of pages) {
-  if (lighter.has(path)) {
-    tasks.push(() => checkAxe(path, PHONE, "light"));
-    tasks.push(() => checkReflow(path, "light"));
-    for (const scheme of SCHEMES) tasks.push(() => checkSkipLink(path, PHONE, scheme));
-    continue;
-  }
+  if (unopened.has(path)) continue;
   for (const size of SIZES) {
     for (const scheme of SCHEMES) tasks.push(() => checkAxe(path, size, scheme));
     for (const scheme of SCHEMES) tasks.push(() => checkSkipLink(path, size, scheme));

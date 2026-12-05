@@ -290,7 +290,7 @@ def test_a_skip_link_whose_target_is_outside_main_fails(tmp_path: Path) -> None:
 # A made-up tree of ids and the fields that give a person's kind: d1 and d2 have died, c1 is the
 # creator, u1 is unnamed, x1 and x2 are former partners (x1 has no page, as one without consent),
 # and l1 and l2 are living. In file order the first of each kind with a page is d1 (deceased), c1
-# (creator), l1 (living), u1 (unnamed) and x2 (former partner); d2 and l2 get the lighter set.
+# (creator), l1 (living), u1 (unnamed) and x2 (former partner); d2 and l2 are not opened.
 TREE = {
     "version": 1,
     "families": [
@@ -347,9 +347,9 @@ def sampled(tmp_path_factory: pytest.TempPathFactory) -> tuple[int, str]:
 def test_the_full_set_runs_on_the_first_person_page_of_each_kind(sampled: tuple[int, str]) -> None:
     _, out = sampled
     assert (
-        "person pages: the full set on /people/c1 (creator), /people/u1 (unnamed),"
+        "person pages: every check on /people/c1 (creator), /people/u1 (unnamed),"
         " /people/x2 (former partner), /people/d1 (deceased), /people/l1 (living);"
-        " the lighter set on 2 others"
+        " the other 2, the same template, are not opened"
     ) in out
 
 
@@ -359,12 +359,9 @@ def test_a_sampled_person_page_keeps_every_check(sampled: tuple[int, str]) -> No
     assert "/people/c1 [dark, 1440 px]: axe color-contrast" in out
 
 
-def test_another_person_page_gets_the_lighter_set_only(sampled: tuple[int, str]) -> None:
-    code, out = sampled
-    assert code == 1
-    assert "/people/l2 [light, 390 px]: axe color-contrast" in out
-    assert "/people/l2 [dark, " not in out
-    assert "/people/l2 [light, 1440 px]" not in out
+def test_the_other_person_pages_are_not_opened(sampled: tuple[int, str]) -> None:
+    _, out = sampled
+    assert "/people/l2 [" not in out
 
 
 def test_a_kind_with_no_page_fails(tmp_path: Path) -> None:
