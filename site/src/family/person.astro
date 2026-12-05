@@ -52,6 +52,8 @@ const numbers = [
 const heading = "mb-(--space-xs) flex items-center gap-2 text-(length:--step--2) font-semibold tracking-widest text-muted uppercase";
 const button = "inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 py-2 text-(length:--step--1) font-semibold no-underline sm:min-h-10";
 const crumb = "inline-flex min-h-6 items-center text-muted no-underline hover:text-ink hover:underline";
+// A badge wraps inside its column, so a long family name is never cut off at 320 px (WCAG 1.4.10).
+const wraps = "max-w-full whitespace-normal";
 ---
 
 <Page lang="en" page="/family-tree" title={`${name} · Vergalin family tree`} description={`${name}'s family in the Vergalin family tree.`}>
@@ -79,9 +81,9 @@ const crumb = "inline-flex min-h-6 items-center text-muted no-underline hover:te
               <You id={p.id} />
               <span class="sr-only">{genderWords[genderOf(p)]}</span>
               {p.years && <span class="me-1">{p.years}</span>}
-              {onLine(p.id) && creator && <Badge variant="line">{creator.name}'s line</Badge>}
-              {p.places.map((x) => <Badge variant="outline">{x.title} · generation {x.generation}</Badge>)}
-              {p.joined.map((j) => <Badge variant="outline">Joined {j.family.title}</Badge>)}
+              {onLine(p.id) && creator && <Badge variant="line" class={wraps}>{creator.name}'s line</Badge>}
+              {p.places.map((x) => <Badge variant="outline" class={wraps}>{x.title} · generation {x.generation}</Badge>)}
+              {p.joined.map((j) => <Badge variant="outline" class={wraps}>Joined {j.family.title}</Badge>)}
             </div>
           </div>
         </CardContent>
