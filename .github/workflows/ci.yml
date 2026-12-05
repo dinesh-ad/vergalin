@@ -131,13 +131,56 @@ jobs:
       - name: The build tests
         run: uv run --locked pytest -q -m build
 
+  # Every built page in a browser (site/scripts/accessibility.mjs): axe's WCAG A and AA rules in light and dark at a
+  # desktop and a phone width, reflow at 320 px, text at 200%, and the skip link. Chrome is the runner's own, through
+  # playwright-core, with no browser download. The public build, then family mode on the made-up tree.
+  accessibility:
+    name: Accessibility
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    env:
+      COREPACK_ENABLE_DOWNLOAD_PROMPT: "0"
+      ASTRO_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          version: "0.13.7"
+          enable-cache: false
+      # corepack runs the pnpm that site/package.json names and checks its sha512.
+      - name: Install
+        working-directory: site
+        run: corepack pnpm install --frozen-lockfile
+      - name: Build the public site and family mode on the made-up tree
+        working-directory: site
+        run: |
+          corepack pnpm run build
+          SITE_MODE=family TREE_DATA=../tests/fixtures/tree/family-mode.json \
+            corepack pnpm exec astro build --outDir .astro/family-dist
+      - name: The checker's own tests
+        run: uv run --locked pytest -q -m browser
+      - name: The public site
+        working-directory: site
+        run: corepack pnpm run accessibility dist
+      - name: Family mode
+        working-directory: site
+        run: corepack pnpm run accessibility .astro/family-dist
+
   # The one CI check that decides for this file. `if: always()` so a failed job cannot skip it; it fails unless every
   # job it needs passed or was skipped. tests/test_gate_summary.py fails when a job in this file is missing from
   # `needs`, when the verdict accepts a failure, or when another job gets an `if:`.
   gate-summary:
     name: Gate summary
     if: always()
-    needs: [repository-checks, python, site]
+    needs: [repository-checks, python, site, accessibility]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions: {}
