@@ -357,3 +357,16 @@ def test_a_wrong_setting_fails_the_build(out: Path, settings: dict[str, str], re
     done = build(out, **settings)
     assert done.returncode != 0
     assert reason in done.stdout + done.stderr
+
+
+def test_only_the_public_privacy_pages_say_the_site_shows_no_family(
+    public: Path, family: Path
+) -> None:
+    """The family site shows the tree, so its privacy pages must not say it shows no family."""
+    words = {
+        "privacy.html": "It shows no family",
+        "ta/privacy.html": "இது குடும்பம் எதையும் காட்டுவதில்லை",
+    }
+    for name, sentence in words.items():
+        assert sentence in pages(public)[name], name
+        assert sentence not in pages(family)[name], name
