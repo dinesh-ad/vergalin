@@ -4,6 +4,10 @@
    public build's stylesheet (docs/decisions/2026-11-29-family-sign-in-pages.md). */
 @source not "../family";
 
+/* The site's own scripts (the README pictures, the accessibility checks) are never pages: their words must not become
+   classes in the public stylesheet. */
+@source not "../../scripts";
+
 /* Every colour of the site, in this one place, each written once for light and dark with light-dark(): the browser
    picks by the page's colour scheme (docs/decisions/2026-12-01-space-glass-and-two-schemes.md). tests/
    test_colour_contrast.py computes every text, ring and focus pair from these values in both schemes. Turmeric and

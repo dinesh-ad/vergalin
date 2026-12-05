@@ -106,9 +106,13 @@ follow_untyped_imports = true
 testpaths = ["tests"]
 # scripts/ holds privacy_patterns.py, which the checks and the tests read.
 pythonpath = ["scripts"]
-# The build tests run Astro and take seconds each: CI's Site job runs them with -m build.
-addopts = ["--import-mode=importlib", "-m", "not build"]
-markers = ["build: builds the site with Astro (slow); run with -m build"]
+# The build tests run Astro and take seconds each: CI's Site job runs them with -m build. The browser
+# tests drive Chrome: CI's Accessibility job runs them with -m browser.
+addopts = ["--import-mode=importlib", "-m", "not build and not browser"]
+markers = [
+    "build: builds the site with Astro (slow); run with -m build",
+    "browser: drives Chrome through site/scripts/accessibility.mjs; run with -m browser",
+]
 strict = true
 
 [tool.uv]
