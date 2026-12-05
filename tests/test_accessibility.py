@@ -228,8 +228,13 @@ def test_a_page_without_a_skip_link_fails(tmp_path: Path) -> None:
     html = page(SKIP + "\n", "")
     code, out = run(tmp_path, {"index.html": html})
     assert code == 1
-    assert "/ [1440 px keyboard]: the first Tab focuses a to /, not a skip link to #main" in out
-    assert "/ [390 px keyboard]: the first Tab focuses a to /, not a skip link to #main" in out
+    assert (
+        "/ [light, 1440 px keyboard]: the first Tab focuses a to /, not a skip link to #main"
+        in out
+    )
+    assert (
+        "/ [light, 390 px keyboard]: the first Tab focuses a to /, not a skip link to #main" in out
+    )
 
 
 def test_a_skip_link_after_another_link_fails(tmp_path: Path) -> None:
@@ -246,28 +251,30 @@ def test_a_skip_link_shown_before_focus_fails(tmp_path: Path) -> None:
     style = STYLE.replace("clip: rect(0 0 0 0);", "").replace("width: 1px; height: 1px;", "")
     code, out = run(tmp_path, {"index.html": PAGE}, style)
     assert code == 1
-    assert "/ [1440 px keyboard]: the skip link shows before it has focus" in out
+    assert "/ [light, 1440 px keyboard]: the skip link shows before it has focus" in out
 
 
 def test_a_focused_skip_link_off_screen_fails(tmp_path: Path) -> None:
     style = STYLE.replace("top: 0.5rem; left: 0.5rem;", "top: -10rem; left: 0.5rem;")
     code, out = run(tmp_path, {"index.html": PAGE}, style)
     assert code == 1
-    assert "/ [1440 px keyboard]: the focused skip link is not shown in the viewport" in out
+    assert "/ [light, 1440 px keyboard]: the focused skip link is not shown in the viewport" in out
 
 
 def test_a_focused_skip_link_under_the_header_fails(tmp_path: Path) -> None:
     style = STYLE.replace("z-index: 2;", "z-index: 0;").replace("z-index: 1;", "z-index: 3;")
     code, out = run(tmp_path, {"index.html": PAGE}, style)
     assert code == 1
-    assert "/ [1440 px keyboard]: the focused skip link is covered by another element" in out
+    assert (
+        "/ [light, 1440 px keyboard]: the focused skip link is covered by another element" in out
+    )
 
 
 def test_a_main_without_its_id_fails(tmp_path: Path) -> None:
     code, out = run(tmp_path, {"index.html": page('<main id="main">', "<main>")})
     assert code == 1
-    assert '/ [1440 px keyboard]: the page needs exactly one <main id="main">' in out
-    assert "/ [1440 px keyboard]: after the skip link, Tab does not land in main" in out
+    assert '/ [light, 1440 px keyboard]: the page needs exactly one <main id="main">' in out
+    assert "/ [light, 1440 px keyboard]: after the skip link, Tab does not land in main" in out
 
 
 def test_a_skip_link_whose_target_is_outside_main_fails(tmp_path: Path) -> None:
@@ -277,7 +284,7 @@ def test_a_skip_link_whose_target_is_outside_main_fails(tmp_path: Path) -> None:
     )
     code, out = run(tmp_path, {"index.html": html})
     assert code == 1
-    assert "/ [1440 px keyboard]: after the skip link, Tab does not land in main" in out
+    assert "/ [light, 1440 px keyboard]: after the skip link, Tab does not land in main" in out
 
 
 # A made-up tree of ids and the fields that give a person's kind: d1 and d2 have died, c1 is the
@@ -328,11 +335,17 @@ def people_site(folder: Path, tree: dict[str, object], faults: dict[str, str]) -
     return pages
 
 
-def test_the_full_set_runs_on_the_first_person_page_of_each_kind(tmp_path: Path) -> None:
-    site = tmp_path / "dist"
-    pages = people_site(site, TREE, {})
-    code, out = run(site, pages, FAULTS, "--tree", str(tmp_path / "tree.json"))
-    assert code == 0, out
+@pytest.fixture(scope="module")
+def sampled(tmp_path_factory: pytest.TempPathFactory) -> tuple[int, str]:
+    """One run of the made-up people with a fault on a sampled page (c1) and on another (l2)."""
+    folder = tmp_path_factory.mktemp("people")
+    site = folder / "dist"
+    pages = people_site(site, TREE, {"c1": DARK_ONLY, "l2": DARK_ONLY + PHONE_ONLY})
+    return run(site, pages, FAULTS, "--tree", str(folder / "tree.json"))
+
+
+def test_the_full_set_runs_on_the_first_person_page_of_each_kind(sampled: tuple[int, str]) -> None:
+    _, out = sampled
     assert (
         "person pages: the full set on /people/c1 (creator), /people/u1 (unnamed),"
         " /people/x2 (former partner), /people/d1 (deceased), /people/l1 (living);"
@@ -340,38 +353,76 @@ def test_the_full_set_runs_on_the_first_person_page_of_each_kind(tmp_path: Path)
     ) in out
 
 
-def test_a_kind_with_no_page_fails(tmp_path: Path) -> None:
-    site = tmp_path / "dist"
-    tree = json.loads(json.dumps(TREE))
-    tree["families"][0]["root"]["children"][1].pop("partner")
-    code, out = run(
-        site, people_site(site, tree, {}), FAULTS, "--tree", str(tmp_path / "tree.json")
-    )
-    assert code == 1
-    assert "/people: no person page of kind unnamed in the build" in out
-
-
-def test_a_sampled_person_page_keeps_every_check(tmp_path: Path) -> None:
-    site = tmp_path / "dist"
-    pages = people_site(site, TREE, {"c1": DARK_ONLY})
-    code, out = run(site, pages, FAULTS, "--tree", str(tmp_path / "tree.json"))
+def test_a_sampled_person_page_keeps_every_check(sampled: tuple[int, str]) -> None:
+    code, out = sampled
     assert code == 1
     assert "/people/c1 [dark, 1440 px]: axe color-contrast" in out
 
 
-def test_another_person_page_gets_the_lighter_set_only(tmp_path: Path) -> None:
-    site = tmp_path / "dist"
-    pages = people_site(site, TREE, {"l2": DARK_ONLY + PHONE_ONLY})
-    code, out = run(site, pages, FAULTS, "--tree", str(tmp_path / "tree.json"))
+def test_another_person_page_gets_the_lighter_set_only(sampled: tuple[int, str]) -> None:
+    code, out = sampled
     assert code == 1
     assert "/people/l2 [light, 390 px]: axe color-contrast" in out
     assert "/people/l2 [dark, " not in out
     assert "/people/l2 [light, 1440 px]" not in out
 
 
-def test_without_a_tree_every_person_page_gets_every_check(tmp_path: Path) -> None:
+def test_a_kind_with_no_page_fails(tmp_path: Path) -> None:
+    (tmp_path / "tree.json").write_text(json.dumps(TREE), encoding="utf-8")
     site = tmp_path / "dist"
-    code, out = run(site, people_site(site, TREE, {"l2": DARK_ONLY}), FAULTS)
+    pages = {"index.html": PAGE, "people/c1.html": PAGE}
+    code, out = run(site, pages, FAULTS, "--tree", str(tmp_path / "tree.json"))
+    assert code == 1
+    assert "/people: no person page of kind unnamed in the build" in out
+    assert "/people: no person page of kind creator" not in out
+
+
+def test_without_a_tree_every_person_page_gets_every_check(tmp_path: Path) -> None:
+    pages = {"index.html": PAGE, "people/l2.html": page("</ul>", "</ul>\n      " + DARK_ONLY)}
+    code, out = run(tmp_path, pages, FAULTS)
     assert code == 1
     assert "/people/l2 [dark, 1440 px]: axe color-contrast" in out
     assert "person pages:" not in out
+
+
+FOCUS_FILL = "padding: 0.5rem; background: light-dark(#fff, #111);"
+
+
+def test_a_focused_skip_link_that_fails_contrast_fails(tmp_path: Path) -> None:
+    style = STYLE.replace(FOCUS_FILL, FOCUS_FILL + " color: light-dark(#bbb, #444);")
+    code, out = run(tmp_path, {"index.html": PAGE}, style)
+    assert code == 1
+    for where in ("light, 1440", "light, 390", "dark, 1440", "dark, 390"):
+        assert (
+            f"/ [{where} px keyboard]: axe color-contrast on the focused skip link: https://"
+            in out
+        )
+
+
+def test_a_focused_skip_link_that_fails_only_in_dark_is_found_in_dark(tmp_path: Path) -> None:
+    style = STYLE.replace(FOCUS_FILL, FOCUS_FILL + " color: light-dark(#0645ad, #444);")
+    code, out = run(tmp_path, {"index.html": PAGE}, style)
+    assert code == 1
+    assert "/ [dark, 1440 px keyboard]: axe color-contrast on the focused skip link" in out
+    assert "[light, 1440 px keyboard]: axe color-contrast" not in out
+
+
+def test_a_skip_link_is_measured_after_its_colours_stop_fading(tmp_path: Path) -> None:
+    # At rest the link is pale on white; it fades for a second to the passing colours on focus.
+    fade = (
+        ".skip-link { color: #eee; background: #fff;"
+        " transition: color 1s linear, background-color 1s linear; }\n"
+        ".skip-link:focus { color: light-dark(#0645ad, #9cf); }\n"
+    )
+    code, out = run(tmp_path, {"index.html": PAGE}, STYLE + fade)
+    assert code == 0, out
+
+
+def test_a_skip_link_whose_colours_never_settle_fails(tmp_path: Path) -> None:
+    pulse = (
+        "@keyframes pulse { from { color: #0645ad; } to { color: #003366; } }\n"
+        ".skip-link:focus { animation: pulse 0.5s infinite alternate; }\n"
+    )
+    code, out = run(tmp_path, {"index.html": PAGE}, STYLE + pulse)
+    assert code == 1
+    assert "/ [light, 1440 px keyboard]: the focused skip link's colours never settle" in out

@@ -6,7 +6,8 @@
 // - text at 200% (WCAG 1.4.4), zoom emulated as a narrower viewport at a higher device scale: from a desktop width the
 //   page still reflows at 200% with nothing clipped, and every heading and paragraph reaches twice its size at some
 //   zoom level up to 500%, the browser's maximum;
-// - the skip link: the first Tab focuses a visible link to #main above the header; Enter, then Tab, lands in main.
+// - the skip link: the first Tab focuses a visible link to #main above the header, whose colours, once they stop
+//   fading, pass axe's color-contrast rule in light and dark; Enter, then Tab, lands in main.
 // Family mode's person pages share one template: with --tree <the tree file the build was made from>, the first page
 // of each kind of person (creator, unnamed, former partner, deceased, living, in the file's order) gets every check,
 // and every other person page gets axe once (light, 390 px), reflow at 320 px and the keyboard check.
@@ -344,9 +345,32 @@ async function checkZoom(path, size) {
   }
 }
 
-async function checkSkipLink(path, size) {
-  const label = `${path} [${size.width} px keyboard]`;
-  const { context, page } = await open(path, size);
+/** Wait until the focused element's colours are the same for 3 frames and nothing animates them; false after 3 s. */
+function colorsSettle() {
+  return new Promise((done) => {
+    const link = document.activeElement;
+    const read = () => {
+      const style = getComputedStyle(link);
+      return [style.color, style.backgroundColor, style.borderColor, style.outlineColor].join(" ");
+    };
+    const start = performance.now();
+    let last = read();
+    let still = 0;
+    const frame = () => {
+      const now = read();
+      still = now === last ? still + 1 : 0;
+      last = now;
+      if (still >= 3 && link.getAnimations().length === 0) done(true);
+      else if (performance.now() - start > 3_000) done(false);
+      else requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
+  });
+}
+
+async function checkSkipLink(path, size, scheme) {
+  const label = `${path} [${scheme}, ${size.width} px keyboard]`;
+  const { context, page } = await open(path, size, scheme);
   try {
     const before = await page.evaluate(() => {
       const mains = document.querySelectorAll("main");
@@ -390,6 +414,17 @@ async function checkSkipLink(path, size) {
       findings.push(`${label}: the focused skip link is not shown in the viewport`);
     if (!focused.onTop)
       findings.push(`${label}: the focused skip link is covered by another element`);
+    // The site fades a link's colours in over 150 ms: measure them only once they stop changing.
+    if (!(await page.evaluate(colorsSettle))) {
+      findings.push(`${label}: the focused skip link's colours never settle`);
+    }
+    const contrast = await new AxeBuilder({ page })
+      .include('a[href="#main"]')
+      .withRules(["color-contrast"])
+      .analyze();
+    for (const violation of contrast.violations) {
+      findings.push(`${label}: axe color-contrast on the focused skip link: ${violation.helpUrl}`);
+    }
     await page.keyboard.press("Enter");
     await page
       .waitForFunction(() => location.hash === "#main", null, { timeout: 5_000 })
@@ -412,12 +447,12 @@ for (const path of pages) {
   if (lighter.has(path)) {
     tasks.push(() => checkAxe(path, PHONE, "light"));
     tasks.push(() => checkReflow(path, "light"));
-    tasks.push(() => checkSkipLink(path, PHONE));
+    for (const scheme of SCHEMES) tasks.push(() => checkSkipLink(path, PHONE, scheme));
     continue;
   }
   for (const size of SIZES) {
     for (const scheme of SCHEMES) tasks.push(() => checkAxe(path, size, scheme));
-    tasks.push(() => checkSkipLink(path, size));
+    for (const scheme of SCHEMES) tasks.push(() => checkSkipLink(path, size, scheme));
   }
   for (const base of ZOOM_BASES) tasks.push(() => checkZoom(path, base));
   for (const scheme of SCHEMES) tasks.push(() => checkReflow(path, scheme));

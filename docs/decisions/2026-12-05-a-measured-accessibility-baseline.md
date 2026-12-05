@@ -79,6 +79,12 @@ page, so every check runs outside the pages, on the built files and on the live 
     - WordPress's Tamil translations, உள்ளடக்கத்திற்கு செல்க (140 uses) and உள்ளடக்கத்திற்குச் செல்லவும் (2 uses)
       ([translate.wordpress.org](https://translate.wordpress.org/consistency/?search=Skip+to+content&set=ta%2Fdefault)).
     All were read 2026-12-05.
+  - **Its contrast once focused (2026-12-05, after review).** The site fades every link's colours over 150 ms, so the
+    link is red only some frames after it takes focus. Screenshots taken at once showed it transparent, and axe at
+    rest never sees it, since it is hidden then. So after the first Tab the keyboard check polls, frame by frame,
+    until the link's computed colours have not changed for 3 frames and nothing animates them (or 3 seconds pass,
+    which fails). It then runs axe's `color-contrast` rule on that link alone. This runs in light and dark on every
+    page and width the keyboard check visits.
   - The keyboard check presses Tab once, then Enter, then Tab, and requires focus inside main. Chrome moves the
     sequential focus navigation starting point to the link's target, so `main` needs no `tabindex`.
 - **Family mode's person pages: every check on one of each kind, less on the rest (2026-12-05, after review).** The
@@ -124,7 +130,9 @@ page, so every check runs outside the pages, on the built files and on the live 
   - the checker's tests, 53 s;
   - the public build, 19 s;
   - family mode, 203 s with every check on all 73 pages, 60 of them person pages; 79 s with the person pages
-    sampled as above.
+    sampled as above; 120 s once the keyboard check also runs in dark and checks the focused link's contrast.
+  - The whole job's steps, timed the same way before and after both changes: 287 s, then 272 s. The checker's own
+    tests went from 61 to 122 s with the new cases.
 - Family mode's view is the creator's. Each viewer's own blocks are `hidden` in the build, so they are not checked.
 - The public stylesheet gains the `.skip-link` rules only. `site/scripts/` is no longer a Tailwind source, so the
   checker's words never become classes.

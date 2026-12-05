@@ -209,7 +209,8 @@ regenerates that manifest in the same pull request: `uv run --locked python -B t
 Every built page is checked in Chrome, in light and dark, at a desktop and a phone width
 ([decision](docs/decisions/2026-12-05-a-measured-accessibility-baseline.md), rules in [docs/invariants.md](docs/invariants.md)):
 axe-core's WCAG 2.0, 2.1 and 2.2 A and AA rules, reflow at 320 px, text at 200% that still doubles by 500% zoom, and
-the skip link. Family mode's person pages share one template, so with `--tree` (the tree file the build was made from)
+the skip link, whose focused colours must pass axe's color-contrast rule in light and dark once their 150 ms fade
+has stopped. Family mode's person pages share one template, so with `--tree` (the tree file the build was made from)
 the first person page of each kind in that file (creator, unnamed, former partner, deceased, living) gets every check
 and the others get axe once (light, 390 px), reflow at 320 px and the keyboard check; a kind with no page fails. A
 finding names the page, the rule, the element and, for axe, its help page. The browser is the Chrome

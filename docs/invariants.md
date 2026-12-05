@@ -237,6 +237,12 @@ tree, and `tests/test_accessibility.py` (marker `browser`) proves each rule fail
   `::test_a_skip_link_shown_before_focus_fails`, `::test_a_focused_skip_link_off_screen_fails`,
   `::test_a_focused_skip_link_under_the_header_fails`, `::test_a_main_without_its_id_fails`,
   `::test_a_skip_link_whose_target_is_outside_main_fails`).
+- Once its colours stop changing (polled frame by frame, never a fixed wait), the focused skip link passes axe's
+  color-contrast rule, in light and dark, on every page and width the keyboard check visits
+  (`::test_a_focused_skip_link_that_fails_contrast_fails`,
+  `::test_a_focused_skip_link_that_fails_only_in_dark_is_found_in_dark`,
+  `::test_a_skip_link_is_measured_after_its_colours_stop_fading`,
+  `::test_a_skip_link_whose_colours_never_settle_fails`).
 - With `--tree`, the first person page of each kind in the tree file (creator, unnamed, former partner, deceased,
   living) gets every check, every other person page gets axe in light at 390 px, reflow at 320 px and the keyboard
   check, and a kind with no page fails (`::test_the_full_set_runs_on_the_first_person_page_of_each_kind`,
