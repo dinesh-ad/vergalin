@@ -222,8 +222,10 @@ finding names the page, the rule, the element and, for axe, its help page. The b
 already installed (GitHub's runner has one), driven by `playwright-core` with no browser download; each run prints both
 versions and warns when Chrome is ahead of the Chromium playwright-core is built for. When Chrome will not start, move
 playwright-core as the Commands table says. No axe rule is disabled; one disabled later is named in the checker, its
-commit and its pull request, with the reason. A person still tests the site with a screen reader once a year, since
-axe-core finds "on average 57% of WCAG issues" (its README).
+commit and its pull request, with the reason. A person still tests the site with a screen reader once a year, with an
+older relative using it while the owner watches, and does a 10-minute check after any big design change or a new
+kind of page (keyboard, a phone at 200% zoom, one page with the phone's screen reader), since axe-core finds "on
+average 57% of WCAG issues" (its README).
 
 ## Boundaries
 
