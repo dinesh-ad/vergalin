@@ -121,7 +121,17 @@ page, so every check runs outside the pages, on the built files and on the live 
   - headings describe their sections;
   - the Tamil reads naturally to a screen reader.
   **Once a year a person tests the site with a screen reader** (TalkBack on Android and VoiceOver on iOS, the
-  relatives' phones, and NVDA on a desktop), in English and Tamil, and records what they found in a new decision record.
+  relatives' phones, and NVDA on a desktop), in English and Tamil, and once a year an older relative also uses the
+  site while the owner watches. What they find goes in a new decision record.
+  **A person also does a 10-minute check after any big design change or a new kind of page:**
+  - tab through it with a keyboard;
+  - zoom a phone to 200%;
+  - listen to one page with the phone's screen reader.
+
+  GOV.UK's engineering guidance asks the same: "Test your service with assistive technologies throughout
+  development, especially when you introduce a significant feature or make any major change"
+  ([The GDS Way, accessibility](https://gds-way.digital.cabinet-office.gov.uk/manuals/accessibility.html), read
+  2026-12-05).
 
 ## Consequences
 
@@ -176,10 +186,11 @@ Times on this machine, the job's steps as CI runs them:
 | Family mode | 120.6 s | 37.3 s |
 | Checker's tests | 122.2 s | 115.5 s, now run only when the checker changes |
 
-GitHub ran about 1.8 times slower than this machine. Estimated on GitHub:
+GitHub's runner was 1.8 to 2.5 times slower than this machine, depending on the step. Measured on GitHub in #30's run
+(job 145715137854):
 
-| Pull request | Estimated time |
+| Pull request | Time on GitHub |
 |---|---|
-| Touches the site | about 1 minute 45 seconds |
-| Touches the checker | about 5 minutes |
+| Touches only the site | about 2 minutes 26 seconds (measured steps, without the checker's tests) |
+| Touches the checker (as #30 did) | 6 minutes 3 seconds (measured) |
 | Touches neither | a few seconds |
