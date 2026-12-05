@@ -1,6 +1,7 @@
-// The family tree from src/data/family-tree.json: families named after their earliest known ancestor, each
-// counted from Generation 1 and followed down Dinesh's line. The living are private cards: the data holds no name,
-// years, gender or photo for them (tests/test_family_tree.py), only the creator's name. The tree page is in English;
+// The family tree from the tree file the build reads (TREE_DATA, family mode only: the public site shows no family,
+// docs/decisions/2026-12-05-a-general-public-site.md): families named after their earliest known ancestor, each
+// counted from Generation 1 and followed down the creator's line. On these cards the living are private: no name,
+// years, gender or photo, only the creator's name. The tree page is in English;
 // the home pages' preview shows two couples in either language. No card has a role word: gender shows by colour, ring
 // shape and hidden words, and someone unnamed reads "<Name>'s partner", as in family mode.
 

@@ -5,7 +5,7 @@
   "compilerOptions": {
     "paths": {
       "@/*": ["./src/*"],
-      "@tree-data": ["./src/data/family-tree.json"],
+      "@tree-data": ["../tests/fixtures/tree/family-tree.json"],
       "@home-tree": ["./src/components/HomeTree.astro"],
       "@scheme-switch": ["./src/family/SchemeSwitch.astro"],
       "@viewer-welcome": ["./src/family/ViewerWelcome.astro"]
