@@ -1,7 +1,7 @@
 # A general public site, with every family tree behind sign-in
 
 Date: 2026-12-05
-Status: accepted
+Status: accepted; its Tamil invitation words are superseded by [An English site, with Tamil only for names and places](2026-12-05-an-english-site-with-tamil-names.md)
 Supersedes: the public tree page and the home page's tree preview, in
 [The family tree on phones](2026-11-29-the-family-tree-on-phones.md),
 [Partners on the public tree](2026-11-29-partners-on-the-public-tree.md), [The site's design](2026-11-28-the-site-design.md)

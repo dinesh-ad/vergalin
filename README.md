@@ -8,7 +8,7 @@
 <h1 align="center">Vergalin</h1>
 
 <p align="center">
-  Of the roots. The family's genealogy and home on the web, in English and Tamil.<br>
+  Of the roots. The family's genealogy and home on the web.<br>
   <span lang="ta">வேர்களின். எங்கள் குடும்பத்தின் வம்சாவளி.</span>
 </p>
 
@@ -20,7 +20,6 @@
 
 <p align="center">
   <a href="https://vergalin.com">Live site</a> ·
-  <a href="https://vergalin.com/ta" lang="ta">தமிழ்</a> ·
   <a href="https://vergalin.com/privacy">Privacy</a>
 </p>
 
@@ -30,15 +29,17 @@
 
 ## What this is
 
-Vergalin, வேர்களின், means "of the roots". It is our family's genealogy.
-<span lang="ta">இது எங்கள் குடும்பத்தின் வம்சாவளியைச் சொல்லும் தளம்.</span> This repository holds its website, vergalin.com:
+Vergalin, <span lang="ta">வேர்களின்</span>, means "of the roots". It is our family's genealogy. This repository holds
+its website, vergalin.com:
 what our name means, the land we come from, and the privacy policy of Vergalin Backup, the family's private backup tool.
 It shows no family: the family tree is on the family's private site, where relatives sign in. The site is built from
 `site/`.
 
 ## What is on the site
 
-- **Two languages.** Every page is in English at `/` and in Tamil at `/ta`, with a switch in the header.
+- **In English, with Tamil names.** The site is in English; Tamil appears only where it is a name: the places the
+  family comes from and the Tamil word the name Vergalin comes from
+  ([why](docs/decisions/2026-12-05-an-english-site-with-tamil-names.md)).
 - **The family tree is private.** The home page invites relatives to sign in on the family site to see it; the
   public site shows no tree, no name and no relationship
   ([why](docs/decisions/2026-12-05-a-general-public-site.md)).

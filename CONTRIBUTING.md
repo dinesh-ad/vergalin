@@ -81,6 +81,7 @@ done
 | `site/` | The site: Astro pages, components and styles in `src/`, `_headers` and the fonts in `public/`, built into `site/dist/` |
 | `site/public/logo.svg`, `site/public/logo-on-dark.svg`, `site/src/assets/icon.svg` | The maintainer's logo, traced from the family's own artwork: for light grounds, for dark grounds, and the browser tab; the favicon and the Apple touch icon are drawn from them at build time |
 | `site/src/lib/tree.ts` | Family mode's home preview of the tree, read from the tree file `TREE_DATA` names (see Family tree data) |
+| `site/src/assets/mettur-dam-at-dawn.webp` | A picture of the Mettur Dam supplied by the owner, 2400 px wide with no metadata: the home page's place banner |
 | `site/scripts/readme-images.mjs`, `docs/images/` | Remakes the README's pictures from the built site; the pictures |
 | `site/scripts/serve-dist.mjs` | Serves a built folder as the host does, with its `/*` headers; the pictures and the accessibility checks use it |
 | `site/scripts/accessibility.mjs`, `tests/test_accessibility.py` | The accessibility checks of every built page, and their tests (see Accessibility) |
@@ -226,6 +227,10 @@ kind of page (keyboard, a phone at 200% zoom, one page with the phone's screen r
 average 57% of WCAG issues" (its README).
 
 ## Boundaries
+
+- Never add a page in another language or a language switch: the site is in English, and Tamil appears only where it
+  is a name, inside `lang="ta"`
+  ([docs/decisions/2026-12-05-an-english-site-with-tamil-names.md](docs/decisions/2026-12-05-an-english-site-with-tamil-names.md)).
 
 - Never remove the skip link or move it from first in `<body>`, and keep one `<main id="main">` on every page
   (`site/scripts/accessibility.mjs`).
