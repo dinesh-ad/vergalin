@@ -33,7 +33,7 @@ From the repository root, unless the command starts with `cd deploy` or `cd site
 | Check the built site | `uv run --locked python -B scripts/check-built-site.py site/dist` |
 | Preview the site without the host's headers | `cd site && corepack pnpm run preview`, then open http://localhost:4321 |
 | Check every built page's accessibility | build it, then `cd site && corepack pnpm run accessibility dist` (needs Chrome; `CHROME` names another) |
-| Check family mode's accessibility, on the made-up tree | `cd site && SITE_MODE=family TREE_DATA=../tests/fixtures/tree/family-mode.json corepack pnpm exec astro build --outDir .astro/family-dist && corepack pnpm run accessibility .astro/family-dist` |
+| Check family mode's accessibility, on the made-up tree | `cd site && SITE_MODE=family TREE_DATA=../tests/fixtures/tree/family-mode.json corepack pnpm exec astro build --outDir .astro/family-dist && corepack pnpm run accessibility .astro/family-dist --tree ../tests/fixtures/tree/family-mode.json` |
 | Run the accessibility checker's own tests | `uv run --locked pytest -q -m browser` (needs Chrome) |
 | Move playwright-core to a release that supports a newer Chrome | `cd site && corepack pnpm add -D --save-exact playwright-core@<version>`, the newest release at least 7 days old whose Chromium (its `browsers.json`) is at least Chrome's major version; pnpm refuses a newer one; then run the three rows above |
 | Check the live site against a build of what is deployed | `uv run --locked python -B scripts/check-live-site.py site/dist https://vergalin.com` (the deploy runs it after each deploy) |
@@ -209,7 +209,10 @@ regenerates that manifest in the same pull request: `uv run --locked python -B t
 Every built page is checked in Chrome, in light and dark, at a desktop and a phone width
 ([decision](docs/decisions/2026-12-05-a-measured-accessibility-baseline.md), rules in [docs/invariants.md](docs/invariants.md)):
 axe-core's WCAG 2.0, 2.1 and 2.2 A and AA rules, reflow at 320 px, text at 200% that still doubles by 500% zoom, and
-the skip link. A finding names the page, the rule, the element and, for axe, its help page. The browser is the Chrome
+the skip link. Family mode's person pages share one template, so with `--tree` (the tree file the build was made from)
+the first person page of each kind in that file (creator, unnamed, former partner, deceased, living) gets every check
+and the others get axe once (light, 390 px), reflow at 320 px and the keyboard check; a kind with no page fails. A
+finding names the page, the rule, the element and, for axe, its help page. The browser is the Chrome
 already installed (GitHub's runner has one), driven by `playwright-core` with no browser download; each run prints both
 versions and warns when Chrome is ahead of the Chromium playwright-core is built for. When Chrome will not start, move
 playwright-core as the Commands table says. No axe rule is disabled; one disabled later is named in the checker, its

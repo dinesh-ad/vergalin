@@ -6,6 +6,7 @@ Chrome that CHROME or google-chrome on PATH names, so these are marked "browser"
 Accessibility job runs them with pytest -m browser, and the default run leaves them out.
 """
 
+import json
 import shutil
 import subprocess
 from pathlib import Path
@@ -57,7 +58,7 @@ h1 { font-size: 2rem; }
 """
 
 
-def run(folder: Path, pages: dict[str, str], style: str = STYLE) -> tuple[int, str]:
+def run(folder: Path, pages: dict[str, str], style: str = STYLE, *args: str) -> tuple[int, str]:
     for name, html in pages.items():
         (folder / name).parent.mkdir(parents=True, exist_ok=True)
         (folder / name).write_text(html, encoding="utf-8")
@@ -65,7 +66,7 @@ def run(folder: Path, pages: dict[str, str], style: str = STYLE) -> tuple[int, s
     node = shutil.which("node")
     assert node is not None, "the browser tests need Node on PATH"
     done = subprocess.run(
-        [node, str(CHECK), str(folder)],
+        [node, str(CHECK), str(folder), *args],
         capture_output=True,
         text=True,
         timeout=300,
@@ -277,3 +278,100 @@ def test_a_skip_link_whose_target_is_outside_main_fails(tmp_path: Path) -> None:
     code, out = run(tmp_path, {"index.html": html})
     assert code == 1
     assert "/ [1440 px keyboard]: after the skip link, Tab does not land in main" in out
+
+
+# A made-up tree of ids and the fields that give a person's kind: d1 and d2 have died, c1 is the
+# creator, u1 is unnamed, x1 and x2 are former partners (x1 has no page, as one without consent),
+# and l1 and l2 are living. In file order the first of each kind with a page is d1 (deceased), c1
+# (creator), l1 (living), u1 (unnamed) and x2 (former partner); d2 and l2 get the lighter set.
+TREE = {
+    "version": 1,
+    "families": [
+        {
+            "id": "f",
+            "root": {
+                "id": "d1",
+                "partner": {"id": "d2"},
+                "children": [
+                    {"living": True, "id": "c1", "creator": True},
+                    {
+                        "living": True,
+                        "id": "l1",
+                        "partner": {"living": True, "id": "u1", "unnamed": True},
+                    },
+                    {
+                        "living": True,
+                        "id": "l2",
+                        "partner": {"living": True, "id": "x1", "former": True},
+                    },
+                    {"living": True, "id": "x2", "former": True},
+                ],
+            },
+        }
+    ],
+}
+PEOPLE = ["d1", "d2", "c1", "l1", "u1", "l2", "x2"]
+DARK_ONLY = '<p class="dark-only">Seen only in dark.</p>'
+PHONE_ONLY = '<p class="phone-only">Seen only on phones.</p>'
+FAULTS = STYLE + (
+    ".dark-only { color: light-dark(#111, #333); }\n"
+    "@media (max-width: 767px) { .phone-only { color: #bbb; background: #fff; } }\n"
+)
+
+
+def people_site(folder: Path, tree: dict[str, object], faults: dict[str, str]) -> dict[str, str]:
+    """index.html and a page per person; a person in `faults` gets that markup in main."""
+    (folder.parent / "tree.json").write_text(json.dumps(tree), encoding="utf-8")
+    pages = {"index.html": PAGE}
+    for person in PEOPLE:
+        pages[f"people/{person}.html"] = page("</ul>", "</ul>\n      " + faults.get(person, ""))
+    return pages
+
+
+def test_the_full_set_runs_on_the_first_person_page_of_each_kind(tmp_path: Path) -> None:
+    site = tmp_path / "dist"
+    pages = people_site(site, TREE, {})
+    code, out = run(site, pages, FAULTS, "--tree", str(tmp_path / "tree.json"))
+    assert code == 0, out
+    assert (
+        "person pages: the full set on /people/c1 (creator), /people/u1 (unnamed),"
+        " /people/x2 (former partner), /people/d1 (deceased), /people/l1 (living);"
+        " the lighter set on 2 others"
+    ) in out
+
+
+def test_a_kind_with_no_page_fails(tmp_path: Path) -> None:
+    site = tmp_path / "dist"
+    tree = json.loads(json.dumps(TREE))
+    tree["families"][0]["root"]["children"][1].pop("partner")
+    code, out = run(
+        site, people_site(site, tree, {}), FAULTS, "--tree", str(tmp_path / "tree.json")
+    )
+    assert code == 1
+    assert "/people: no person page of kind unnamed in the build" in out
+
+
+def test_a_sampled_person_page_keeps_every_check(tmp_path: Path) -> None:
+    site = tmp_path / "dist"
+    pages = people_site(site, TREE, {"c1": DARK_ONLY})
+    code, out = run(site, pages, FAULTS, "--tree", str(tmp_path / "tree.json"))
+    assert code == 1
+    assert "/people/c1 [dark, 1440 px]: axe color-contrast" in out
+
+
+def test_another_person_page_gets_the_lighter_set_only(tmp_path: Path) -> None:
+    site = tmp_path / "dist"
+    pages = people_site(site, TREE, {"l2": DARK_ONLY + PHONE_ONLY})
+    code, out = run(site, pages, FAULTS, "--tree", str(tmp_path / "tree.json"))
+    assert code == 1
+    assert "/people/l2 [light, 390 px]: axe color-contrast" in out
+    assert "/people/l2 [dark, " not in out
+    assert "/people/l2 [light, 1440 px]" not in out
+
+
+def test_without_a_tree_every_person_page_gets_every_check(tmp_path: Path) -> None:
+    site = tmp_path / "dist"
+    code, out = run(site, people_site(site, TREE, {"l2": DARK_ONLY}), FAULTS)
+    assert code == 1
+    assert "/people/l2 [dark, 1440 px]: axe color-contrast" in out
+    assert "person pages:" not in out

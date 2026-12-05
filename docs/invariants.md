@@ -237,6 +237,11 @@ tree, and `tests/test_accessibility.py` (marker `browser`) proves each rule fail
   `::test_a_skip_link_shown_before_focus_fails`, `::test_a_focused_skip_link_off_screen_fails`,
   `::test_a_focused_skip_link_under_the_header_fails`, `::test_a_main_without_its_id_fails`,
   `::test_a_skip_link_whose_target_is_outside_main_fails`).
+- With `--tree`, the first person page of each kind in the tree file (creator, unnamed, former partner, deceased,
+  living) gets every check, every other person page gets axe in light at 390 px, reflow at 320 px and the keyboard
+  check, and a kind with no page fails (`::test_the_full_set_runs_on_the_first_person_page_of_each_kind`,
+  `::test_a_kind_with_no_page_fails`, `::test_a_sampled_person_page_keeps_every_check`,
+  `::test_another_person_page_gets_the_lighter_set_only`, `::test_without_a_tree_every_person_page_gets_every_check`).
 - Each run names Chrome's and playwright-core's versions; a Chrome ahead of the Chromium playwright-core is built for
   gives a GitHub warning and the run goes on; a Chrome that does not start fails in one line with the update step
   (`::test_it_prints_chromes_and_playwrights_versions`, `::test_a_chrome_ahead_of_playwright_warns_and_goes_on`,

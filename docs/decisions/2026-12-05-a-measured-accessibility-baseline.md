@@ -49,8 +49,8 @@ page, so every check runs outside the pages, on the built files and on the live 
     sections" ([Understanding 1.4.10](https://www.w3.org/WAI/WCAG22/Understanding/reflow.html), read 2026-12-05).
   - The family tree is a vertical list that already reflows at 320 px, so it does not use the exception and has no
     scroll region of its own.
-  - The check found that family mode's person pages cut off their "<Family> · generation N" badges at 320 px. Those
-    badges now wrap.
+  - The check found that 60 of family mode's person pages cut off their "<Family> · generation N" badges at 320 px.
+    Those badges now wrap.
 - **Text at 200% (WCAG 1.4.4), chosen by the maintainer on 2026-12-05.** WCAG asks that text "can be scaled up to 200%
   using at least one text scaling mechanism supported by user agents"
   ([Understanding 1.4.4](https://www.w3.org/WAI/WCAG22/Understanding/resize-text.html), read 2026-12-05).
@@ -81,6 +81,24 @@ page, so every check runs outside the pages, on the built files and on the live 
     All were read 2026-12-05.
   - The keyboard check presses Tab once, then Enter, then Tab, and requires focus inside main. Chrome moves the
     sequential focus navigation starting point to the link's target, so `main` needs no `tabindex`.
+- **Family mode's person pages: every check on one of each kind, less on the rest (2026-12-05, after review).** The
+  person pages share one template, and checking each of them in every scheme, width and zoom took most of the job:
+  family mode took 203 s, of which axe on 60 person pages was the largest part.
+  - Run with `--tree`, the tree file the build was made from, the checker reads the people in the file's order (each
+    family's root, then a partner, then the children). It gives each person the first kind that fits: creator,
+    unnamed, former partner, deceased (not living), living.
+  - The first person of each kind with a page in the build gets every check. In the made-up tree today:
+    - the creator, p08;
+    - an unnamed partner, p07;
+    - a former partner with consent, p42 (one without consent has no page);
+    - a deceased ancestor, a01;
+    - a living person, p01.
+  - Every other person page gets:
+    - axe once, in light at 390 px;
+    - reflow at 320 px, so a long name or family that clips is still found on every page;
+    - the keyboard check.
+  - The picks come from the tree file, never from a list, and a kind with no page fails the run. So a changed tree
+    cannot quietly shrink what is checked.
 - **The live site after every deploy.** A fourth job of the deploy workflow, with read access only and no secret, runs
   `scripts/check-live-site.py` on the attested files.
   - Every built page must answer 200 (redirects are not followed), with exactly the built bytes, no `<script>`, and the
@@ -105,7 +123,8 @@ page, so every check runs outside the pages, on the built files and on the live 
   made-up tree. Measured locally:
   - the checker's tests, 53 s;
   - the public build, 19 s;
-  - family mode, about 205 s (73 pages, 65 of them person pages).
+  - family mode, 203 s with every check on all 73 pages, 60 of them person pages; 79 s with the person pages
+    sampled as above.
 - Family mode's view is the creator's. Each viewer's own blocks are `hidden` in the build, so they are not checked.
 - The public stylesheet gains the `.skip-link` rules only. `site/scripts/` is no longer a Tailwind source, so the
   checker's words never become classes.

@@ -170,9 +170,10 @@ jobs:
       - name: The public site
         working-directory: site
         run: corepack pnpm run accessibility dist
+      # Person pages: every check on the first of each kind in the tree file, the lighter set on the rest.
       - name: Family mode
         working-directory: site
-        run: corepack pnpm run accessibility .astro/family-dist
+        run: corepack pnpm run accessibility .astro/family-dist --tree ../tests/fixtures/tree/family-mode.json
 
   # The one CI check that decides for this file. `if: always()` so a failed job cannot skip it; it fails unless every
   # job it needs passed or was skipped. tests/test_gate_summary.py fails when a job in this file is missing from

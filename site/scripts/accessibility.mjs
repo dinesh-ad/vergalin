@@ -7,10 +7,14 @@
 //   page still reflows at 200% with nothing clipped, and every heading and paragraph reaches twice its size at some
 //   zoom level up to 500%, the browser's maximum;
 // - the skip link: the first Tab focuses a visible link to #main above the header; Enter, then Tab, lands in main.
+// Family mode's person pages share one template: with --tree <the tree file the build was made from>, the first page
+// of each kind of person (creator, unnamed, former partner, deceased, living, in the file's order) gets every check,
+// and every other person page gets axe once (light, 390 px), reflow at 320 px and the keyboard check.
 // The decision record is docs/decisions/2026-12-05-a-measured-accessibility-baseline.md. Any finding exits 1.
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { createRequire } from "node:module";
 import { delimiter, join, resolve, sep } from "node:path";
+import { parseArgs } from "node:util";
 import AxeBuilder from "@axe-core/playwright";
 import { chromium } from "playwright-core";
 import { serve } from "./serve-dist.mjs";
@@ -18,10 +22,11 @@ import { serve } from "./serve-dist.mjs";
 // axe-core has no wcag22a tag: WCAG 2.2's new level A criteria have no axe rule (axe-core's doc/API.md).
 const TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 const SCHEMES = ["light", "dark"];
-const SIZES = [
-  { width: 1440, height: 900 },
-  { width: 390, height: 844 },
-];
+const DESKTOP = { width: 1440, height: 900 };
+const PHONE = { width: 390, height: 844 };
+const SIZES = [DESKTOP, PHONE];
+// In this order: a person is of the first kind that fits.
+const KINDS = ["creator", "unnamed", "former partner", "deceased", "living"];
 const REFLOW = { width: 320, height: 640 };
 // Zoom starts from two desktop widths, 1280 being WCAG 1.4.10's own (320 px is 1280 at 400%), and from the phone. The
 // layout at 200% is checked from the desktops only: 200% of a 390 px phone is 195 CSS px, narrower than the 320 px
@@ -36,7 +41,11 @@ const TEXT = "h1, h2, h3, p, li";
 const POOL = 4;
 
 const started = Date.now();
-const folder = resolve(process.argv[2] ?? "dist");
+const { values: options, positionals } = parseArgs({
+  allowPositionals: true,
+  options: { tree: { type: "string" } },
+});
+const folder = resolve(positionals[0] ?? "dist");
 const findings = [];
 const notes = [];
 
@@ -54,6 +63,52 @@ const pages = readdirSync(folder, { recursive: true })
 if (pages.length === 0) {
   process.stderr.write(`${folder}: no built page to check\n`);
   process.exit(1);
+}
+
+/** A person's kind, by the fields of the tree file (CONTRIBUTING.md, Family tree data). */
+function kindOf(person) {
+  if (person.creator === true) return "creator";
+  if (person.unnamed === true) return "unnamed";
+  if (person.former === true) return "former partner";
+  if (person.living !== true) return "deceased";
+  return "living";
+}
+
+/** Every person of the tree file in its order: each family's root, then a partner, then the children, depth first. */
+function people(tree) {
+  const found = [];
+  const walk = (entry) => {
+    if (Array.isArray(entry)) {
+      for (const item of entry) walk(item);
+    } else if (entry !== null && typeof entry === "object") {
+      if (typeof entry.id === "string") found.push(entry);
+      walk(entry.partner);
+      walk(entry.children ?? []);
+    }
+  };
+  for (const family of tree.families ?? []) walk(family.root);
+  return found;
+}
+
+// The person pages that get every check (by address, with their kind) and those that get the lighter set.
+const sampled = new Map();
+const lighter = new Set();
+if (options.tree !== undefined) {
+  const tree = JSON.parse(readFileSync(resolve(options.tree), "utf8"));
+  for (const person of people(tree)) {
+    const path = `/people/${person.id}`;
+    const kind = kindOf(person);
+    if (!pages.includes(path) || sampled.has(path)) continue;
+    if (![...sampled.values()].includes(kind)) sampled.set(path, kind);
+  }
+  for (const kind of KINDS) {
+    if (![...sampled.values()].includes(kind)) {
+      findings.push(`/people: no person page of kind ${kind} in the build`);
+    }
+  }
+  for (const path of pages) {
+    if (path.startsWith("/people/") && !sampled.has(path)) lighter.add(path);
+  }
 }
 
 /** CHROME, or the named program found on PATH. */
@@ -100,6 +155,15 @@ process.stdout.write(
 if (Number.parseInt(chromeVersion, 10) > Number.parseInt(targeted, 10)) {
   process.stdout.write(
     `::warning::Chrome ${chromeVersion} is ahead of Chromium ${targeted}, which playwright-core ${playwrightVersion} is built for: ${updateStep}\n`,
+  );
+}
+
+if (options.tree !== undefined) {
+  const full = KINDS.flatMap((kind) =>
+    [...sampled].filter(([, k]) => k === kind).map(([path]) => `${path} (${kind})`),
+  );
+  process.stdout.write(
+    `person pages: the full set on ${full.join(", ") || "none"}; the lighter set on ${lighter.size} others\n`,
   );
 }
 
@@ -345,6 +409,12 @@ async function checkSkipLink(path, size) {
 
 const tasks = [];
 for (const path of pages) {
+  if (lighter.has(path)) {
+    tasks.push(() => checkAxe(path, PHONE, "light"));
+    tasks.push(() => checkReflow(path, "light"));
+    tasks.push(() => checkSkipLink(path, PHONE));
+    continue;
+  }
   for (const size of SIZES) {
     for (const scheme of SCHEMES) tasks.push(() => checkAxe(path, size, scheme));
     tasks.push(() => checkSkipLink(path, size));
