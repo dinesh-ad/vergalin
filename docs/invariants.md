@@ -208,3 +208,41 @@ The design, its sources and its numbers: [docs/decisions/2026-12-01-space-glass-
   (`test_check_built_site.py::test_a_full_date_on_a_page_fails_and_is_not_shown`,
   `::test_a_date_inside_time_passes_on_the_privacy_pages_only`,
   `::test_a_date_outside_time_fails_on_a_privacy_page_too`, `::test_numbers_that_draw_and_name_files_are_not_dates`).
+
+## Accessibility (every page, both modes)
+
+The rules and why: [the accessibility baseline](decisions/2026-12-05-a-measured-accessibility-baseline.md). The checker
+is `site/scripts/accessibility.mjs`; CI's Accessibility job runs it on the public build and on family mode's made-up
+tree, and `tests/test_accessibility.py` (marker `browser`) proves each rule fails when broken.
+
+- Every built page, the 404 page and the last one included, passes axe-core's `wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa`
+  and `wcag22aa` rules in light and dark at 1440 and 390 px, with no rule disabled
+  (`test_accessibility.py::test_the_good_page_passes`, `::test_an_image_without_alt_fails_axe`,
+  `::test_every_page_is_checked_the_404_page_and_the_last_one_too`,
+  `::test_a_colour_that_fails_only_in_dark_is_found_in_dark`,
+  `::test_a_fault_shown_only_on_phones_is_found_at_the_phone_width`).
+- At 320 px no page scrolls sideways and no text is clipped by hidden or clipped overflow, in either scheme
+  (`::test_a_page_wider_than_320_px_fails_reflow`, `::test_text_clipped_by_hidden_overflow_fails_reflow`,
+  `::test_text_clipped_by_overflow_clip_fails_too`).
+- Zoomed to 200% from 1440 and 1280 px, no page scrolls sideways or clips text
+  (`::test_a_layout_that_breaks_only_at_200_percent_fails`); every heading and paragraph reaches twice its 100% size
+  at some zoom level up to 500%, from 1440, 1280 and 390 px (`::test_text_sized_only_in_vw_never_doubles`,
+  `::test_text_that_doubles_only_at_500_percent_passes_and_says_so`).
+- Every type step's largest size is at most 2.5 times its smallest (`test_type_scale.py::test_every_step_is_read`,
+  `::test_every_step_doubles_by_500_percent_zoom`, `::test_a_step_wider_than_two_and_a_half_times_fails`).
+- The first Tab on every page focuses a skip link to `#main`, hidden before it has focus, then shown in the viewport
+  above everything else; after Enter, Tab lands in the page's one `<main id="main">`
+  (`test_accessibility.py::test_a_page_without_a_skip_link_fails`, `::test_a_skip_link_after_another_link_fails`,
+  `::test_a_skip_link_shown_before_focus_fails`, `::test_a_focused_skip_link_off_screen_fails`,
+  `::test_a_focused_skip_link_under_the_header_fails`, `::test_a_main_without_its_id_fails`,
+  `::test_a_skip_link_whose_target_is_outside_main_fails`).
+- Each run names Chrome's and playwright-core's versions; a Chrome that does not start fails in one line with the
+  update step (`::test_it_prints_chromes_and_playwrights_versions`,
+  `::test_a_chrome_that_does_not_start_fails_in_one_line_with_the_update_step`).
+- After every deploy, every built page on the live site answers 200 without following a redirect, holds exactly the
+  built bytes and no script, and carries the seven headers with the expected policy; an unknown address answers 404;
+  a finding names the page and the header (`test_check_live_site.py`, every test). The check tries 10 times, 30
+  seconds apart (`::test_it_tries_again_until_the_deploy_settles`,
+  `::test_the_defaults_are_ten_attempts_thirty_seconds_apart`).
+- That check runs after the deploy job, with read access only and no secret or environment
+  (`test_deploy_workflow.py::test_the_live_check_runs_after_the_deploy_with_read_access_only`).
