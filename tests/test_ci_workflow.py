@@ -87,6 +87,9 @@ def scope(
         ([".github/workflows/ci.yml"], "true", "true"),
         (["pyproject.toml"], "false", "true"),
         (["uv.lock"], "false", "true"),
+        ([".nvmrc"], "true", "true"),
+        (["tests/conftest.py"], "false", "true"),
+        ([".python-version"], "false", "true"),
     ],
 )
 def test_a_pull_request_runs_only_what_its_change_needs(

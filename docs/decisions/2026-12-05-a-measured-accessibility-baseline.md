@@ -145,9 +145,11 @@ The Accessibility job took 7m46s on GitHub; most of it repeated the same templat
   request's checkout is GitHub's merge commit ("`GITHUB_SHA` for this event is the last merge commit of the pull
   request merge branch", [events](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#pull_request)),
   so its first parent is the base, and the checkout fetches two commits.
-  - The browser work runs when the change touches `site/`, the tree fixtures, the checker's tests or `ci.yml`.
+  - The browser work runs when the change touches `site/`, the tree fixtures, the checker's tests, `.nvmrc` (the Node
+    that builds and checks) or `ci.yml`.
   - The checker's own tests run when it touches the checker, `site/package.json`, its lockfile (a bump of axe or
-    playwright-core), `pyproject.toml` or `uv.lock`.
+    playwright-core), `.nvmrc`, `.python-version` (the Python that runs them), `tests/conftest.py` (the guard they run
+    under), `pyproject.toml` or `uv.lock`.
   - Otherwise the steps skip and the job passes. A push to main runs everything.
 - **Stops opening the other person pages.** Only the first person page of each kind is opened. No check without a
   browser covers data-dependent clipping, so a long name that clips on another person page is no longer found; the

@@ -252,8 +252,8 @@ tree, and `tests/test_accessibility.py` (marker `browser`) proves each rule fail
   `::test_a_kind_with_no_page_fails`, `::test_a_sampled_person_page_keeps_every_check`,
   `::test_the_other_person_pages_are_not_opened`, `::test_without_a_tree_every_person_page_gets_every_check`).
 - CI's Accessibility job runs its browser work only when a pull request touches `site/`, the tree fixtures, the
-  checker's tests or `ci.yml`, and the checker's own tests only when it touches the checker, its packages or the pytest
-  settings; a push to main runs everything, and skipped steps leave the job passing
+  checker's tests, `.nvmrc` or `ci.yml`, and the checker's own tests only when it touches the checker, its packages,
+  `.nvmrc`, `.python-version`, `tests/conftest.py` or the pytest settings; a push to main runs everything, and skipped steps leave the job passing
   (`test_ci_workflow.py`, every test).
 - Each run names Chrome's and playwright-core's versions; a Chrome ahead of the Chromium playwright-core is built for
   gives a GitHub warning and the run goes on; a Chrome that does not start fails in one line with the update step

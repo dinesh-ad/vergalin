@@ -151,8 +151,9 @@ jobs:
           fetch-depth: 2
           persist-credentials: false
       # The browser work runs when the pull request touches what it checks (site/, the tree fixtures, the checker's
-      # tests, this file), and the checker's own tests when it touches the checker, the packages that drive it or the
-      # pytest settings. A push to main runs everything. Every later step skips otherwise, so the job still passes.
+      # tests, the Node version, this file), and the checker's own tests when it touches the checker, the packages that
+      # drive it, the Node or Python version, the test guard (tests/conftest.py) or the pytest settings. A push to main
+      # runs everything. Every later step skips otherwise, so the job still passes.
       - name: What this pull request changes
         id: scope
         env:
@@ -164,10 +165,10 @@ jobs:
           else
             changed=$(git diff --name-only HEAD^1 HEAD)
             site=false checker=false
-            if printf '%s\n' "$changed" | grep -qE '^(site/|tests/test_accessibility\.py$|tests/fixtures/(accessibility|tree)/|\.github/workflows/ci\.yml$)'; then
+            if printf '%s\n' "$changed" | grep -qE '^(site/|tests/test_accessibility\.py$|tests/fixtures/(accessibility|tree)/|\.nvmrc$|\.github/workflows/ci\.yml$)'; then
               site=true
             fi
-            if printf '%s\n' "$changed" | grep -qE '^(site/scripts/(accessibility|serve-dist)\.mjs$|site/package\.json$|site/pnpm-lock\.yaml$|tests/test_accessibility\.py$|tests/fixtures/accessibility/|\.github/workflows/ci\.yml$|pyproject\.toml$|uv\.lock$)'; then
+            if printf '%s\n' "$changed" | grep -qE '^(site/scripts/(accessibility|serve-dist)\.mjs$|site/package\.json$|site/pnpm-lock\.yaml$|tests/test_accessibility\.py$|tests/fixtures/accessibility/|tests/conftest\.py$|\.nvmrc$|\.python-version$|\.github/workflows/ci\.yml$|pyproject\.toml$|uv\.lock$)'; then
               checker=true
             fi
             echo "The site's checks: $site. The checker's own tests: $checker."
