@@ -92,6 +92,18 @@ def test_it_prints_chromes_and_playwrights_versions(tmp_path: Path) -> None:
     assert ", playwright-core 1." in out.splitlines()[0]
 
 
+def test_a_chrome_ahead_of_playwright_warns_and_goes_on(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("ACCESSIBILITY_BUILT_FOR", "100.0")
+    code, out = run(tmp_path, {"index.html": PAGE})
+    assert code == 0, out
+    warning = [line for line in out.splitlines() if line.startswith("::warning::Chrome ")]
+    assert len(warning) == 1, out
+    assert "is ahead of Chromium 100.0, which playwright-core 1." in warning[0]
+    assert "move playwright-core to a release that supports this Chrome" in warning[0]
+
+
 def test_a_chrome_that_does_not_start_fails_in_one_line_with_the_update_step(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -182,6 +194,25 @@ def test_text_sized_only_in_vw_never_doubles(tmp_path: Path) -> None:
     assert code == 1
     assert '/ [1440 px zoomed]: <p> "Some words to read, and a link." never reaches twice' in out
     assert '/ [390 px zoomed]: <p> "Some words to read, and a link." never reaches twice' in out
+
+
+def test_text_that_grows_less_than_twice_by_500_percent_fails(tmp_path: Path) -> None:
+    # 0.4rem + 2vw is 35.2 px at 1440 px and 60.8 px at 500%: 1.73 times, more than 1.5 but not 2.
+    style = STYLE + ".text { font-size: calc(0.4rem + 2vw); }\n"
+    code, out = run(tmp_path, {"index.html": PAGE}, style)
+    assert code == 1
+    assert '/ [1440 px zoomed]: <p> "Some words to read, and a link." never reaches twice' in out
+    assert "[390 px zoomed]: <p>" not in out
+
+
+def test_a_target_too_small_fails_the_wcag_2_2_rule(tmp_path: Path) -> None:
+    style = (
+        STYLE + ".tiny a { display: inline-block; width: 10px; height: 10px; overflow: hidden; }\n"
+    )
+    html = page("</ul>", '</ul>\n      <p class="tiny"><a href="/a">a</a><a href="/b">b</a></p>')
+    code, out = run(tmp_path, {"index.html": html}, style)
+    assert code == 1
+    assert "/ [light, 1440 px]: axe target-size" in out
 
 
 def test_text_that_doubles_only_at_500_percent_passes_and_says_so(tmp_path: Path) -> None:

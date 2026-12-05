@@ -220,13 +220,14 @@ tree, and `tests/test_accessibility.py` (marker `browser`) proves each rule fail
   (`test_accessibility.py::test_the_good_page_passes`, `::test_an_image_without_alt_fails_axe`,
   `::test_every_page_is_checked_the_404_page_and_the_last_one_too`,
   `::test_a_colour_that_fails_only_in_dark_is_found_in_dark`,
-  `::test_a_fault_shown_only_on_phones_is_found_at_the_phone_width`).
+  `::test_a_fault_shown_only_on_phones_is_found_at_the_phone_width`, `::test_a_target_too_small_fails_the_wcag_2_2_rule`).
 - At 320 px no page scrolls sideways and no text is clipped by hidden or clipped overflow, in either scheme
   (`::test_a_page_wider_than_320_px_fails_reflow`, `::test_text_clipped_by_hidden_overflow_fails_reflow`,
   `::test_text_clipped_by_overflow_clip_fails_too`).
 - Zoomed to 200% from 1440 and 1280 px, no page scrolls sideways or clips text
   (`::test_a_layout_that_breaks_only_at_200_percent_fails`); every heading and paragraph reaches twice its 100% size
   at some zoom level up to 500%, from 1440, 1280 and 390 px (`::test_text_sized_only_in_vw_never_doubles`,
+  `::test_text_that_grows_less_than_twice_by_500_percent_fails`,
   `::test_text_that_doubles_only_at_500_percent_passes_and_says_so`).
 - Every type step's largest size is at most 2.5 times its smallest (`test_type_scale.py::test_every_step_is_read`,
   `::test_every_step_doubles_by_500_percent_zoom`, `::test_a_step_wider_than_two_and_a_half_times_fails`).
@@ -236,8 +237,9 @@ tree, and `tests/test_accessibility.py` (marker `browser`) proves each rule fail
   `::test_a_skip_link_shown_before_focus_fails`, `::test_a_focused_skip_link_off_screen_fails`,
   `::test_a_focused_skip_link_under_the_header_fails`, `::test_a_main_without_its_id_fails`,
   `::test_a_skip_link_whose_target_is_outside_main_fails`).
-- Each run names Chrome's and playwright-core's versions; a Chrome that does not start fails in one line with the
-  update step (`::test_it_prints_chromes_and_playwrights_versions`,
+- Each run names Chrome's and playwright-core's versions; a Chrome ahead of the Chromium playwright-core is built for
+  gives a GitHub warning and the run goes on; a Chrome that does not start fails in one line with the update step
+  (`::test_it_prints_chromes_and_playwrights_versions`, `::test_a_chrome_ahead_of_playwright_warns_and_goes_on`,
   `::test_a_chrome_that_does_not_start_fails_in_one_line_with_the_update_step`).
 - After every deploy, every built page on the live site answers 200 without following a redirect, holds exactly the
   built bytes and no script, and carries the seven headers with the expected policy; an unknown address answers 404;

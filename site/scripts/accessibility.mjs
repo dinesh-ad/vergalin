@@ -72,12 +72,15 @@ function chromePath() {
 
 const require = createRequire(import.meta.url);
 const playwrightVersion = require("playwright-core/package.json").version;
-const targeted = JSON.parse(
-  readFileSync(
-    join(require.resolve("playwright-core/package.json"), "..", "browsers.json"),
-    "utf8",
-  ),
-).browsers.find((browser) => browser.name === "chromium").browserVersion;
+// ACCESSIBILITY_BUILT_FOR stands in for that version only in the checker's own tests, which cannot change Chrome's.
+const targeted =
+  process.env.ACCESSIBILITY_BUILT_FOR ??
+  JSON.parse(
+    readFileSync(
+      join(require.resolve("playwright-core/package.json"), "..", "browsers.json"),
+      "utf8",
+    ),
+  ).browsers.find((browser) => browser.name === "chromium").browserVersion;
 
 const chrome = chromePath();
 const updateStep =
