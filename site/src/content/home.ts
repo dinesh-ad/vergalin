@@ -34,6 +34,7 @@ export const home = {
       ["Mecheri", "மேச்சேரி", "Mettur taluk"],
       ["Amaram", "அமரம்", "a village near Mecheri"],
     ],
+    damCaption: "The Mettur Dam on the Kaveri.",
     treeEyebrow: "Family tree",
     treeHeading: "The ones who came before",
     treeNote: "Only ancestors who have passed away are shown here. Living family stay private.",

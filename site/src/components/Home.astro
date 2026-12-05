@@ -4,6 +4,8 @@
 import { SITE_MODE } from "astro:env/server";
 import HomeTree from "@home-tree";
 import ViewerWelcome from "@viewer-welcome";
+import { Picture } from "astro:assets";
+import metturDam from "../assets/mettur-dam-at-dawn.webp";
 import { home } from "../content/home";
 import { type Lang, layout, url } from "../i18n";
 import Page from "../layouts/Page.astro";
@@ -106,6 +108,21 @@ const family = SITE_MODE === "family";
         ))
       }
     </ul>
+    <!-- A wide picture of the Mettur Dam; WebP only, in five widths, lazy. -->
+    <figure class="md:col-span-2">
+      <Picture
+        src={metturDam}
+        widths={[640, 960, 1280, 1600, 2400]}
+        sizes="(min-width: 1200px) 1120px, 94vw"
+        formats={["webp"]}
+        fallbackFormat="webp"
+        loading="lazy"
+        decoding="async"
+        alt="The Mettur Dam at dawn: a long stone dam across the Kaveri with a wide blue-green reservoir behind it, water pouring from one sluice into the river below, and misty hills on the horizon."
+        class="h-auto w-full rounded-2xl"
+      />
+      <figcaption class="mt-(--space-2xs) text-(length:--step--1) text-muted">{s.damCaption}</figcaption>
+    </figure>
   </section>
 
   <HomeTree lang={lang} />
