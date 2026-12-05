@@ -180,11 +180,14 @@ def test_a_full_date_on_a_page_fails_and_is_not_shown(throwaway: Path, date: str
         shutil.rmtree(throwaway / "dist")
 
 
-def test_a_date_inside_time_passes_on_the_privacy_pages_only(throwaway: Path) -> None:
+def test_a_date_inside_time_passes_on_the_privacy_page_only(throwaway: Path) -> None:
     folder = built(throwaway)
-    for name in ("privacy.html", "ta/privacy.html"):
-        (folder / name).write_text(PAGE.format(lang="en", body=EFFECTIVE))
+    (folder / "privacy.html").write_text(PAGE.format(lang="en", body=EFFECTIVE))
     assert check(folder) == (0, check(folder)[1])
+    (folder / "ta").mkdir(exist_ok=True)
+    (folder / "ta" / "privacy.html").write_text(PAGE.format(lang="en", body=EFFECTIVE))
+    assert check(folder)[0] == 1, "the old Tamil privacy page is gone, and with it its date"
+    (folder / "ta" / "privacy.html").unlink()
     (folder / "family-tree.html").write_text(PAGE.format(lang="en", body=EFFECTIVE))
     code, output = check(folder)
     found = [line.split(": ", 1)[1] for line in output.splitlines()]

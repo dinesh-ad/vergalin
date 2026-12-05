@@ -2,3 +2,7 @@
 # and then shows the tree (docs/decisions/2026-12-05-a-general-public-site.md).
 /family-tree https://family.vergalin.com/family-tree 301
 /ta/family-tree https://family.vergalin.com/family-tree 301
+# The site is in English: the old Tamil pages' addresses go to the English pages
+# (docs/decisions/2026-12-05-an-english-site-with-tamil-names.md).
+/ta / 301
+/ta/privacy /privacy 301

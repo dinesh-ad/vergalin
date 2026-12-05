@@ -32,12 +32,13 @@ const signInPages = {
       injectRoute({ pattern: "/people/[id]", entrypoint: "./src/family/person.astro" });
     },
     // public/_redirects sends the public site's old tree addresses to the family site; the family site serves the tree
-    // itself, so its build keeps its own one line: the old Tamil address goes to the English tree.
+    // itself, so its build writes its own lines: the old Tamil addresses go to the English pages.
     "astro:build:done": ({ dir }) => {
       if (process.env.SITE_MODE !== "family") return;
       writeFileSync(
         new URL("_redirects", dir),
-        "# The family tree has only an English page; its old Tamil address goes there.\n/ta/family-tree /family-tree 301\n",
+        "# The family tree has only an English page; its old Tamil address goes there.\n/ta/family-tree /family-tree 301\n" +
+          "# The site is in English: the old Tamil pages' addresses go to the English pages.\n/ta / 301\n/ta/privacy /privacy 301\n",
       );
     },
   },

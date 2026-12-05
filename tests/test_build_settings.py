@@ -17,7 +17,9 @@ import sys
 import tempfile
 from collections.abc import Iterator
 from html import unescape
+from html.parser import HTMLParser
 from pathlib import Path
+from typing import override
 
 import pytest
 
@@ -105,6 +107,8 @@ FAMILY_SITE = "https://family.vergalin.com/family-tree"
 REDIRECTS = [
     f"/family-tree {FAMILY_SITE} 301",
     f"/ta/family-tree {FAMILY_SITE} 301",
+    "/ta / 301",
+    "/ta/privacy /privacy 301",
 ]
 
 
@@ -142,7 +146,7 @@ def test_the_public_site_shows_no_family(public: Path) -> None:
         for p in sorted(public.rglob("*"))
         if p.is_file() and p.suffix in {".html", ".css", ""}
     }
-    assert {"_redirects", "_headers", "index.html", "ta.html"} <= set(shipped)
+    assert {"_redirects", "_headers", "index.html"} <= set(shipped)
     assert any(name.endswith(".css") for name in shipped)
     for name, text in shipped.items():
         assert [w for w in words if w in text] == [], name
@@ -150,12 +154,8 @@ def test_the_public_site_shows_no_family(public: Path) -> None:
             assert box not in text, (name, box)
         if name.endswith(".css"):
             assert [s for s in selectors(text) if re.search(r"#[A-Za-z]", s)] == [], name
-    for home, words_ in (
-        ("index.html", "Sign in to see the family tree"),
-        ("ta.html", "உள்நுழைந்து குடும்ப மரத்தைப் பார்க்க"),
-    ):
-        html = shipped[home]
-        assert re.search(rf'<a href="{FAMILY_SITE}"[^<]*>\s*{words_}\s*</a>', html), home
+    words_ = "Sign in to see the family tree"
+    assert re.search(rf'<a href="{FAMILY_SITE}"[^<]*>\s*{words_}\s*</a>', shipped["index.html"])
     lines = [x for x in shipped["_redirects"].splitlines() if x and not x.startswith("#")]
     assert lines == REDIRECTS
 
@@ -175,24 +175,10 @@ def description(page: str) -> str:
 
 
 def test_the_home_descriptions_say_genealogy(public: Path) -> None:
-    """The homes keep the Vergalin Backup clause, which Google's verification reads, unchanged."""
-    html = pages(public)
-    home, tamil = description(html["index.html"]), description(html["ta.html"])
+    """The home keeps the Vergalin Backup clause, which Google's verification reads, unchanged."""
+    home = description(pages(public)["index.html"])
     assert "its genealogy and family tree" in home
     assert home.endswith(", and the home of Vergalin Backup.")
-    assert "வம்சாவளி" in tamil
-    assert tamil.endswith(", Vergalin Backup கருவியின் இல்லம்.")
-
-
-def test_every_language_switch_says_tamil_in_full(public: Path, family: Path) -> None:
-    """A lone letter reads as a mistake; the phone switch's English stays "EN" to fit 320 px."""
-    for build_ in (public, family):
-        for name, page in pages(build_).items():
-            header = re.search(r"<header.*?</header>", page, re.DOTALL)
-            if header is None:
-                continue  # the sign-in pages have none
-            links = re.findall(r'<a [^>]*lang="ta"[^>]*>\s*([^<]*?)\s*</a>', header.group(0))
-            assert links == ["தமிழ்", "தமிழ்"], name
 
 
 # No page names anyone by a role word, in either language: whole words, any case.
@@ -204,7 +190,7 @@ ROLES = re.compile(
 def test_no_page_in_either_mode_holds_a_role_word(public: Path, family: Path) -> None:
     for build_ in (public, family):
         html = pages(build_)
-        assert len(html) >= 5
+        assert len(html) >= 3
         for name, page in html.items():
             assert ROLES.findall(page) == [], name
 
@@ -222,7 +208,7 @@ def test_the_home_preview_tells_gender_by_hidden_words_in_the_page_s_language(
 ) -> None:
     """Family mode's home only: the public home has no preview."""
     html = pages(family)
-    for name, man, woman in (("index.html", "man", "woman"), ("ta.html", "ஆண்", "பெண்")):
+    for name, man, woman in (("index.html", "man", "woman"),):
         for word in (man, woman):
             assert len(re.findall(rf'class="sr-only" lang="\w\w">{word}<', html[name])) == 2, name
 
@@ -365,8 +351,94 @@ def test_only_the_public_privacy_pages_say_the_site_shows_no_family(
     """The family site shows the tree, so its privacy pages must not say it shows no family."""
     words = {
         "privacy.html": "It shows no family",
-        "ta/privacy.html": "இது குடும்பம் எதையும் காட்டுவதில்லை",
     }
     for name, sentence in words.items():
         assert sentence in pages(public)[name], name
         assert sentence not in pages(family)[name], name
+
+
+TAMIL = re.compile(r"[஀-௿]")
+VOID = frozenset(
+    {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "wbr"}
+)
+PLACES = [
+    ("Tamil Nadu", "தமிழ்நாடு"),
+    ("Salem district", "சேலம் மாவட்டம்"),
+    ("Mettur", "மேட்டூர்"),
+    ("Mecheri", "மேச்சேரி"),
+    ("Amaram", "அமரம்"),
+]
+
+
+class LangCheck(HTMLParser):
+    """Every Tamil character, in text or in an attribute, and the language it sits under."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.stack: list[tuple[str, str | None]] = []
+        self.outside: list[str] = []
+        self.in_head_text = False
+
+    def lang(self) -> str | None:
+        return next((lang for _, lang in reversed(self.stack) if lang is not None), None)
+
+    @override
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        own = dict(attrs).get("lang")
+        lang = own if own is not None else self.lang()
+        for name, value in attrs:
+            if value and TAMIL.search(value) and (lang != "ta" or tag in {"meta", "title"}):
+                self.outside.append(f"<{tag} {name}>: {value[:30]}")
+        if tag not in VOID:
+            self.stack.append((tag, own))
+        self.in_head_text = tag == "title"
+
+    @override
+    def handle_endtag(self, tag: str) -> None:
+        while self.stack:
+            if self.stack.pop()[0] == tag:
+                break
+        self.in_head_text = False
+
+    @override
+    def handle_data(self, data: str) -> None:
+        if TAMIL.search(data) and (self.lang() != "ta" or self.in_head_text):
+            self.outside.append(data.strip()[:30])
+
+
+def test_neither_build_has_a_tamil_page_or_a_language_switch(public: Path, family: Path) -> None:
+    """The site is in English (docs/decisions/2026-12-05-an-english-site-with-tamil-names.md)."""
+    for build_ in (public, family):
+        assert not (build_ / "ta.html").exists()
+        assert not (build_ / "ta").exists()
+        for name, page in pages(build_).items():
+            assert 'lang="en"' in page[:200], name
+            assert 'role="group" aria-label="Language"' not in page, name
+            assert re.search(r"<a\b[^>]*>\s*தமிழ்\s*</a>", page) is None, name
+            assert 'hreflang="ta"' not in page, name
+            assert 'href="/ta' not in page, name
+
+
+def test_the_old_tamil_addresses_redirect(public: Path, family: Path) -> None:
+    for build_ in (public, family):
+        lines = (build_ / "_redirects").read_text(encoding="utf-8").splitlines()
+        assert "/ta / 301" in lines
+        assert "/ta/privacy /privacy 301" in lines
+
+
+def test_every_tamil_word_is_inside_lang_ta(public: Path) -> None:
+    """WCAG 3.1.2: a screen reader reads a Tamil name in Tamil; no Tamil in a title or meta."""
+    found_tamil = False
+    for name, page in pages(public).items():
+        check = LangCheck()
+        check.feed(page)
+        assert check.outside == [], name
+        found_tamil = found_tamil or bool(TAMIL.search(page))
+    assert found_tamil, "the names and places are no longer shown in Tamil"
+
+
+def test_the_place_names_are_in_both_scripts(public: Path) -> None:
+    home = pages(public)["index.html"]
+    for english, tamil in PLACES:
+        assert re.search(rf'{english}\s*·\s*<span lang="ta">{tamil}</span>', home), english
+    assert re.search(r'<span lang="ta">வேர்களின்</span>', home)

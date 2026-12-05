@@ -1,8 +1,7 @@
 // The family tree from the tree file the build reads (TREE_DATA, family mode only: the public site shows no family,
 // docs/decisions/2026-12-05-a-general-public-site.md): families named after their earliest known ancestor, each
 // counted from Generation 1 and followed down the creator's line. On these cards the living are private: no name,
-// years, gender or photo, only the creator's name. The tree page is in English;
-// the home pages' preview shows two couples in either language. No card has a role word: gender shows by colour, ring
+// years, gender or photo, only the creator's name. The tree page and the home page's preview are in English. No card has a role word: gender shows by colour, ring
 // shape and hidden words, and someone unnamed reads "<Name>'s partner", as in family mode.
 
 import { getImage } from "astro:assets";
@@ -20,15 +19,6 @@ const words = {
     about: (years: string) => `About ${years}`,
     photoOf: (name: string) => `Photo of ${name}`,
     gender: { man: "man", woman: "woman", none: "gender not recorded" },
-  },
-  ta: {
-    nameUnknown: "பெயர் தெரியவில்லை",
-    partnerOf: null,
-    yearsUnknown: "ஆண்டுகள் தெரியவில்லை",
-    range: (from: string, to: string) => `${from} முதல் ${to} வரை`,
-    about: (years: string) => years.replace(/\d+/g, "~$&"),
-    photoOf: (name: string) => `${name} அவர்களின் படம்`,
-    gender: { man: "ஆண்", woman: "பெண்", none: "பாலினம் பதிவில் இல்லை" },
   },
 } as const;
 

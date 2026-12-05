@@ -337,7 +337,7 @@ def test_pages_outside_the_tree_hold_no_mark(sites: dict[str, Path]) -> None:
     for out in sites.values():
         html = pages(out)
         plain = [n for n in html if n.startswith("auth/") or "privacy" in n or n == "404.html"]
-        assert len(plain) == 8
+        assert len(plain) == 7  # five sign-in pages, the privacy page and the 404
         for name in plain:
             assert "data-for-viewer" not in html[name], name
 
@@ -392,7 +392,7 @@ def test_the_ways_on_lead_to_the_viewer(family: Path, viewer: str) -> None:
     ],
 )
 def test_the_tree_and_home_pages_welcome_the_viewer(family: Path, viewer: str, line: str) -> None:
-    for name in ("family-tree.html", "family-tree/all.html", "index.html", "ta.html"):
+    for name in ("family-tree.html", "family-tree/all.html", "index.html"):
         html = (family / name).read_text(encoding="utf-8")
         served = serve(html, viewer)
         welcome = re.search(r'<p [^>]*data-slot="welcome"[^>]*>(.*?)</p>', served, re.S)
@@ -400,10 +400,8 @@ def test_the_tree_and_home_pages_welcome_the_viewer(family: Path, viewer: str, l
         assert text(welcome.group(1)).startswith(line), name
         assert f'href="/people/{viewer}"' in welcome.group(1), name
         assert "min-h-11" in welcome.group(1), name  # 44 px on phones
-        if name == "ta.html":
-            assert 'lang="en"' in welcome.group(0)
         assert 'data-slot="welcome"' not in serve(html, ""), name
-        if name in ("index.html", "ta.html"):
+        if name == "index.html":
             # In the hero, whose sky starts under the header and would cover a line above it.
             assert served.index('class="hero"') < served.index('data-slot="welcome"'), name
             assert served.index('data-slot="welcome"') < served.index('id="hero"'), name
@@ -444,7 +442,6 @@ CAPS = {
     "people.html": 1200,
     "family-tree": 1200,
     "index.html": 400,
-    "ta.html": 400,
 }
 
 
@@ -471,6 +468,6 @@ def test_every_class_on_a_marked_element_is_in_its_pages_stylesheets(family: Pat
 
 
 def test_the_home_page_still_loads_only_the_sites_own_stylesheet(family: Path) -> None:
-    for name in ("index.html", "ta.html"):
+    for name in ("index.html",):
         html = (family / name).read_text(encoding="utf-8")
         assert len(re.findall(r'<link rel="stylesheet"', html)) == 1, name

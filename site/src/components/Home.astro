@@ -41,7 +41,7 @@ const family = SITE_MODE === "family";
         <h1 id="hero" class="hero-title mt-(--space-s) text-[clamp(46px,5.2vw+1.25rem,96px)] leading-[1.02] tracking-[-0.02em] [&:lang(ta)]:text-[clamp(44px,4vw+1.25rem,84px)]">{s.hero}</h1>
         <p class="mt-(--space-m) max-w-xl text-(length:--step-1) leading-[1.55] text-lead">{s.lead}</p>
         <div class="mt-(--space-l) flex flex-wrap gap-(--space-xs-s)">
-          <a href={family ? url(lang, "/family-tree") : url(lang, "/", "family")} hreflang={family && lang !== "en" ? "en" : undefined} class="btn-red inline-flex items-center gap-3 rounded-full px-7 py-3.5 text-(length:--step-0) font-medium no-underline">
+          <a href={family ? url(lang, "/family-tree") : url(lang, "/", "family")} class="btn-red inline-flex items-center gap-3 rounded-full px-7 py-3.5 text-(length:--step-0) font-medium no-underline">
             {s.seeTree}
             <svg width="22" height="17" viewBox="0 0 26 20" aria-hidden="true" focusable="false">
               <path d="M2 10H23M15 2l8 8-8 8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
@@ -57,7 +57,7 @@ const family = SITE_MODE === "family";
           <img src="/logo-on-dark.svg" width="390" height="400" alt={layout[lang].logoAlt} class="hero-logo logo-dark w-[68%]" />
         </div>
         <!-- The place tag belongs to the logo card: it sits over the card's lower-right corner. -->
-        <p class="glass absolute -right-2 -bottom-5 rounded-full px-5 py-2 text-(length:--step--1) md:-right-6">{s.placeTag}</p>
+        <p class="glass absolute -right-2 -bottom-5 rounded-full px-5 py-2 text-(length:--step--1) md:-right-6">{s.placeTag[0]} · <span lang="ta">{s.placeTag[1]}</span></p>
       </div>
     </div>
   </section>
@@ -81,7 +81,9 @@ const family = SITE_MODE === "family";
         <h2 id="name-heading" class="mt-4 text-[clamp(32px,8vw,44px)] wrap-break-word [&:lang(ta)]:text-[clamp(20px,10.3cqi,44px)]">
           {s.nameHeading}
         </h2>
-        <p class="measure mt-(--space-m) text-(length:--step-1) leading-relaxed">{s.nameText}</p>
+        <p class="measure mt-(--space-m) text-(length:--step-1) leading-relaxed">
+          {s.nameText.before}<span lang="ta">{s.nameText.name}</span>{s.nameText.sound}<span lang="ta">{s.nameText.root}</span>{s.nameText.after}
+        </p>
       </div>
     </div>
   </section>
@@ -94,9 +96,11 @@ const family = SITE_MODE === "family";
     </div>
     <ul class="divide-y divide-border border-y">
       {
-        s.places.map(([place, note]) => (
+        s.places.map(([place, tamil, note]) => (
           <li class="py-(--space-s)">
-            <span class="block font-heading text-(length:--step-2) font-semibold">{place}</span>
+            <span class="block font-heading text-(length:--step-2) font-semibold">
+              {place} · <span lang="ta">{tamil}</span>
+            </span>
             <span class="block text-(length:--step--1) text-muted">{note}</span>
           </li>
         ))
