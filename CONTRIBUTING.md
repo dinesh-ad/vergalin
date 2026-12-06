@@ -17,7 +17,7 @@ From the repository root, unless the command starts with `cd deploy` or `cd site
 | Run the hooks as CI does | `SKIP=gitleaks uv run --locked pre-commit run --all-files --hook-stage manual` |
 | Run the tests | `uv run --locked pytest` |
 | Run one test | `uv run --locked pytest tests/test_check_headers.py::test_the_real_file_passes` |
-| Lint, format and types | `uv run --locked ruff check`, `uv run --locked ruff format --check`, `uv run --locked mypy` |
+| Lint, format and types | `uv run --locked ruff check`, `uv run --locked ruff format --check`, `uv run --locked mypy` (ruff also runs one preview rule, UP052: a `@contextmanager` function returns `Generator`, not `Iterator`; the pinned mypy's stubs miss it) |
 | Check the headers | `uv run --locked python -B scripts/check-headers.py` |
 | Check the staged files for a full birth date | `uv run --locked python -B scripts/check-birth-dates.py files` |
 | Check the staged files for family names | `uv run --locked python -B scripts/check-family-names.py files` |
@@ -54,7 +54,10 @@ push, because CI has no lists ([why](docs/decisions/2026-11-28-family-names-only
 CI runs on every pull request; its Accessibility job, behind `Gate summary`, runs the checks of the Accessibility section
 below. The checks to pass are `Gate summary`, `Secret scan / Full history`, `Local links`,
 `dependency-age` and `Analyze (actions)`. The commit policy, inside `Repository checks`, reads the repository variable
-`ALLOWED_COMMIT_IDENTITIES`.
+`ALLOWED_COMMIT_IDENTITIES`. `Gate summary` includes `OSV-Scanner`: known vulnerabilities in `uv.lock` and both
+`pnpm-lock.yaml` files, scanned on a pull request only when it changes a lockfile or an OSV workflow and on every push
+to `main`, with the scanner image pinned by digest, read-only and no SARIF upload. `OSV-Scanner weekly` scans them
+every Monday, which is what finds advisories published later.
 
 A merge to main builds `site/` and deploys `site/dist/` through the Deploy workflow and the protected `production` environment; nothing is
 deployed by hand. Every deployed file carries build provenance and an SBOM attestation. To check a live file, with gh

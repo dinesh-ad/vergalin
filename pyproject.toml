@@ -27,6 +27,10 @@ extend-exclude = [".github/scripts"]
 # target-version is read from [project] requires-python
 
 [tool.ruff.lint]
+# One preview rule, named in full (Ruff's explicit-preview-rules): UP052, which flags `@contextmanager` on a function
+# annotated `-> Iterator`. typeshed marks that deprecated, but the pinned mypy's bundled stubs do not, so mypy misses it.
+preview = true
+explicit-preview-rules = true
 select = [
     "F", "E", "W",  # pyflakes, pycodestyle (E402 imports at top, E722 bare except)
     "I",            # import sorting
@@ -46,6 +50,7 @@ select = [
     "S",            # security (bandit)
     "D",            # PEP 257 docstrings
     "PLW0603",      # no global statement
+    "UP052",        # @contextmanager returns Generator, not Iterator (preview)
 ]
 
 [tool.ruff.lint.pydocstyle]
