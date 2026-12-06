@@ -8,6 +8,6 @@
     "preview": "WRANGLER_SEND_METRICS=false wrangler dev --config ../wrangler.jsonc --persist-to .wrangler/state --ip 127.0.0.1 --port 8787"
   },
   "dependencies": {
-    "wrangler": "4.166.0"
+    "wrangler": "4.169.1"
   }
 }
