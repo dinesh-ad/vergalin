@@ -110,7 +110,7 @@ follow_untyped_imports = true
 
 # Pyrefly, a second type checker: it reports an implicit Any (an empty container, a lambda, a return) that mypy
 # does not. This table is Pyrefly's own translation of [tool.mypy] (`pyrefly init --migrate-from mypy`), so both
-# check the same rules, and an editor running Pyrefly reads the same table.
+# check the same rules, and an IDE running Pyrefly reads the same table.
 [tool.pyrefly]
 project-includes = ["scripts", "tests"]  # mypy's files
 search-path = ["scripts"]                # the tests and scripts import privacy_patterns, as pytest's pythonpath says
