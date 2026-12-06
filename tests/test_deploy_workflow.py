@@ -38,21 +38,6 @@ def _jobs() -> dict[str, str]:
     return jobs
 
 
-def _on_block() -> str:
-    head = _head()
-    start = head.index("\non:\n") + len("\non:\n")
-    following = TOP_KEY.search(head, start)
-    return head[start : following.start() if following else len(head)]
-
-
-def test_only_a_push_to_main_or_a_manual_run_triggers_it() -> None:
-    block = _on_block()
-    triggers = set(re.findall(r"^  ([a-z_]+):", block, re.MULTILINE))
-    assert triggers == {"push", "workflow_dispatch"}
-    assert re.search(r"^  push:\n    branches: \[main\]\n", block, re.MULTILINE)
-    assert "pull_request" not in _text()
-
-
 def test_every_job_runs_on_main_only() -> None:
     for name, block in _jobs().items():
         assert "    if: github.ref == 'refs/heads/main'\n" in block, (

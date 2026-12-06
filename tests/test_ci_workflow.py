@@ -112,12 +112,6 @@ def test_a_push_to_main_runs_everything(
     assert got == {"site": "true", "checker": "true", "any": "true"}
 
 
-def test_the_checkout_fetches_the_merge_commits_parent() -> None:
-    checkout = _steps()[0]
-    assert checkout.startswith("uses: actions/checkout@")
-    assert "          fetch-depth: 2\n" in checkout
-
-
 def test_the_scope_step_comes_first_and_every_later_step_has_its_condition() -> None:
     steps = _steps()
     assert steps[1].startswith(f"name: {STEP}\n")

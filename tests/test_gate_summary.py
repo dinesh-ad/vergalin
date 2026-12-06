@@ -54,7 +54,9 @@ def _verdict(results: dict[str, str]) -> int:
     """Run the gate's own step, as CI does, on the needs results given."""
     match = VERDICT.search(_jobs()[GATE])
     assert match is not None, "the gate's verdict is no longer a python3 <<'PY' step"
-    needs = {job: {"result": result, "outputs": {}} for job, result in results.items()}
+    needs: dict[str, dict[str, object]] = {
+        job: {"result": result, "outputs": {}} for job, result in results.items()
+    }
     env = {**os.environ, "NEEDS_JSON": json.dumps(needs)}
     return subprocess.run(
         [sys.executable, "-I", "-c", textwrap.dedent(match[1])],

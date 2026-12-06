@@ -876,7 +876,8 @@ def layer_order(css: str) -> list[str]:
 
 def top_level_blocks(css: str) -> list[str]:
     """The prelude of every block at the top of a stylesheet, such as "@layer utilities"."""
-    preludes, depth, start = [], 0, 0
+    preludes: list[str] = []
+    depth, start = 0, 0
     for i, char in enumerate(css):
         if char == "{":
             if depth == 0:

@@ -81,7 +81,8 @@ def theme(css: str) -> dict[str, str]:
 
 def split_args(inner: str) -> list[str]:
     """The top-level comma-separated arguments of a CSS function."""
-    out, depth, start = [], 0, 0
+    out: list[str] = []
+    depth, start = 0, 0
     for i, ch in enumerate(inner):
         depth += ch == "("
         depth -= ch == ")"

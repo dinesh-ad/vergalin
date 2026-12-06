@@ -92,7 +92,7 @@ def text(html: str) -> str:
 
 def marked(html: str) -> list[tuple[str, int, int]]:
     """Every marked element: the viewer ("" for the creator's version), its start and its end."""
-    found = []
+    found: list[tuple[str, int, int]] = []
     for mark in MARK.finditer(html):
         tag, depth, end = mark.group(1), 0, None
         assert tag not in VOID
@@ -113,7 +113,8 @@ def serve(html: str, viewer: str) -> str:
     html = NOT_FOR.sub(
         lambda m: "" if m.group(1) == viewer else f"<span>{m.group(2)}</span>", html
     )
-    out, at = [], 0
+    out: list[str] = []
+    at = 0
     for who, start, end in marked(html):
         out.append(html[at:start])
         if who == viewer:

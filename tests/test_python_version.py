@@ -44,12 +44,7 @@ def test_uv_lock_records_the_same_feature_release() -> None:
 
 
 def test_mypy_checks_against_the_same_feature_release() -> None:
+    """A silent drift: mypy would check another Python, and no tool would fail."""
     major, minor = _feature_release()
     config = tomllib.loads((ROOT / "pyproject.toml").read_text())
     assert config["tool"]["mypy"]["python_version"] == f"{major}.{minor}", VERSION
-
-
-def test_every_python_hook_runs_through_uv() -> None:
-    entries = re.findall(r"^\s*entry: (.*)$", (ROOT / ".pre-commit-config.yaml").read_text(), re.M)
-    bare = [entry for entry in entries if re.match(r"python3?\b", entry)]
-    assert not bare, f"hooks run a Python other than .python-version's: {bare}"

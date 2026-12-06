@@ -141,6 +141,13 @@ repos:
         files: (\.py|pyproject\.toml)$
         pass_filenames: false
         stages: [pre-commit]
+      - id: pyrefly
+        name: Pyrefly
+        language: unsupported
+        entry: uv run --locked pyrefly check
+        files: (\.py|pyproject\.toml)$
+        pass_filenames: false
+        stages: [pre-commit]
       - id: pytest
         name: pytest
         language: unsupported

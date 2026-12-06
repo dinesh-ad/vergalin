@@ -115,7 +115,8 @@ class Names:
         if len(line) != len(base):
             return "<a path>"  # case folding changed the length, so positions do not carry over
         hidden = sorted(spans(self.family, line) + spans(self.approved, line))
-        out, position = [], 0
+        out: list[str] = []
+        position = 0
         for start, end in hidden:
             if end <= position:
                 continue
@@ -199,7 +200,7 @@ def check_history(names: Names) -> list[str]:
     """Check every message, path and file content reachable from HEAD."""
     if call_git("rev-parse", "--verify", "-q", "HEAD").returncode:
         return []
-    found = []
+    found: list[str] = []
     log = run_git("log", "--format=%h%x00%B%x00", "HEAD").decode("utf-8", errors="replace")
     fields = log.split("\0")[:-1]
     for commit, body in itertools.batched(fields, 2, strict=True):  # (hash, message) pairs
