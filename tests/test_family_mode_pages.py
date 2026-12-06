@@ -15,7 +15,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from datetime import UTC, datetime
 from html import unescape
 from pathlib import Path
@@ -984,3 +984,129 @@ def test_every_footer_link_is_a_44px_target_on_phones_and_24px_elsewhere(
             classes = re.search(r'class="([^"]*)"', link)
             assert classes, (name, link)
             assert {"min-h-11", "sm:min-h-6"} <= set(classes.group(1).split()), (name, link)
+
+
+# Tamil names: on the family site a person's Tamil name, where their record has one, shows
+# with the English wherever they are named
+# (docs/decisions/2026-12-05-an-english-site-with-tamil-names.md).
+
+TAMIL_NAMED = {"a01", "a02", "a03", "p01", "p05", "p08", "p18"}  # p18: long names, both
+NO_TAMIL = "p09"
+
+
+def tamil_names() -> dict[str, Entry]:
+    return {i: e for i, e in everyone().items() if e.get("ta")}
+
+
+def both(entry: Entry) -> re.Pattern[str]:
+    """The English, a space, then the Tamil inside lang="ta": English first when read aloud."""
+    en, ta = re.escape(entry["en"]), re.escape(entry["ta"])
+    return re.compile(rf'{en}\s+<span lang="ta"[^>]*>{ta}</span>')
+
+
+def elements(html: str, attribute: str, value: str) -> list[str]:
+    """Every element whose attribute has the value, by tag balance."""
+    starts = [html.rfind("<", 0, m.start()) for m in re.finditer(rf'{attribute}="{value}"', html)]
+    return [element(html[start:], attribute, value) for start in starts]
+
+
+def links(html: str, person: str) -> list[str]:
+    return re.findall(rf'<a\b[^>]*href="/people/{person}"[^>]*>.*?</a>', html, flags=re.S)
+
+
+def heading(html: str) -> str:
+    found = re.search(r"<h1\b.*?</h1>", html, flags=re.S)
+    assert found is not None
+    return found.group()
+
+
+def test_the_fixture_has_people_with_and_without_a_tamil_name() -> None:
+    assert set(tamil_names()) == TAMIL_NAMED
+    assert not everyone()[NO_TAMIL].get("ta")
+
+
+def test_a_tamil_name_shows_with_the_english_wherever_the_person_is_named(family: Path) -> None:
+    trees = [page(family, "family-tree.html"), page(family, "family-tree/all.html")]
+    people = page(family, "people.html")
+    a_to_z = element(people, "id", "a-to-z-list")
+    for person, entry in tamil_names().items():
+        name = both(entry)
+        assert cards(trees[1], person), person
+        for tree_page in trees:
+            assert [c for c in cards(tree_page, person) if not name.search(c)] == [], person
+        assert name.search(heading(page(family, f"people/{person}.html"))), person
+        chips = [
+            c for attr in ("data-member", "data-joined") for c in elements(people, attr, person)
+        ]
+        assert chips, person
+        assert [c for c in chips if not name.search(c)] == [], person
+        assert links(a_to_z, person), person
+        assert [a for a in links(a_to_z, person) if not name.search(a)] == [], person
+    # The home preview shows the first family's second and third generations: a03 has a Tamil name.
+    preview = element(page(family, "index.html"), "id", "tree")
+    assert both(everyone()["a03"]).search(preview)
+
+
+def test_a_person_without_a_tamil_name_shows_no_empty_element(family: Path) -> None:
+    tree_all = page(family, "family-tree/all.html")
+    assert cards(tree_all, NO_TAMIL)
+    assert [c for c in cards(tree_all, NO_TAMIL) if 'lang="ta"' in c] == []
+    assert 'lang="ta"' not in heading(page(family, f"people/{NO_TAMIL}.html"))
+    assert [a for a in links(page(family, "people.html"), NO_TAMIL) if 'lang="ta"' in a] == []
+    preview = element(page(family, "index.html"), "id", "tree")
+    assert re.search(r"Example Dahlia\s*</p>", preview), "a04 has no Tamil name"
+    for path in sorted(family.rglob("*.html")):
+        html = path.read_text(encoding="utf-8")
+        assert re.search(r'<[^>]*\blang="ta"[^>]*>\s*</', html) is None, path.name
+
+
+def test_every_tamil_word_on_the_family_site_is_inside_lang_ta(
+    family: Path, tamil_outside: Callable[[str], list[str]]
+) -> None:
+    """WCAG 3.1.2, as on the public site; a title, meta element or attribute holds no Tamil."""
+    for path in sorted(family.rglob("*.html")):
+        assert tamil_outside(path.read_text(encoding="utf-8")) == [], path.name
+
+
+STEP = re.compile(r"text-\(length:--step-(-?\d)\)")
+UNDER = "--step--1"  # the one size of a Tamil name under a card or chip name
+
+
+def step(tag: str) -> int:
+    """The type-scale step a tag's classes set; the scale grows with each step at every width."""
+    found = STEP.findall(tag)
+    assert len(found) == 1, tag
+    return int(found[0])
+
+
+def names(html: str) -> list[tuple[str, str]]:
+    """Each element holding a name with a Tamil name under it: its opening tag and the Tamil's."""
+    pattern = r'(<(?:a|span|p)\b[^>]*>)[^<]*\s+(<span lang="ta"[^>]*>)'
+    return re.findall(pattern, html)
+
+
+def test_a_name_is_larger_than_the_tamil_under_it_and_the_creator_largest(family: Path) -> None:
+    """Names show larger than today and the Tamil small under them (the owner, 2026-12-06)."""
+    people = page(family, "people.html")
+    places = {
+        "the tree": page(family, "family-tree.html") + page(family, "family-tree/all.html"),
+        "the Everyone chips": people.split('id="a-to-z-list"')[0],
+        "the A to Z list": element(people, "id", "a-to-z-list"),
+        "the home preview": element(page(family, "index.html"), "id", "tree"),
+    }
+    for where, html in places.items():
+        found = names(html)
+        assert found, where
+        for name, tamil in found:
+            assert f"text-(length:{UNDER})" in tamil, (where, tamil)
+            assert "leading-relaxed" in tamil, (where, tamil)
+            assert step(name) > step(tamil), (where, name)
+    tree = places["the tree"]
+    rows = re.findall(r'data-place="(born-in|joined)".*?<a\b([^>]*)>', tree, flags=re.S)
+    main = {step(a) for place, a in rows if place == "born-in"}
+    joined = {step(a) for place, a in rows if place == "joined"}
+    creator = step(re.findall(r"<a\b[^>]*>", cards(tree, CREATOR)[0])[0])
+    assert main
+    assert joined
+    assert creator > max(main), (creator, main)
+    assert min(main) > max(joined), (main, joined)

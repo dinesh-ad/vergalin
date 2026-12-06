@@ -10,6 +10,7 @@ import { creator, fromHref, genderOf, genderWords, initial, label, onLine, perso
 import Avatar from "./ui/avatar/Avatar.astro";
 import AvatarFallback from "./ui/avatar/AvatarFallback.astro";
 import Badge from "./ui/badge/Badge.astro";
+import TamilName from "./TamilName.astro";
 import You from "./You.astro";
 
 interface Props {
@@ -33,8 +34,11 @@ const edge = {
 const meta = [role, p.years].filter(Boolean).join(" · ");
 const from = joined ? p.from : null;
 const line = onLine(id);
+// A word longer than the card may break (overflow-wrap: anywhere), so a long name wraps at 320 px, never cut off.
 const link =
-  "inline-flex min-h-11 items-center rounded-sm text-ink no-underline decoration-tree-gold decoration-2 underline-offset-4 hover:underline focus-visible:underline sm:min-h-6";
+  "inline-flex min-h-11 max-w-full items-center rounded-sm wrap-anywhere text-ink no-underline decoration-tree-gold decoration-2 underline-offset-4 hover:underline focus-visible:underline sm:min-h-6";
+// With a Tamil name the link stacks it under the English, one step smaller and muted.
+const named = p.ta ? link.replace("items-center", "flex-col items-start justify-center") : link;
 const chip = "inline-flex min-h-6 items-center rounded-full border px-2 text-(length:--step--2) font-semibold";
 ---
 
@@ -45,7 +49,7 @@ const chip = "inline-flex min-h-6 items-center rounded-full border px-2 text-(le
       <div class="flex min-w-0 flex-col items-start gap-1.5">
         {!quiet && <Badge variant="creator">Creator of the family tree</Badge>}
         <You id={p.id} />
-        <a href={`/people/${p.id}`} class={`font-heading text-(length:--step-3) leading-[1.1] font-bold ${link}`}>{name}</a>
+        <a href={`/people/${p.id}`} class={`font-heading text-(length:--step-4) leading-[1.1] font-bold ${named}`}>{name}<TamilName ta={p.ta} /></a>
         <span class="sr-only">{genderWords[gender]}</span>
         {meta && <span class="text-(length:--step--1) text-meta">{meta}</span>}
       </div>
@@ -54,7 +58,7 @@ const chip = "inline-flex min-h-6 items-center rounded-full border px-2 text-(le
     <div data-person={p.id} data-gender={gender} data-place={place} class={`flex items-center gap-(--space-xs) px-(--space-xs) sm:px-(--space-s) ${joined ? "py-(--space-2xs)" : "py-(--space-xs)"} ${edge}`}>
       <Avatar tone={tone(p)} size={joined ? "sm" : "default"}><AvatarFallback>{initial(p)}</AvatarFallback></Avatar>
       <div class="flex min-w-0 flex-1 flex-col gap-1">
-        <a href={`/people/${p.id}`} class={`font-heading leading-tight font-semibold ${joined ? "text-(length:--step--1)" : "text-(length:--step-0)"} ${link} ${p.unnamed ? "text-lead italic" : ""}`}>{name}</a>
+        <a href={`/people/${p.id}`} class={`font-heading leading-tight font-semibold ${joined ? "text-(length:--step-0)" : "text-(length:--step-1)"} ${named} ${p.unnamed ? "text-lead italic" : ""}`}>{name}<TamilName ta={p.ta} /></a>
         <span class="sr-only">{genderWords[gender]}</span>
         <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-(length:--step--1) text-muted">
           <You id={p.id} />

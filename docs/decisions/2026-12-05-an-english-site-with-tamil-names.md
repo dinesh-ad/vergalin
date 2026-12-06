@@ -37,7 +37,8 @@ chose both builds.
     | Salem district | சேலம் மாவட்டம் |
   - **The Tamil word the name Vergalin comes from,** வேர்களின், with வேர், in "Our name".
   - **The wordmark's Tamil name,** வேர்களின், under VERGALIN in the header on every page.
-- **People's names** in English and Tamil on the family site are a later decision. This one does not touch them.
+- **People's names:** on the family site, a person's name shows in both scripts where their record has a Tamil name
+  (added 2026-12-05).
 - **The public tree's code,** which no build used once the public site stopped showing a tree, is removed with its
   stylesheet rules.
   - Two classes that only the removed tree brought into the shared stylesheet, and that family markup still needs,

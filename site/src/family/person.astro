@@ -22,6 +22,7 @@ import BreadcrumbSeparator from "./ui/breadcrumb/BreadcrumbSeparator.astro";
 import Card from "./ui/card/Card.astro";
 import CardContent from "./ui/card/CardContent.astro";
 import CardFooter from "./ui/card/CardFooter.astro";
+import TamilName from "./TamilName.astro";
 import You from "./You.astro";
 
 export function getStaticPaths() {
@@ -74,7 +75,7 @@ const wraps = "max-w-full whitespace-normal";
           <Avatar tone={tone(p)} size="lg"><AvatarFallback>{initial(p)}</AvatarFallback></Avatar>
           <div class="flex min-w-0 flex-1 flex-col gap-1.5">
             {p.creator && <Badge variant="creator" class="self-start">Creator of the family tree</Badge>}
-            <h1 class={`page-title text-(length:--step-4) leading-[1.08] ${p.unnamed ? "italic" : ""}`}>{name}</h1>
+            <h1 class={`page-title text-(length:--step-4) leading-[1.08] ${p.unnamed ? "italic" : ""}`}>{name}<TamilName ta={p.ta} class="mt-(--space-3xs) block text-(length:--step-2) leading-tight font-semibold text-lead" /></h1>
             {kin && <p data-slot="relation" class={kinClass} data-for-viewer="">{kin}</p>}
             {kinTo.map((k) => <p data-slot="relation" class={kinClass} data-for-viewer={k.viewer} hidden>{k.words}</p>)}
             <div class="flex flex-wrap items-center gap-1.5 text-(length:--step--1) text-muted">

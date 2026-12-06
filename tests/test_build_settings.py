@@ -16,11 +16,9 @@ import shutil
 import subprocess
 import sys
 import tempfile
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from html import unescape
-from html.parser import HTMLParser
 from pathlib import Path
-from typing import override
 
 import pytest
 
@@ -362,9 +360,6 @@ def test_only_the_public_privacy_pages_say_the_site_shows_no_family(
 
 
 TAMIL = re.compile(r"[஀-௿]")
-VOID = frozenset(
-    {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "wbr"}
-)
 PLACES = [("Tamil Nadu", "தமிழ்நாடு"), ("Salem district", "சேலம் மாவட்டம்")]
 # The SHA-256 of each place name, in English and in Tamil, that the public site must not
 # carry: it names only Salem district, Tamil Nadu. Digests, so this public file does not
@@ -378,42 +373,6 @@ UNNAMED_PLACES = frozenset(
     }
 )
 WORD = re.compile(r"[\w஀-௿]+")
-
-
-class LangCheck(HTMLParser):
-    """Every Tamil character, in text or in an attribute, and the language it sits under."""
-
-    def __init__(self) -> None:
-        super().__init__()
-        self.stack: list[tuple[str, str | None]] = []
-        self.outside: list[str] = []
-        self.in_head_text = False
-
-    def lang(self) -> str | None:
-        return next((lang for _, lang in reversed(self.stack) if lang is not None), None)
-
-    @override
-    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
-        own = dict(attrs).get("lang")
-        lang = own if own is not None else self.lang()
-        for name, value in attrs:
-            if value and TAMIL.search(value) and (lang != "ta" or tag in {"meta", "title"}):
-                self.outside.append(f"<{tag} {name}>: {value[:30]}")
-        if tag not in VOID:
-            self.stack.append((tag, own))
-        self.in_head_text = tag == "title"
-
-    @override
-    def handle_endtag(self, tag: str) -> None:
-        while self.stack:
-            if self.stack.pop()[0] == tag:
-                break
-        self.in_head_text = False
-
-    @override
-    def handle_data(self, data: str) -> None:
-        if TAMIL.search(data) and (self.lang() != "ta" or self.in_head_text):
-            self.outside.append(data.strip()[:30])
 
 
 def test_neither_build_has_a_tamil_page_or_a_language_switch(public: Path, family: Path) -> None:
@@ -436,13 +395,13 @@ def test_the_old_tamil_addresses_redirect(public: Path, family: Path) -> None:
         assert "/ta/privacy /privacy 301" in lines
 
 
-def test_every_tamil_word_is_inside_lang_ta(public: Path) -> None:
+def test_every_tamil_word_is_inside_lang_ta(
+    public: Path, tamil_outside: Callable[[str], list[str]]
+) -> None:
     """WCAG 3.1.2: a screen reader reads a Tamil name in Tamil; no Tamil in a title or meta."""
     found_tamil = False
     for name, page in pages(public).items():
-        check = LangCheck()
-        check.feed(page)
-        assert check.outside == [], name
+        assert tamil_outside(page) == [], name
         found_tamil = found_tamil or bool(TAMIL.search(page))
     assert found_tamil, "the names and places are no longer shown in Tamil"
 
