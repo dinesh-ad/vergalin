@@ -277,6 +277,9 @@ tree, and `tests/test_accessibility.py` (marker `browser`) proves each rule fail
   `::test_a_chrome_that_does_not_start_fails_in_one_line_with_the_update_step`).
 - Ruff flags `@contextmanager` on a function annotated `-> Iterator` (UP052, the one preview rule turned on), which
   the pinned mypy's bundled stubs miss (`test_ruff_settings.py`, every test).
+- OSV-Scanner scans `uv.lock` and both `pnpm-lock.yaml` files read-only, with the scanner image pinned by digest and no
+  SARIF upload: in `ci.yml` on a pull request only when it changes a lockfile or an OSV workflow, and on every push to
+  `main`, with Gate summary needing it, and every week (`test_osv_scanner_workflow.py`, every test).
 - After every deploy, every built page on the live site answers 200 without following a redirect, holds exactly the
   built bytes and no script, and carries the seven headers with the expected policy; an unknown address answers 404;
   a finding names the page and the header (`test_check_live_site.py`, every test). The check tries 10 times, 30

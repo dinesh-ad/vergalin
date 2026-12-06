@@ -54,7 +54,10 @@ push, because CI has no lists ([why](docs/decisions/2026-11-28-family-names-only
 CI runs on every pull request; its Accessibility job, behind `Gate summary`, runs the checks of the Accessibility section
 below. The checks to pass are `Gate summary`, `Secret scan / Full history`, `Local links`,
 `dependency-age` and `Analyze (actions)`. The commit policy, inside `Repository checks`, reads the repository variable
-`ALLOWED_COMMIT_IDENTITIES`.
+`ALLOWED_COMMIT_IDENTITIES`. `Gate summary` includes `OSV-Scanner`: known vulnerabilities in `uv.lock` and both
+`pnpm-lock.yaml` files, scanned on a pull request only when it changes a lockfile or an OSV workflow and on every push
+to `main`, with the scanner image pinned by digest, read-only and no SARIF upload. `OSV-Scanner weekly` scans them
+every Monday, which is what finds advisories published later.
 
 A merge to main builds `site/` and deploys `site/dist/` through the Deploy workflow and the protected `production` environment; nothing is
 deployed by hand. Every deployed file carries build provenance and an SBOM attestation. To check a live file, with gh
