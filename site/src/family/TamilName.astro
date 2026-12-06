@@ -3,13 +3,15 @@
 // (docs/decisions/2026-12-05-an-english-site-with-tamil-names.md): inside lang="ta", so a screen reader reads it in
 // Tamil (WCAG 3.1.2), and after a space, so a link or heading reads the English first. With no Tamil name it writes
 // nothing, not even the space. A Tamil word is wider than its English, so a long one may wrap rather than be cut off
-// at 320 px (WCAG 1.4.10).
+// at 320 px (WCAG 1.4.10). Under a card or chip name it is one small, muted size everywhere, with the extra line height
+// a tall script needs (the owner, 2026-12-06); the person page's heading passes its own.
 interface Props {
   ta: string | null;
-  class: string;
+  class?: string;
 }
 
-const { ta, class: className } = Astro.props;
+const UNDER = "mt-1 block text-(length:--step--1) leading-relaxed font-normal not-italic text-lead";
+const { ta, class: className = UNDER } = Astro.props;
 ---
 
 {ta && <>{" "}<span lang="ta" class={`min-w-0 max-w-full wrap-break-word ${className}`}>{ta}</span></>}

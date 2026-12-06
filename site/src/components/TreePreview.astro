@@ -40,11 +40,10 @@ const edge = (person: Person) =>
               {person.photo && <img {...person.photo} class="size-full object-cover" />}
               {!person.photo && <span class={`font-heading font-semibold ${letter}`} lang={lang} aria-hidden="true">{person.initial}</span>}
             </div>
-            {/* The longest names are 6.73 (English) and 8.94 (Tamil) times the font size wide: sized to the card, they fit. */}
-            <p class="font-heading text-[clamp(12px,14.4cqi,18px)] font-semibold [&:lang(ta)]:text-[clamp(12px,10.8cqi,18px)]" lang={lang}>
+            <p class="font-heading text-(length:--step-1) leading-tight font-semibold" lang={lang}>
               {person.name}
               {/* After a space, so the card reads the English first; inside lang="ta" (WCAG 3.1.2). */}
-              {person.ta && <>{" "}<span lang="ta" class="mt-1 block text-(length:--step--1) text-lead">{person.ta}</span></>}
+              {person.ta && <>{" "}<span lang="ta" class="mt-1 block text-(length:--step--1) leading-relaxed font-normal text-lead">{person.ta}</span></>}
             </p>
             <span class="sr-only" lang={lang}>{person.genderWord}</span>
             {/* தெரியவில்லை is 8.37 times the font size wide: at 11.5 % of the card it fits. */}

@@ -26,8 +26,9 @@ const first = (p: Person) => (p.name ?? "").charAt(0).toUpperCase();
 const letters = [...new Set(named.map(first))];
 const chip =
   "inline-flex items-center gap-2 rounded-full border border-tree-edge bg-card min-h-11 py-1 ps-1 pe-3.5 text-(length:--step--1) text-ink no-underline shadow-(--shadow-paper) sm:min-h-10 hover:border-tree-gold hover:bg-tag-soft";
-// A Tamil name sits under the English in a chip, one step smaller and muted; in the A to Z list, after it.
-const tamilChip = "block text-(length:--step--2) text-lead";
+// A name in a chip or the A to Z list is in the heading font, larger than the chip's other words, with any Tamil name
+// small under it (the owner, 2026-12-06).
+const chipName = "min-w-0 font-heading text-(length:--step-0) leading-tight wrap-anywhere";
 const heading = "mb-(--space-xs) flex items-center gap-2 text-(length:--step--2) font-semibold tracking-widest text-muted uppercase";
 const button = "inline-flex min-h-10 items-center rounded-full px-4 py-2 text-(length:--step--1) font-semibold no-underline";
 ---
@@ -58,7 +59,7 @@ const button = "inline-flex min-h-10 items-center rounded-full px-4 py-2 text-(l
                     <li data-member={m.id} class="grid gap-1">
                       <a href={`/people/${m.id}`} class={chip}>
                         <Avatar tone={tone(person(m.id))} size="sm"><AvatarFallback>{initial(person(m.id))}</AvatarFallback></Avatar>
-                        <span class={person(m.id).unnamed ? "italic" : ""}>{label(person(m.id))}<TamilName ta={person(m.id).ta} class={tamilChip} /></span>
+                        <span class={`${chipName} ${person(m.id).unnamed ? "italic" : ""}`}>{label(person(m.id))}<TamilName ta={person(m.id).ta} /></span>
                         <span class="sr-only">{genderWords[genderOf(person(m.id))]}</span>
                         <You id={m.id} />
                       </a>
@@ -66,7 +67,7 @@ const button = "inline-flex min-h-10 items-center rounded-full px-4 py-2 text-(l
                         <ul class="ms-5"><li data-joined={j}>
                           <a href={`/people/${j}`} class={`${chip} border-dashed bg-card/60 text-(length:--step--1)`}>
                             <Avatar tone={tone(person(j))} size="sm"><AvatarFallback>{initial(person(j))}</AvatarFallback></Avatar>
-                            <span class={person(j).unnamed ? "italic" : ""}>{label(person(j))}<TamilName ta={person(j).ta} class={tamilChip} /></span>
+                            <span class={`${chipName} ${person(j).unnamed ? "italic" : ""}`}>{label(person(j))}<TamilName ta={person(j).ta} /></span>
                             <span class="sr-only">{genderWords[genderOf(person(j))]}</span>
                             <You id={j} />
                             <span class="rounded-full bg-sand/70 px-1.5 text-(length:--step--2) font-semibold text-lead">joined</span>
@@ -90,7 +91,7 @@ const button = "inline-flex min-h-10 items-center rounded-full px-4 py-2 text-(l
               <h3 class="mb-(--space-2xs) border-b border-tree-edge pb-1 font-heading text-(length:--step-2) font-semibold text-tree-tag">{l}</h3>
               <ul class="grid gap-1.5">
                 {named.filter((p) => first(p) === l).map((p) => (
-                  <li><a href={`/people/${p.id}`} class="inline-flex min-h-6 items-center text-(length:--step-0) text-ink no-underline hover:underline">{p.name}<TamilName ta={p.ta} class="ms-1.5 text-(length:--step--1) text-lead" /></a> <span class="text-(length:--step--1) text-muted">{p.years}</span> <You id={p.id} /></li>
+                  <li><a href={`/people/${p.id}`} class={`inline-flex min-h-6 max-w-full font-heading wrap-anywhere text-(length:--step-1) leading-tight text-ink no-underline hover:underline ${p.ta ? "flex-col items-start justify-center" : "items-center"}`}>{p.name}<TamilName ta={p.ta} /></a> <span class="text-(length:--step--1) text-muted">{p.years}</span> <You id={p.id} /></li>
                 ))}
               </ul>
             </div>
