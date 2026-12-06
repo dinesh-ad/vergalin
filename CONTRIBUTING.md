@@ -17,7 +17,7 @@ From the repository root, unless the command starts with `cd deploy` or `cd site
 | Run the hooks as CI does | `SKIP=gitleaks uv run --locked pre-commit run --all-files --hook-stage manual` |
 | Run the tests | `uv run --locked pytest` |
 | Run one test | `uv run --locked pytest tests/test_check_headers.py::test_the_real_file_passes` |
-| Lint, format and types | `uv run --locked ruff check`, `uv run --locked ruff format --check`, `uv run --locked mypy` |
+| Lint, format and types | `uv run --locked ruff check`, `uv run --locked ruff format --check`, `uv run --locked mypy` (ruff also runs one preview rule, UP052: a `@contextmanager` function returns `Generator`, not `Iterator`; the pinned mypy's stubs miss it) |
 | Check the headers | `uv run --locked python -B scripts/check-headers.py` |
 | Check the staged files for a full birth date | `uv run --locked python -B scripts/check-birth-dates.py files` |
 | Check the staged files for family names | `uv run --locked python -B scripts/check-family-names.py files` |
