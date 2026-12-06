@@ -108,10 +108,9 @@ enable_error_code = [
 module = ["fontTools", "fontTools.*"]
 follow_untyped_imports = true
 
-# Pyrefly, the type checker the maintainer's editor runs, read by the editor and by `uv run --locked pyrefly check`
-# alike. This is Pyrefly's own translation of [tool.mypy] above (`pyrefly init --migrate-from mypy --print-config`,
-# which its docs call "preserve the checks you have today"), plus the search path below; without a [tool.pyrefly]
-# table the editor made the same translation implicitly, so CI now checks what the editor shows.
+# Pyrefly, a second type checker: it reports an implicit Any (an empty container, a lambda, a return) that mypy
+# does not. This table is Pyrefly's own translation of [tool.mypy] (`pyrefly init --migrate-from mypy`), so both
+# check the same rules, and an editor running Pyrefly reads the same table.
 [tool.pyrefly]
 project-includes = ["scripts", "tests"]  # mypy's files
 search-path = ["scripts"]                # the tests and scripts import privacy_patterns, as pytest's pythonpath says
@@ -122,8 +121,7 @@ infer-return-types = "never"             # a function's return type is what it d
 # fontTools ships no type marker: read its code (the mypy override above), and treat every other untyped import as Any.
 replace-untyped-imports-with-any = ["!fonttools", "!fonttools.*", "*"]
 
-# mypy strict's checks, by Pyrefly's names. implicit-any covers an empty container, a lambda or a return whose type
-# is unknown, which mypy does not report and the editor does.
+# mypy strict's checks, by Pyrefly's names; implicit-any is the one with no mypy equivalent.
 [tool.pyrefly.errors]
 bad-override-mutable-attribute = "error"
 deprecated = "error"

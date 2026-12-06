@@ -32,7 +32,7 @@ def test_both_scans_may_only_read_the_repository() -> None:
 
 
 def test_both_scans_run_the_scanner_image_by_digest() -> None:
-    """§7B.4 applied to a docker:// step (decided 2026-12-06): a tag can move."""
+    """§7B.4: a container image is pinned by sha256 digest, since a tag can move."""
     for text in (CI, WEEKLY):
         assert re.search(
             r"uses: docker://ghcr\.io/google/osv-scanner-action@sha256:[0-9a-f]{64} ",
@@ -41,8 +41,8 @@ def test_both_scans_run_the_scanner_image_by_digest() -> None:
 
 
 def test_a_pull_request_is_scanned_when_it_changes_a_lockfile_or_an_osv_workflow() -> None:
-    """Decided 2026-12-06: a lockfile change is scanned, so is the pull request that changes the
-    scan itself, and an unrelated pull request is not blocked by a new advisory."""
+    """CONTRIBUTING.md, OSV-Scanner: a pull request is scanned only when it changes a lockfile or
+    an OSV workflow."""
     pattern = re.search(r"grep -qE '([^']+)'", job(CI, "osv-scanner"))
     assert pattern is not None
     for path in (

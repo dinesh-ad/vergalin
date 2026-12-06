@@ -141,9 +141,8 @@ repos:
         files: (\.py|pyproject\.toml)$
         pass_filenames: false
         stages: [pre-commit]
-      # The type checker the maintainer's editor runs, with the settings in pyproject.toml's [tool.pyrefly].
       - id: pyrefly
-        name: Pyrefly, as the editor checks types
+        name: Pyrefly
         language: unsupported
         entry: uv run --locked pyrefly check
         files: (\.py|pyproject\.toml)$
