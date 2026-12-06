@@ -95,7 +95,7 @@ class Page(HTMLParser):
 
 def problems(built: Path) -> list[str]:
     """Return every rule the built folder breaks, one line each."""
-    found = []
+    found: list[str] = []
     family = (built / SIGN_OUT_PAGE).is_file()
     for path in sorted(p for p in built.rglob("*") if p.is_file()):
         name = path.relative_to(built)

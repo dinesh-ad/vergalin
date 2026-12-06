@@ -293,7 +293,7 @@ def test_a_skip_link_whose_target_is_outside_main_fails(tmp_path: Path) -> None:
 # creator, u1 is unnamed, x1 and x2 are former partners (x1 has no page, as one without consent),
 # and l1 and l2 are living. In file order the first of each kind with a page is d1 (deceased), c1
 # (creator), l1 (living), u1 (unnamed) and x2 (former partner); d2 and l2 are not opened.
-TREE = {
+TREE: dict[str, object] = {
     "version": 1,
     "families": [
         {

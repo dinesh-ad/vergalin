@@ -535,7 +535,7 @@ SHARED = {
         "407dcef8bdf7260ac02c2f620a2ad157ce43eb53cb1d8c7395a55009dd252f94"
     ),
     "scripts/check-birth-dates.py": (
-        "088c875093993c60aab4f80c39328b3bed6984b8e60ec24b223fed0ad2281537"
+        "fba92c656773733680f6c153b27971d0789ccc9bdc1580c6bd7bd1d76a8f703b"
     ),
 }
 

@@ -131,7 +131,7 @@ def check_files() -> list[tuple[str, str]]:
     files = list(staged_files())
     settings = tomllib.loads(dict(files).get("pyproject.toml", b"").decode("utf-8"))
     not_ours = settings.get("tool", {}).get("birth-dates", {}).get("not-ours", [])
-    found = []
+    found: list[tuple[str, str]] = []
     for path, data in files:
         found += [("a path", rule) for rule in rules(path)]
         if b"\0" not in data:
@@ -152,7 +152,7 @@ def check_pull_request() -> list[tuple[str, str]]:
     """Return what of a pull request holds a refused date; Dependabot's own text is not ours."""
     base, head = os.environ["BASE_SHA"], os.environ["HEAD_SHA"]
     bot = os.environ.get("PR_AUTHOR") == DEPENDABOT_LOGIN
-    found = []
+    found: list[tuple[str, str]] = []
     log = run_git("log", "--format=%H%x1f%ae%x1f%B%x1e", f"{base}..{head}")
     for record in log.decode("utf-8", errors="replace").split("\x1e"):
         if not record.strip():
