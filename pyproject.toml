@@ -14,6 +14,7 @@ dev = [
     "fonttools==4.68.0",
     "mypy==2.4.1",
     "pre-commit==4.7.0",
+    "pyrefly==1.5.0",
     "pytest==9.2.0",
     "reuse==6.3.0",
     "ruff==0.17.6",
@@ -106,6 +107,35 @@ enable_error_code = [
 [[tool.mypy.overrides]]
 module = ["fontTools", "fontTools.*"]
 follow_untyped_imports = true
+
+# Pyrefly, the type checker the maintainer's editor runs, read by the editor and by `uv run --locked pyrefly check`
+# alike. This is Pyrefly's own translation of [tool.mypy] above (`pyrefly init --migrate-from mypy --print-config`,
+# which its docs call "preserve the checks you have today"), plus the search path below; without a [tool.pyrefly]
+# table the editor made the same translation implicitly, so CI now checks what the editor shows.
+[tool.pyrefly]
+project-includes = ["scripts", "tests"]  # mypy's files
+search-path = ["scripts"]                # the tests and scripts import privacy_patterns, as pytest's pythonpath says
+python-version = "3.14"                  # the feature release of .python-version, as for mypy
+preset = "legacy"                        # the base Pyrefly suggests for a mypy codebase; the settings below tighten it
+check-unannotated-defs = true            # mypy strict's check_untyped_defs
+infer-return-types = "never"             # a function's return type is what it declares, as in mypy
+# fontTools ships no type marker: read its code (the mypy override above), and treat every other untyped import as Any.
+replace-untyped-imports-with-any = ["!fonttools", "!fonttools.*", "*"]
+
+# mypy strict's checks, by Pyrefly's names. implicit-any covers an empty container, a lambda or a return whose type
+# is unknown, which mypy does not report and the editor does.
+[tool.pyrefly.errors]
+bad-override-mutable-attribute = "error"
+deprecated = "error"
+implicit-any = "error"
+implicit-any-parameter = "error"
+method-assign = "error"
+no-any-return = "error"
+redundant-cast = "warn"
+redundant-condition = "error"
+unannotated-return = "error"
+unbound-name = "error"
+unused-coroutine = "error"
 
 [tool.pytest]
 testpaths = ["tests"]

@@ -84,6 +84,8 @@ jobs:
         run: uv run --locked ruff check
       - name: Types
         run: uv run --locked mypy
+      - name: Types, as the editor's Pyrefly checks them
+        run: uv run --locked pyrefly check
       - name: Tests
         run: uv run --locked pytest
 
