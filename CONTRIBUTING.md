@@ -84,7 +84,8 @@ done
 | `site/` | The site: Astro pages, components and styles in `src/`, `_headers` and the fonts in `public/`, built into `site/dist/` |
 | `site/public/logo.svg`, `site/public/logo-on-dark.svg`, `site/src/assets/icon.svg` | The maintainer's logo, traced from the family's own artwork: for light grounds, for dark grounds, and the browser tab; the favicon and the Apple touch icon are drawn from them at build time |
 | `site/src/lib/tree.ts` | Family mode's home preview of the tree, read from the tree file `TREE_DATA` names (see Family tree data) |
-| `site/src/assets/mettur-dam-at-dawn.webp` | A picture of the Mettur Dam supplied by the owner, 2400 px wide with no metadata: the home page's place banner |
+| `site/src/assets/mettur-dam-at-dawn.webp`, `site/src/assets/mettur-dam-gates-open.webp` | Two pictures of the Mettur Dam supplied by the owner, 1935 px wide with no metadata: the home page's place banner, and the dam with its gates open under the district highlights |
+| `site/src/assets/highlight-*.webp` | The district highlights' small photos from Wikimedia Commons, 320 px square with no metadata; each one's author and licence are in `REUSE.toml` and credited on the page |
 | `site/scripts/readme-images.mjs`, `docs/images/` | Remakes the README's pictures from the built site; the pictures |
 | `site/scripts/serve-dist.mjs` | Serves a built folder as the host does, with its `/*` headers; the pictures and the accessibility checks use it |
 | `site/scripts/accessibility.mjs`, `tests/test_accessibility.py` | The accessibility checks of every built page, and their tests (see Accessibility) |
@@ -249,13 +250,16 @@ average 57% of WCAG issues" (its README).
   and CI refuse a full date within 40 characters of a birth word, English or Tamil; a full date
   with a year before 2025 is refused anywhere, birth word or not; a later date elsewhere, such as a decision's, is fine.
   Only a citation may hold an earlier one in a file: its line ends with `allowed-date:` and why (as an HTML comment in
-  Markdown), and the reviewer reads each; no marker works in a commit message or a pull request. Lockfiles and font
-  licences, which are not ours to change, are listed in `pyproject.toml` (`tool.birth-dates`).
-  `scripts/check-birth-dates.py` and `scripts/privacy_patterns.py` are shared, byte for byte, with the
+  Markdown), and the reviewer reads each; no marker works in a commit message or a pull request. Lockfiles and licence
+  texts (font licences and `LICENSES/`), which are not ours to change, are listed in `pyproject.toml`
+  (`tool.birth-dates`). `scripts/check-birth-dates.py` and `scripts/privacy_patterns.py` are shared, byte for byte, with the
   checks of the family's own data: change them there in the same step, and their sha256 in
   `tests/test_check_birth_dates.py`.
 - Never add a photo before stripping it with the command above: location, camera and author data must not be
   published.
+- Never add a photo the owner did not supply unless it is from Wikimedia Commons under a licence that allows reuse,
+  shows no identifiable person, and is credited on the page and in `REUSE.toml`
+  ([docs/decisions/2026-12-07-licensed-photos-from-wikimedia-commons.md](docs/decisions/2026-12-07-licensed-photos-from-wikimedia-commons.md)).
 - Never edit `.github/scripts/` or `scripts/check-suppressions.sh` by hand: copy the file again from its source and
   update its line in `tests/test_vendored.py`.
 - Never run pnpm other than as `corepack pnpm` in `deploy/` or `site/`, and never `npx`.

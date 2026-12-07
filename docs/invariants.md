@@ -210,11 +210,11 @@ The design, its sources and its numbers: [docs/decisions/2026-12-01-space-glass-
 - A full date with a four-figure year before 2025 is refused in all of these, birth word or not; a two-figure year only
   near a birth word (`::test_a_full_date_before_2025_needs_no_birth_word`, `::test_the_last_refused_year_is_2024`,
   `::test_a_two_figure_year_needs_a_birth_word`). It passes only as a listed made-up example under `tests/`, on a file's
-  line that ends with `allowed-date:` and why, or in a lockfile or font licence that `pyproject.toml` lists; never near a
+  line that ends with `allowed-date:` and why, or in a lockfile or licence text that `pyproject.toml` lists; never near a
   birth word, in a path, a commit message or a pull request (`::test_the_made_up_dates_pass_this_rule_under_tests_only`,
   `::test_a_marked_citation_passes`, `::test_a_marker_needs_its_name_and_a_reason`,
   `::test_a_marker_ends_the_dates_own_line`, `::test_a_marker_never_allows_a_date_near_a_birth_word`,
-  `::test_a_listed_file_passes_this_rule_and_only_it`, `::test_the_list_names_only_lockfiles_and_font_licences`,
+  `::test_a_listed_file_passes_this_rule_and_only_it`, `::test_the_list_names_only_lockfiles_and_licence_texts`,
   `::test_a_message_is_checked_and_holds_no_marker`, `::test_a_pull_request_is_checked_and_holds_no_marker`).
 - The check and the pattern are the same files wherever they are used (`::test_a_shared_file_matches_its_recorded_sha256`).
 - In the made-up trees a year is four figures, or null for someone who has died; a person who has died carries

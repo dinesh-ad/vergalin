@@ -80,6 +80,8 @@ docstring-code-format = true
 # Generated or verbatim text: its dates before 2025 are not ours (scripts/check-birth-dates.py).
 [tool.birth-dates]
 not-ours = [
+    "LICENSES/CC-BY-SA-3.0.txt",
+    "LICENSES/CC0-1.0.txt",
     "LICENSES/OFL-1.1.txt",
     "deploy/pnpm-lock.yaml",
     "site/pnpm-lock.yaml",
