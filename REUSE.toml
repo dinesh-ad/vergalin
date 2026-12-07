@@ -24,6 +24,31 @@ path = "docs/images/**"
 SPDX-FileCopyrightText = "2026 Dinesh Allimuthu"
 SPDX-License-Identifier = "LicenseRef-AllRightsReserved"
 
+# The home page's small photos of Salem district, from Wikimedia Commons, each cropped square and resized to 320 px
+# (credited on the page as each licence asks). Mangoes: commons.wikimedia.org/wiki/File:Malgova_mango.jpg.
+[[annotations]]
+path = "site/src/assets/highlight-mangoes.webp"
+SPDX-FileCopyrightText = "2021 Swethasakthivel"
+SPDX-License-Identifier = "CC0-1.0"
+
+# The Salem Steel Plant's gate: commons.wikimedia.org/wiki/File:A_photo_of_Salem_Steel_Plant_entrance.JPG.
+[[annotations]]
+path = "site/src/assets/highlight-steel-plant.webp"
+SPDX-FileCopyrightText = "2012 Thamizhpparithi Maari"
+SPDX-License-Identifier = "CC-BY-SA-3.0"
+
+# Cassava: commons.wikimedia.org/wiki/File:Cassava.jpg.
+[[annotations]]
+path = "site/src/assets/highlight-cassava.webp"
+SPDX-FileCopyrightText = "2013 Thamizhpparithi Maari"
+SPDX-License-Identifier = "CC-BY-SA-3.0"
+
+# Yercaud from Lady's Seat: commons.wikimedia.org/wiki/File:Yercaud_view_from_ladys_seat.JPG.
+[[annotations]]
+path = "site/src/assets/highlight-yercaud.webp"
+SPDX-FileCopyrightText = "2006 Tamal Das"
+SPDX-License-Identifier = "CC-BY-SA-2.5"
+
 # The new site's font subsets and their licences, made by scripts/make-fonts.py from each release.
 [[annotations]]
 path = ["site/public/fonts/vergalin-heading-*", "site/public/fonts/lora-*"]

@@ -5,7 +5,12 @@ import { SITE_MODE } from "astro:env/server";
 import HomeTree from "@home-tree";
 import ViewerWelcome from "@viewer-welcome";
 import { Picture } from "astro:assets";
+import cassava from "../assets/highlight-cassava.webp";
+import mangoes from "../assets/highlight-mangoes.webp";
+import steelPlant from "../assets/highlight-steel-plant.webp";
+import yercaud from "../assets/highlight-yercaud.webp";
 import metturDam from "../assets/mettur-dam-at-dawn.webp";
+import metturDamGatesOpen from "../assets/mettur-dam-gates-open.webp";
 import { home } from "../content/home";
 import { type Lang, layout, url } from "../i18n";
 import Page from "../layouts/Page.astro";
@@ -18,6 +23,8 @@ const { lang } = Astro.props;
 const s = home[lang];
 // The family tree: family mode's own page; on the public site, the invitation below the story.
 const family = SITE_MODE === "family";
+// The district highlights' small photos, by the name home.ts gives each.
+const photos = { mangoes, steelPlant, cassava, yercaud };
 ---
 
 <Page lang={lang} page="/" title={s.title} description={s.description}>
@@ -117,6 +124,71 @@ const family = SITE_MODE === "family";
       />
       <figcaption class="mt-(--space-2xs) text-(length:--step--1) text-muted">{s.damCaption}</figcaption>
     </figure>
+  </section>
+
+  <!-- What the district is known for: one line each, four with a small photo, and the dam with its picture below. -->
+  <section id="district" class="mx-auto max-w-6xl px-(--space-s-m) pb-(--space-section)" aria-labelledby="district-heading">
+    <p class="eyebrow text-kaveri">{s.districtEyebrow}</p>
+    <h2 id="district-heading" class="mt-(--space-s) text-(length:--step-4) wrap-break-word">{s.districtHeading}</h2>
+    <ul class="mt-(--space-l) grid gap-(--space-m) md:grid-cols-2">
+      {s.highlights.map((item) => (
+        <li class={item.photo ? "grid grid-cols-[5rem_minmax(0,1fr)] items-start gap-(--space-s) md:grid-cols-[6rem_minmax(0,1fr)]" : "md:col-span-2"}>
+          {item.photo && (
+            <Picture
+              src={photos[item.photo]}
+              widths={[160, 320]}
+              sizes="(min-width: 768px) 96px, 80px"
+              formats={["webp"]}
+              fallbackFormat="webp"
+              loading="lazy"
+              decoding="async"
+              alt={item.alt}
+              class="aspect-square h-auto w-full rounded-xl"
+            />
+          )}
+          <div class="min-w-0">
+            <h3 class="text-(length:--step-1)">{item.name}</h3>
+            <p class="measure mt-(--space-3xs) text-(length:--step-0) leading-relaxed text-muted">{item.text}</p>
+          </div>
+        </li>
+      ))}
+    </ul>
+    <!-- The dam with its gates open; WebP only, in five widths, lazy. -->
+    <figure class="mt-(--space-m)">
+      <Picture
+        src={metturDamGatesOpen}
+        widths={[640, 960, 1280, 1600, 1935]}
+        sizes="(min-width: 1200px) 1120px, 94vw"
+        formats={["webp"]}
+        fallbackFormat="webp"
+        loading="lazy"
+        decoding="async"
+        alt={s.damGatesAlt}
+        class="h-auto w-full rounded-2xl"
+      />
+      <figcaption class="mt-(--space-2xs) text-(length:--step--1) text-muted">{s.damGatesCaption}</figcaption>
+    </figure>
+    <p class="mt-(--space-m) text-(length:--step--1) text-muted">
+      {s.sourcesLabel}{" "}
+      {s.sources.map((source, i) => (
+        <Fragment>
+          {i > 0 && "; "}
+          {source.links.length === 1 && source.links[0]?.name === source.site ? (
+            <a href={source.links[0].href}>{source.site}</a>
+          ) : (
+            <Fragment>{source.site} ({source.links.map((link, j) => <Fragment>{j > 0 && ", "}<a href={link.href}>{link.name}</a></Fragment>)})</Fragment>
+          )}
+        </Fragment>
+      ))}.
+    </p>
+    <p class="mt-(--space-2xs) text-(length:--step--1) text-muted">
+      {s.photosLabel}{" "}
+      {s.photos.map((photo, i) => (
+        <Fragment>
+          {i > 0 && "; "}<a href={photo.href}>{photo.name}</a>{photo.by && ` by ${photo.by}`}, <a href={photo.licenceHref}>{photo.licence}</a>
+        </Fragment>
+      ))}.
+    </p>
   </section>
 
   <HomeTree lang={lang} />

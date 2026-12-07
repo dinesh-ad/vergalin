@@ -491,14 +491,15 @@ def test_a_pull_request_is_checked_and_holds_no_marker(
     )
 
 
-def test_the_list_names_only_lockfiles_and_font_licences() -> None:
+def test_the_list_names_only_lockfiles_and_licence_texts() -> None:
     settings = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
     paths = settings["tool"]["birth-dates"]["not-ours"]
     assert paths == sorted(set(paths))
     for path in paths:
         assert (ROOT / path).is_file(), path
         lock = Path(path).name in {"uv.lock", "pnpm-lock.yaml"}
-        assert lock or "OFL" in path or path.startswith("site/public/fonts/"), path
+        licence = "OFL" in path or path.startswith(("site/public/fonts/", "LICENSES/"))
+        assert lock or licence, path
 
 
 # Every hook and the CI step run it
