@@ -18,9 +18,9 @@ RECORDED = {
     ".github/scripts/test_commit_policy.py": (
         "356f71d8ab48a07f0c8b2e37c024378507511fb192285143b249a816d586d1c9"
     ),
-    # Vercroft/engineering-practices at 1e0ca286817707f9d55d65e7fedb089a20d0b703, MIT (REUSE.toml).
+    # Vercroft/engineering-practices at 10f9cfebb23e4d020164d764b493353882750a43, MIT (REUSE.toml).
     "scripts/check-suppressions.sh": (
-        "a7856f9f7ebdf38ea133f93adaa535d1ddd9f11d0c53695f4791268eb627faf4"
+        "c48bd139199e9d45f0d3394d4bb49207d687ce87710543dd94f6be445c665add"
     ),
 }
 
