@@ -112,12 +112,14 @@ follow_untyped_imports = true
 
 # Pyrefly, a second type checker: it reports an implicit Any (an empty container, a lambda, a return) that mypy
 # does not. This table is Pyrefly's own translation of [tool.mypy] (`pyrefly init --migrate-from mypy`), so both
-# check the same rules, and an IDE running Pyrefly reads the same table.
+# check the same rules, plus two settings for the suppression rules (enabled-ignores and unused-ignore); an IDE
+# running Pyrefly reads the same table.
 [tool.pyrefly]
 project-includes = ["scripts", "tests"]  # mypy's files
 search-path = ["scripts"]                # the tests and scripts import privacy_patterns, as pytest's pythonpath says
 python-version = "3.14"                  # the feature release of .python-version, as for mypy
 preset = "legacy"                        # the base Pyrefly suggests for a mypy codebase; the settings below tighten it
+enabled-ignores = ["pyrefly"]            # only its own comments: a mypy ignore must not hide a Pyrefly finding
 check-unannotated-defs = true            # mypy strict's check_untyped_defs
 infer-return-types = "never"             # a function's return type is what it declares, as in mypy
 # fontTools ships no type marker: read its code (the mypy override above), and treat every other untyped import as Any.
@@ -136,6 +138,7 @@ redundant-condition = "error"
 unannotated-return = "error"
 unbound-name = "error"
 unused-coroutine = "error"
+unused-ignore = "error"  # a stale `# pyrefly: ignore` fails the check; the default severity is ignore
 
 [tool.pytest]
 testpaths = ["tests"]
