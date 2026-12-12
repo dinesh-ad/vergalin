@@ -1,0 +1,17 @@
+# Known advisories that site/pnpm-lock.yaml may hold for now (CONTRIBUTING.md, OSV-Scanner). OSV-Scanner applies this
+# file to the lockfile beside it only. Each entry stops applying on its effectiveUntil date, and the scan fails again.
+
+[[IgnoredVulns]]
+id = "GHSA-2xp8-p559-r942"
+effectiveUntil = 2027-01-11
+reason = "css-what reaches us only through svgo, which Astro loads only when its SVG optimizer is turned on; site/astro.config.mjs does not turn it on, so no selector is parsed. svgo 4.1.0, its latest release, requires css-what ^7; remove when svgo accepts 8.1.0."
+
+[[IgnoredVulns]]
+id = "GHSA-4x64-245j-54h4"
+effectiveUntil = 2027-01-11
+reason = "css-what reaches us only through svgo, which Astro loads only when its SVG optimizer is turned on; site/astro.config.mjs does not turn it on, so no selector is parsed. svgo 4.1.0, its latest release, requires css-what ^7; remove when svgo accepts 8.1.0."
+
+[[IgnoredVulns]]
+id = "GHSA-9j36-46c5-8qff"
+effectiveUntil = 2027-01-11
+reason = "css-what reaches us only through svgo, which Astro loads only when its SVG optimizer is turned on; site/astro.config.mjs does not turn it on, so no selector is parsed. svgo 4.1.0, its latest release, requires css-what ^7; remove when svgo accepts 8.1.0."
