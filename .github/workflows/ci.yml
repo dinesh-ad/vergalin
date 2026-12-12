@@ -218,9 +218,10 @@ jobs:
         run: corepack pnpm run accessibility .astro/family-dist --tree ../tests/fixtures/tree/family-mode.json
 
   # Known vulnerabilities in the locked dependencies (OSV-Scanner, tests/test_osv_scanner_workflow.py). A pull request
-  # is scanned only when it changes a lockfile or an OSV workflow, since the scan fails on every known advisory, not only
-  # on new ones; a push to main scans everything, and osv-scanner-weekly.yml scans each week. Google's scanner image is
-  # pinned by digest, read-only, with no SARIF upload: a finding fails the job, and its log lists it.
+  # is scanned only when it changes a lockfile, its exceptions (osv-scanner.toml) or an OSV workflow, since the scan fails
+  # on every known advisory, not only on new ones; a push to main scans everything, and osv-scanner-weekly.yml scans each
+  # week. Google's scanner image is pinned by digest, read-only, with no SARIF upload: a finding fails the job, and its
+  # log lists it.
   osv-scanner:
     name: OSV-Scanner
     runs-on: ubuntu-latest
@@ -245,10 +246,10 @@ jobs:
           else
             changed=$(git diff --name-only HEAD^1 HEAD)
             lockfiles=false
-            if printf '%s\n' "$changed" | grep -qE '(^|/)(uv\.lock|pnpm-lock\.yaml|package-lock\.json)$|^\.github/workflows/(ci|osv-scanner-weekly)\.yml$'; then
+            if printf '%s\n' "$changed" | grep -qE '(^|/)(uv\.lock|pnpm-lock\.yaml|package-lock\.json|osv-scanner\.toml)$|^\.github/workflows/(ci|osv-scanner-weekly)\.yml$'; then
               lockfiles=true
             fi
-            echo "A lockfile or an OSV workflow changed: $lockfiles."
+            echo "A lockfile, its exceptions or an OSV workflow changed: $lockfiles."
           fi
           echo "lockfiles=$lockfiles" >> "$GITHUB_OUTPUT"
       - name: Known vulnerabilities in the locked dependencies

@@ -40,13 +40,14 @@ def test_both_scans_run_the_scanner_image_by_digest() -> None:
         )
 
 
-def test_a_pull_request_is_scanned_when_it_changes_a_lockfile_or_an_osv_workflow() -> None:
-    """CONTRIBUTING.md, OSV-Scanner: a pull request is scanned only when it changes a lockfile or
-    an OSV workflow."""
+def test_a_pull_request_changing_a_lockfile_its_exceptions_or_an_osv_workflow_is_scanned() -> None:
+    """CONTRIBUTING.md, OSV-Scanner: a pull request is scanned only when it changes a lockfile, its
+    exceptions (osv-scanner.toml) or an OSV workflow."""
     pattern = re.search(r"grep -qE '([^']+)'", job(CI, "osv-scanner"))
     assert pattern is not None
     for path in (
         "uv.lock",
+        "site/osv-scanner.toml",
         ".github/workflows/ci.yml",
         ".github/workflows/osv-scanner-weekly.yml",
     ):

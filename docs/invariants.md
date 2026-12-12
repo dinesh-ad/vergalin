@@ -278,8 +278,8 @@ tree, and `tests/test_accessibility.py` (marker `browser`) proves each rule fail
 - Ruff flags `@contextmanager` on a function annotated `-> Iterator` (UP052, the one preview rule turned on), which
   the pinned mypy's bundled stubs miss; ruff in CI fails on it.
 - Both OSV-Scanner jobs may only read the repository and run the scanner image by digest, and a pull request is
-  scanned when it changes a lockfile or an OSV workflow (`test_osv_scanner_workflow.py`, every test); the gate's
-  `needs` is `test_gate_summary.py`.
+  scanned when it changes a lockfile, its exceptions (`osv-scanner.toml`) or an OSV workflow
+  (`test_osv_scanner_workflow.py`, every test); the gate's `needs` is `test_gate_summary.py`.
 - After every deploy, every built page on the live site answers 200 without following a redirect, holds exactly the
   built bytes and no script, and carries the seven headers with the expected policy; an unknown address answers 404;
   a finding names the page and the header (`test_check_live_site.py`, every test). The check tries 10 times, 30
