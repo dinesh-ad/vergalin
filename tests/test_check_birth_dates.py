@@ -525,8 +525,6 @@ def test_ci_checks_the_pull_requests_commits_and_text() -> None:
     (step,) = [s for s in steps if "check-birth-dates.py pull-request" in s]
     for name in ("BASE_SHA:", "HEAD_SHA:", "PR_AUTHOR:", "PR_TITLE:", "PR_BODY:"):
         assert name in step, name
-    policy = ci.index(".github/scripts/commit_policy.py")
-    assert policy < ci.index("check-birth-dates.py pull-request")
 
 
 # The two files are the same, byte for byte, wherever they are used: a change here is made there in

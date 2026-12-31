@@ -3,7 +3,7 @@
 Three ways the gate could stop meaning anything each have a test: a job left out of its `needs`
 runs with nothing requiring it to pass, a verdict that accepts a failure lets every job fail behind
 a green check, and an `if:` on another job could skip that job on pull requests, which the gate
-counts as passed. A step's own `if:` (the commit policy step) is not a job condition.
+counts as passed. A step's own `if:` (the birth-date step) is not a job condition.
 
 There is no YAML library here, so ci.yml is read as text.
 """

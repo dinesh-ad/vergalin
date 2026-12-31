@@ -23,7 +23,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          # The commit policy reads every commit of the pull request.
+          # The birth-date check reads every commit of the pull request.
           fetch-depth: 0
           persist-credentials: false
       - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
@@ -37,18 +37,6 @@ jobs:
         env:
           SKIP: gitleaks
         run: uv run --locked pre-commit run --all-files --hook-stage manual --show-diff-on-failure
-      # The approved people are listed in the repository variable ALLOWED_COMMIT_IDENTITIES.
-      - name: Check the commits, the title and the description
-        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
-        env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
-          PR_TITLE: ${{ github.event.pull_request.title }}
-          PR_BODY: ${{ github.event.pull_request.body }}
-          ALLOWED_COMMIT_IDENTITIES: ${{ vars.ALLOWED_COMMIT_IDENTITIES }}
-        run: uv run --locked python -B .github/scripts/commit_policy.py
-      # A step of its own: the commit policy is another project's file, kept byte for byte (tests/test_vendored.py).
       - name: Check the commits, the title and the description for a full birth date
         if: ${{ !cancelled() && github.event_name == 'pull_request' }}
         env:

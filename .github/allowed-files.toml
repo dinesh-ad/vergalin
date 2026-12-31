@@ -1,0 +1,22 @@
+# Files that the shared check of files and credits (.github/workflows/files-and-credits.yml) does not know by itself.
+# REUSE names a licence's text after the licence, so these names are all capitals.
+
+[[allow]]
+path = "LICENSES/CC-BY-SA-2.5.txt"
+reason = "the licence of a photo on the home page"
+
+[[allow]]
+path = "LICENSES/CC-BY-SA-3.0.txt"
+reason = "the licence of two photos on the home page"
+
+[[allow]]
+path = "LICENSES/CC0-1.0.txt"
+reason = "the licence of a photo on the home page"
+
+[[allow]]
+path = "LICENSES/MIT.txt"
+reason = "the licence of the copied components and of the suppressions check"
+
+[[allow]]
+path = "LICENSES/OFL-1.1.txt"
+reason = "the licence of the fonts"
