@@ -15,6 +15,21 @@ This file starts with family mode's tree (2026-11-30); the older rules are in CO
   and the old tree addresses sent there by 301
   (`test_build_settings.py::test_the_public_site_shows_no_family`).
 
+## The public site's look (`site/src/river/`)
+
+The design and its reasons: [docs/decisions/2026-12-31-the-river-design.md](decisions/2026-12-31-the-river-design.md).
+
+- The family build holds no file of it, and the public build none of the family's look: the `@home`, `@page` and
+  `@icons` aliases choose, and `global.css` keeps Tailwind out of the folder.
+- Every pair of words and ground keeps 4.5:1 and every focus ring 3:1, in light and dark
+  (`test_colour_contrast.py::test_the_public_sites_text_keeps_aa`, `::test_the_public_sites_focus_keeps_three_to_one`).
+- Every size of letters still doubles by 500% zoom
+  (`test_type_scale.py::test_every_size_of_the_public_site_doubles_by_500_percent_zoom`).
+- Its fonts are the pinned ones and hold every character its words use (`test_site_fonts.py`).
+- On a phone the menu opens and closes by finger and keyboard, Escape gives its button the focus back, and each link
+  brings its section into sight; every link of the menu and the footer is 44 px high there, and a footer link at least
+  24 px on a computer (`site/scripts/menu.mjs`, in CI's Accessibility job).
+
 ## Family mode's stylesheet (`site/src/family/family.css`)
 
 - Every class on a family page is defined in that page's stylesheets
@@ -135,7 +150,9 @@ the couple sign: [docs/decisions/2026-12-05-the-infinity-sign-joins-two-partners
   Tamil names beside their English ones (`::test_every_tamil_word_is_inside_lang_ta`,
   `::test_the_place_names_are_in_both_scripts`).
 - The public site names only Salem district, Tamil Nadu, as where the family comes from, and the Mettur Dam: no
-  built file names another place in the district (`::test_the_public_build_names_only_salem_district`).
+  built file names another place in the district, with one exception by the maintainer's decision: the line beside the
+  peacock names one place more, as a place only, once on the home page and nowhere else, documents included
+  (`::test_the_public_build_names_only_salem_district`).
 - On the family site a person's Tamil name, where their record has one, shows after the English, inside `lang="ta"`,
   wherever the person is named in their own right: tree, couple and branch cards, the person page's heading, the
   Everyone list and the home preview. A person without one shows no empty element, and no family page has Tamil outside

@@ -1,15 +1,18 @@
 #!/usr/bin/env python3
-"""Make the site's four font subsets from their official sources, the same way every time.
+"""Make the site's font subsets from their official sources, the same way every time.
 
 Each download, and the source font inside a release zip, is checked against its sha256. The
 variable fonts are limited to weights 400 to 700; every font is subset to what it serves with every
-OpenType layout feature kept, and written as WOFF2 into site/public/fonts/. Lora, Source Sans 3
-and Cinzel have OFL Reserved Font Names, so their subsets are renamed "Vergalin Heading",
-"Vergalin Text" and "Vergalin Wordmark". tests/test_site_fonts.py pins the results, and
-site/src/styles/global.css asks for each file only for its unicodes.
+OpenType layout feature kept, and written as WOFF2 into the folder of the look that uses it: the
+family site's site/public/fonts/, or the public site's site/src/river/public/fonts/. Lora, Source
+Sans 3 and Cinzel have OFL Reserved Font Names, so their subsets are renamed "Vergalin Heading",
+"Vergalin Text" and "Vergalin Wordmark"; Arima, Mukta Malar and Tiro Tamil reserve none and keep
+theirs. tests/test_site_fonts.py pins the results, and each look's stylesheet asks for each file
+only for its unicodes.
 
 Usage: make-fonts.py <Lora zip> <Source Sans 3 VF zip> <Noto Serif Tamil zip> <Cinzel-Regular.ttf>
-(the download commands are in CONTRIBUTING.md)
+                     <Arima-Medium.ttf> <Mukta zip> <Indigo zip>
+(FONTS below names each download)
 """
 
 import hashlib
@@ -33,7 +36,17 @@ LATIN: Final = (
 TAMIL: Final = "U+0B80-0BFF,U+200C-200D"
 # The capitals of the wordmark VERGALIN, the only text set in Cinzel.
 WORDMARK: Final = "U+0041,U+0045,U+0047,U+0049,U+004C,U+004E,U+0052,U+0056"
-OUT: Final = Path(__file__).resolve().parents[1] / "site/public/fonts"
+# The letters of வேர்களின், the only word set in Tiro Tamil.
+TAMIL_NAME: Final = "U+0B95,U+0BA9,U+0BB0,U+0BB3,U+0BB5,U+0BBF,U+0BC7,U+0BCD"
+# The letters of the Tamil words the public site sets in its text font; tests/test_site_fonts.py
+# finds one that is missing.
+TAMIL_WORDS: Final = (
+    "U+0B95,U+0B9A,U+0B9F,U+0BA4,U+0BA8,U+0BA9,U+0BAE,U+0BB0,U+0BB2,U+0BB3,U+0BB4,U+0BB5,"
+    "U+0BBE,U+0BBF,U+0BC1,U+0BC7,U+0BCD"
+)
+SITE: Final = Path(__file__).resolve().parents[1] / "site"
+FAMILY: Final = SITE / "public/fonts"
+RIVER: Final = SITE / "src/river/public/fonts"
 OPTIONS: Final = ("--layout-features=*", "--name-IDs=*", "--flavor=woff2")
 
 
@@ -49,6 +62,7 @@ class Font(NamedTuple):
     variable: bool = (
         True  # a variable font is cut to weights 400 to 700; a static one is kept whole
     )
+    folder: Path = FAMILY
 
 
 FONTS: Final = (
@@ -84,6 +98,56 @@ FONTS: Final = (
         "vergalin-wordmark-2.000-caps.woff2",
         "Vergalin Wordmark",
         variable=False,
+    ),
+    Font(  # https://github.com/NDISCOVER/Arima-Font/blob/c5fd72960f129076fbf3759d6d777cedcbceb468/fonts/static/ttf/Arima-Medium.ttf
+        "3a87612bbd171255c013873ceff8ac5094cc3cebb45cc14e2030729f5c61325d",
+        None,
+        "3a87612bbd171255c013873ceff8ac5094cc3cebb45cc14e2030729f5c61325d",
+        LATIN,
+        "arima-1.100-500-latin.woff2",
+        None,
+        variable=False,
+        folder=RIVER,
+    ),
+    Font(  # https://github.com/EkType/Mukta/releases/tag/2.539
+        "9744cea78aac3229e9139fed92b615d58d69da41b616c63c0301e42583ccc3c4",
+        "MuktaMalar-Tamil/MuktaMalar-Regular.ttf",
+        "d18463d35d4bfe3fe80cd7a7cb10999fede367c69a440d0555b71c90645555e9",
+        f"{LATIN},{TAMIL_WORDS}",
+        "mukta-malar-2.538-400-latin-tamil.woff2",
+        None,
+        variable=False,
+        folder=RIVER,
+    ),
+    Font(  # https://github.com/EkType/Mukta/releases/tag/2.539
+        "9744cea78aac3229e9139fed92b615d58d69da41b616c63c0301e42583ccc3c4",
+        "MuktaMalar-Tamil/MuktaMalar-Medium.ttf",
+        "c93c0fd14bc05adb7454b0d2b10d85ba297dfb876623865198f5d458534edc43",
+        LATIN,
+        "mukta-malar-2.538-500-latin.woff2",
+        None,
+        variable=False,
+        folder=RIVER,
+    ),
+    Font(  # https://github.com/EkType/Mukta/releases/tag/2.539
+        "9744cea78aac3229e9139fed92b615d58d69da41b616c63c0301e42583ccc3c4",
+        "MuktaMalar-Tamil/MuktaMalar-SemiBold.ttf",
+        "f7cb03b23edd11ab767af3bf917d5b3facf2048188985910babc7f147db18cd1",
+        LATIN,
+        "mukta-malar-2.538-600-latin.woff2",
+        None,
+        variable=False,
+        folder=RIVER,
+    ),
+    Font(  # https://github.com/TiroTypeworks/Indigo/releases/tag/v1.65
+        "1420bb50a1ae8efdd133c75577b01b5876439c717e50861036e055e15c17e5f9",
+        "fonts/TiroTamil/TTF/TiroTamil-Regular.ttf",
+        "7353004b75a32efea0bf10b5eefc9d4adc4916116b1994e33417e8c911335828",
+        TAMIL_NAME,
+        "tiro-tamil-1.65-name.woff2",
+        None,
+        variable=False,
+        folder=RIVER,
     ),
 )
 
@@ -125,7 +189,7 @@ def make(font: Font, archive: Path) -> Path:
     cut.recalcTimestamp = False
     if font.new_name is not None:
         rename(cut, font.new_name)
-    target = OUT / font.output
+    target = font.folder / font.output
     target.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory() as work:
         staged = Path(work) / "cut.ttf"
@@ -137,12 +201,14 @@ def make(font: Font, archive: Path) -> Path:
 
 
 def main(argv: list[str]) -> int:
-    """Make the four subsets from the four downloads, in FONTS order."""
-    if len(argv) != len(FONTS):
+    """Make every subset from the downloads, given in the order FONTS first names each."""
+    downloads = list(dict.fromkeys(font.zip_sha256 for font in FONTS))
+    if len(argv) != len(downloads):
         print(__doc__, file=sys.stderr)
         return 2
-    for font, archive in zip(FONTS, argv, strict=True):
-        target = make(font, Path(archive))
+    given = dict(zip(downloads, argv, strict=True))
+    for font in FONTS:
+        target = make(font, Path(given[font.zip_sha256]))
         size = target.stat().st_size
         print(f"{target.name}: {size} bytes, sha256 {sha256(target.read_bytes())}")
     return 0

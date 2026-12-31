@@ -33,13 +33,14 @@ From the repository root, unless the command starts with `cd deploy` or `cd site
 | Preview the site without the host's headers | `cd site && corepack pnpm run preview`, then open http://localhost:4321 |
 | Check every built page's accessibility | build it, then `cd site && corepack pnpm run accessibility dist` (needs Chrome; `CHROME` names another) |
 | Check family mode's accessibility, on the made-up tree | `cd site && SITE_MODE=family TREE_DATA=../tests/fixtures/tree/family-mode.json corepack pnpm exec astro build --outDir .astro/family-dist && corepack pnpm run accessibility .astro/family-dist --tree ../tests/fixtures/tree/family-mode.json` |
+| Check the public site's menu and footer | build it, then `cd site && corepack pnpm run menu dist` (needs Chrome) |
 | Run the accessibility checker's own tests | `uv run --locked pytest -q -m browser` (needs Chrome) |
 | Move playwright-core to a release that supports a newer Chrome | `cd site && corepack pnpm add -D --save-exact playwright-core@<version>`, the newest release at least 7 days old whose Chromium (its `browsers.json`) is at least Chrome's major version; pnpm refuses a newer one; then run the three rows above |
 | Check the live site against a build of what is deployed | `uv run --locked python -B scripts/check-live-site.py site/dist https://vergalin.com` (the deploy runs it after each deploy) |
 | Remake the README's pictures in `docs/images/` | `cd site && corepack pnpm run readme-images` (needs Chrome; `CHROME` names another) |
 | Check the Python lockfile's ages | `uv lock --check --refresh`; when it fails, `uv lock --refresh` mends the lockfile, and plain `uv lock` may not |
 | Check the site's lockfile ages | `cd site && corepack pnpm install --frozen-lockfile --lockfile-only` |
-| Remake the site's fonts | download the three releases and the Cinzel font that `scripts/make-fonts.py` names, then `uv run --locked python -B scripts/make-fonts.py <Lora zip> <Source Sans 3 VF zip> <Noto Serif Tamil zip> <Cinzel-Regular.ttf>` |
+| Remake the site's fonts | download the releases and the two single fonts that `scripts/make-fonts.py` names, then `uv run --locked python -B scripts/make-fonts.py <Lora zip> <Source Sans 3 VF zip> <Noto Serif Tamil zip> <Cinzel-Regular.ttf> <Arima-Medium.ttf> <Mukta zip> <Indigo zip>` |
 
 The hooks need `uv`, `gitleaks`, `lychee` and `exiftool` on PATH, libmagic for `reuse`, and Node 24 with corepack and
 the site's tools installed for `Biome (site)`, which runs at commit when a file under `site/` changes; the preview needs
@@ -84,16 +85,22 @@ done
 
 | Path | Holds |
 |---|---|
-| `site/` | The site: Astro pages, components and styles in `src/`, `_headers` and the fonts in `public/`, built into `site/dist/` |
-| `site/public/logo.svg`, `site/public/logo-on-dark.svg`, `site/src/assets/icon.svg` | The maintainer's logo, traced from the family's own artwork: for light grounds, for dark grounds, and the browser tab; the favicon and the Apple touch icon are drawn from them at build time |
+| `site/` | The site: Astro pages, components and styles in `src/`, `_headers` and the family site's fonts in `public/`, built into `site/dist/` |
+| `site/src/river/` | The public site's look: its home page, frame, stylesheet and icons, the drawing's lines (`water.ts`), and in `public/` its fonts, the folder a public build copies as it is ([record](docs/decisions/2026-12-31-the-river-design.md)) |
+| `site/src/river/art/` | The maintainer's drawings: the name for light and dark grounds, its V for the icons (`v-small.svg` for 32 px and less), the peacock in four files, and the dam at dawn in the look's colours |
+| `site/src/components/`, `site/src/layouts/`, `site/src/lib/icons.ts` | The family site's home page, frame and icons; the public site takes the lines of sources and photo credits and the PNG and ICO writers from here |
+| `site/src/lib/look.ts` | The family look's classes for the two pages both sites build from one file, the privacy policy and the 404 |
+| `site/public/logo.svg`, `site/public/logo-on-dark.svg`, `site/src/assets/icon.svg` | The family site's logo, the maintainer's, traced from the family's own artwork: for light grounds, for dark grounds, and the browser tab; the favicon and the Apple touch icon are drawn from them at build time |
 | `site/src/lib/tree.ts` | Family mode's home preview of the tree, read from the tree file `TREE_DATA` names (see Family tree data) |
-| `site/src/assets/mettur-dam-at-dawn.webp`, `site/src/assets/mettur-dam-gates-open.webp` | Two pictures of the Mettur Dam supplied by the owner, 1935 px wide with no metadata: the home page's place banner, and the dam with its gates open under the district highlights |
+| `site/src/assets/mettur-dam-at-dawn.webp`, `site/src/assets/mettur-dam-gates-open.webp` | Two pictures of the Mettur Dam supplied by the owner, 1935 px wide with no metadata: the family site's place banner, and the dam with its gates open, on both sites |
 | `site/src/assets/highlight-*.webp` | The district highlights' small photos from Wikimedia Commons, 320 px square with no metadata; each one's author and licence are in `REUSE.toml` and credited on the page |
 | `site/scripts/readme-images.mjs`, `docs/images/` | Remakes the README's pictures from the built site; the pictures |
-| `site/scripts/serve-dist.mjs` | Serves a built folder as the host does, with its `/*` headers; the pictures and the accessibility checks use it |
+| `site/scripts/serve-dist.mjs` | Serves a built folder as the host does, with its `/*` headers; the pictures and the two browser checks use it |
+| `site/scripts/chrome.mjs` | Where the browser checks find Chrome |
+| `site/scripts/menu.mjs` | The check of the public site's menu and footer, by finger and keyboard |
 | `site/scripts/accessibility.mjs`, `tests/test_accessibility.py` | The accessibility checks of every built page, and their tests (see Accessibility) |
 | `scripts/check-live-site.py`, `tests/test_check_live_site.py` | The check of the live site after every deploy, and its tests |
-| `tests/test_type_scale.py` | Every type step still doubles by 500% zoom |
+| `tests/test_type_scale.py` | Every type step of both looks still doubles by 500% zoom |
 | `scripts/make-fonts.py`, `scripts/check-built-site.py` | Make the site's font subsets; check the built files |
 | the `.jsonc` file at the root | The host's settings: files only, no script, the 404 page |
 | `deploy/` | The tool that previews and uploads the site, pinned in `pnpm-lock.yaml`; the age and install-script rules in `pnpm-workspace.yaml` |
@@ -108,7 +115,7 @@ done
 | `.gitleaks.toml` | The leak rules; its last link allowlist holds the hosts this site links to |
 | `REUSE.toml`, `LICENSES/` | Each file's copyright and licence |
 | `site/src/family/` | Family mode only: the sign-in pages, the colour scheme switch (`SchemeSwitch.astro`), and the tree, person and Everyone pages with their model (`model.ts`) and stylesheet |
-| `site/src/styles/global.css`, `tests/test_colour_contrast.py` | Every colour (light and dark, with `light-dark()`), the fluid type and space scale, and the glass; the test that scores every colour pair in both schemes |
+| `site/src/styles/global.css`, `tests/test_colour_contrast.py` | The family site's colours (light and dark, with `light-dark()`), fluid type and space scale, and glass; the test that scores every colour pair of both looks in both schemes |
 | `site/src/family/ui/` | bejamas/ui's Card, Badge, Avatar, Separator and Breadcrumb, copied by hand and restyled (`REUSE.toml`) |
 | `tests/fixtures/tree/`, `tests/fixtures/public-build.sha256` | The made-up trees the build tests use, who everyone is to each viewer (`viewers-kinship.txt`) and the creator's view before viewers (`creator-view.json`); the public build's manifest |
 | `docs/decisions/` | Why each decision was made |
@@ -163,9 +170,10 @@ scheme in a cookie and marks each page with it, and sends the headers that
 [docs/decisions/2026-11-29-family-sign-in-pages.md](docs/decisions/2026-11-29-family-sign-in-pages.md) lists, with
 `form-action 'self'` on every family page
 ([docs/decisions/2026-12-01-space-glass-and-two-schemes.md](docs/decisions/2026-12-01-space-glass-and-two-schemes.md)).
-Family mode markup in `Page.astro` uses only classes the site already uses; the switch comes through the
-`@scheme-switch` alias in `astro.config.mjs`, which a public build points at a component that writes nothing, so the
-switch's markup and styles never reach a public page.
+The two sites have their own home page, frame and icons, chosen by the `@home`, `@page` and `@icons` aliases in
+`astro.config.mjs`, so the switch and the family's styles never reach a public page, nor the river a family page
+([docs/decisions/2026-12-31-the-river-design.md](docs/decisions/2026-12-31-the-river-design.md)). Their words stand
+once, in `content/home.ts`, `i18n.ts`, `privacy.astro` and `404.astro`.
 
 Family mode's tree has its own pages and components in `site/src/family/`
 ([docs/decisions/2026-11-30-family-mode-tree-and-person-pages.md](docs/decisions/2026-11-30-family-mode-tree-and-person-pages.md)):
@@ -197,9 +205,7 @@ another:
 - `data-not-for-viewer="<id>"`: for everyone but that person, shown in the build. The host removes it for that viewer.
 
 Anything in family mode that depends on who is looking uses them (`You.astro`, `ToViewer.astro`, `OwnWords.astro`,
-`ViewerWelcome.astro`); no mark goes on a sign-in page. The home page's welcome line comes through the
-`@viewer-welcome` alias, as the switch does. A change to the words changes `viewers-kinship.txt` by hand, from the drawn
-tree.
+`ViewerWelcome.astro`); no mark goes on a sign-in page. A change to the words changes `viewers-kinship.txt` by hand, from the drawn tree.
 
 Family mode's stylesheet, `site/src/family/family.css`, names each folder it scans and keeps the site's layers; a new
 folder under `site/src/family/` needs its own `@source` line. The rules and their tests: [docs/invariants.md](docs/invariants.md).
@@ -268,12 +274,18 @@ average 57% of WCAG issues" (its README).
 - Never run pnpm other than as `corepack pnpm` in `deploy/` or `site/`, and never `npx`.
 - Never change how the site looks without remaking `docs/images/` in the same pull request (the command above).
 - Never redraw or edit the logo files: a new logo comes from the maintainer as new files.
-- Never write a colour outside the tokens in `site/src/styles/global.css`, and write each once with `light-dark()`;
-  a new pair goes into `tests/test_colour_contrast.py`. Sizes come from the fluid scale there (`--step-*` for type,
-  `--space-*` for space, used as `text-(length:--step-0)` and `p-(--space-s)`); see the
-  [space and schemes record](docs/decisions/2026-12-01-space-glass-and-two-schemes.md).
-- Never add glass (the class `glass` or any `backdrop-filter`) beyond the header, the hero's logo card and its place
-  tag, or put more than a short label on it, or put glass on glass: the glass rules are in
+- Never write a colour outside the tokens in `site/src/styles/global.css` (the family site) and
+  `site/src/river/river.css` (the public site), and write each once with `light-dark()`; a new pair goes into
+  `tests/test_colour_contrast.py`. Sizes of letters come from the fluid scale in the same file: `--step-*` and
+  `--space-*` in the first ([space and schemes record](docs/decisions/2026-12-01-space-glass-and-two-schemes.md)),
+  `--type-*` in the second.
+- In `site/src/river/`, size every part of the drawing in `--u` and no words, so the banks, the river and the roots meet
+  at every width. Look at 320, 390, 768, 1024, 1440, 1920 and 2560 px, in light and dark, after a change.
+- Never remove `@source not "../river"` from `global.css`: a word there could change the family site's stylesheet.
+- The one place name beyond Salem district and the Mettur Dam stands in one line of `content/home.ts` and nowhere else,
+  documents, tests and commit messages included ([docs/invariants.md](docs/invariants.md)).
+- Glass belongs to the family site only. Never add it (the class `glass` or any `backdrop-filter`) beyond the header, the
+  hero's logo card and its place tag, or put more than a short label on it, or put glass on glass: the glass rules are in
   [docs/decisions/2026-11-29-the-rich-hero-and-glass.md](docs/decisions/2026-11-29-the-rich-hero-and-glass.md), refined
   in [docs/decisions/2026-12-01-space-glass-and-two-schemes.md](docs/decisions/2026-12-01-space-glass-and-two-schemes.md)
   (the header's extended backdrop sits on its own `::before`).

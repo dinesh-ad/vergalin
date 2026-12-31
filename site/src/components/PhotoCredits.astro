@@ -1,0 +1,18 @@
+---
+// The credits the photos' licences ask for, as one line; both sites' home pages show it, each in its own paragraph.
+import { home } from "../content/home";
+import type { Lang } from "../i18n";
+
+interface Props {
+  lang: Lang;
+}
+
+const s = home[Astro.props.lang];
+---
+
+{s.photosLabel}{" "}
+{s.photos.map((photo, i) => (
+  <Fragment>
+    {i > 0 && "; "}<a href={photo.href}>{photo.name}</a>{photo.by && ` by ${photo.by}`}, <a href={photo.licenceHref}>{photo.licence}</a>
+  </Fragment>
+))}.

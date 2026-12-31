@@ -1,7 +1,8 @@
 # Comfortable space, refined glass, and light and dark
 
 Date: 2026-12-01
-Status: accepted
+Status: accepted; on the public site superseded by
+[The river design of the public site](2026-12-31-the-river-design.md), so it holds for the family site only
 Supersedes: in [The rich hero, the gold tree logo and the glass rules](2026-11-29-the-rich-hero-and-glass.md), glass
 rules 4 and 6 and the line "The glass's tint is at least .58 white"; in
 [Family mode's sign-in pages](2026-11-29-family-sign-in-pages.md), the line that the sign-out form is a family page's

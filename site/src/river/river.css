@@ -1,0 +1,1108 @@
+/* The public site's whole look (docs/decisions/2026-12-31-the-river-design.md): plain CSS, no Tailwind, so a page loads
+   only what it uses. The family site has its own, styles/global.css.
+
+   One length holds the drawing together: --u, one pixel of the picture it was drawn on. Banks, river, roots, photos, the
+   Tamil word and the peacock are all sized in it, so they meet at every width. Two pictures were drawn:
+   - "phone", 390 wide, for every screen narrower than 64em: --u grows with the screen to 1.35 px and then stands still
+     while the banks run on to both sides, until they are 760 units long;
+   - "wide", 1440 wide, from 64em up: --u grows to 1 px and then stands still until the banks are 2560 units long.
+   Every limit is in em or rem (1 px is 0.0625rem at the usual letters), so for a visitor with larger letters words and
+   banks grow together, and the phone's picture, whose words push the drawing down, lasts to a wider screen.
+   Home.astro's `sizes` repeat the photos' widths and these limits: change them together.
+   Words are never sized in --u: only the Tamil word over the roots is, and it is decoration. */
+
+@font-face {
+  font-family: "Arima";
+  src: url("/fonts/arima-1.100-500-latin.woff2") format("woff2");
+  font-weight: 500;
+  font-display: swap;
+  unicode-range:
+    U+0000-00FF, U+0113, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+1E37,
+    U+2000-206F, U+20AC, U+2122, U+2212;
+}
+
+@font-face {
+  font-family: "Mukta Malar";
+  src: url("/fonts/mukta-malar-2.538-400-latin-tamil.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+  unicode-range:
+    U+0000-00FF, U+0113, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+1E37,
+    U+2000-206F, U+20AC, U+2122, U+2212, U+0B95, U+0B9A, U+0B9F, U+0BA4, U+0BA8, U+0BA9, U+0BAE,
+    U+0BB0, U+0BB2, U+0BB3, U+0BB4, U+0BB5, U+0BBE, U+0BBF, U+0BC1, U+0BC7, U+0BCD;
+}
+
+@font-face {
+  font-family: "Mukta Malar";
+  src: url("/fonts/mukta-malar-2.538-500-latin.woff2") format("woff2");
+  font-weight: 500;
+  font-display: swap;
+  unicode-range:
+    U+0000-00FF, U+0113, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+1E37,
+    U+2000-206F, U+20AC, U+2122, U+2212;
+}
+
+@font-face {
+  font-family: "Mukta Malar";
+  src: url("/fonts/mukta-malar-2.538-600-latin.woff2") format("woff2");
+  font-weight: 600;
+  font-display: swap;
+  unicode-range:
+    U+0000-00FF, U+0113, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+1E37,
+    U+2000-206F, U+20AC, U+2122, U+2212;
+}
+
+/* Only the letters of வேர்களின், the one word set in it. */
+@font-face {
+  font-family: "Tiro Tamil";
+  src: url("/fonts/tiro-tamil-1.65-name.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+  unicode-range: U+0B95, U+0BA9, U+0BB0, U+0BB3, U+0BB5, U+0BBF, U+0BC7, U+0BCD;
+}
+
+:root {
+  color-scheme: light dark;
+
+  /* Every colour, once for light and dark; tests/test_colour_contrast.py scores each pair of words and ground. */
+  --color-page: light-dark(#faf6eb, #08262d);
+  --color-ink: light-dark(#073c46, #f5efe0); /* headings and the name */
+  --color-text: light-dark(#17474f, #d5e0da);
+  --color-flow: light-dark(#19736f, #4db0a3); /* the river and its roots */
+  --color-link: light-dark(#19736f, #7fd0c3);
+  --color-bank: light-dark(#073c46, #0f4751);
+  --color-on-bank: light-dark(#faf6eb, #f5efe0);
+  --color-bank-line: light-dark(
+    #2a626b,
+    #2b6a74
+  ); /* hairlines on the bank: never the only sign of anything */
+  --color-soft: light-dark(#e4ece1, #0d343c);
+  --color-sand: #e8bf80; /* the button */
+  --color-on-sand: #073c46;
+  --color-hairline: light-dark(#c5d3cb, #24515a);
+
+  /* Each size of letters, fluid from 320 to 1440 px and at most 2.5 times its smallest, so text still doubles at 200 %
+     zoom (WCAG 1.4.4; tests/test_type_scale.py). In the comments: px on the two drawings, 390 and 1440. */
+  --type-hero: clamp(4rem, 3.654rem + 5.524vw, 8.625rem); /* 80, 138 */
+  --type-family: clamp(2.9rem, 2.414rem + 3.43vw, 5.5rem); /* 52, 88 */
+  --type-place: clamp(2.4rem, 2.207rem + 1.714vw, 3.75rem); /* 42, 60 */
+  --type-name: clamp(2rem, 1.707rem + 1.714vw, 3.25rem); /* 34, 52 */
+  --type-peacock: clamp(2.1rem, 1.971rem + 1.143vw, 3rem); /* 36, 48 */
+  --type-known: clamp(2rem, 1.893rem + 0.952vw, 2.75rem); /* 34, 44 */
+  --type-backup: clamp(1.8rem, 1.736rem + 0.571vw, 2.25rem); /* 30, 36 */
+  --type-small-heading: clamp(1.5rem, 1.446rem + 0.476vw, 1.875rem); /* 25, 30 */
+  --type-text: clamp(1.1rem, 1.0786rem + 0.19vw, 1.25rem); /* 18, 20 */
+  --type-small: clamp(1.05rem, 1.039rem + 0.095vw, 1.125rem); /* 17, 18 */
+  --type-button: clamp(1.2rem, 1.1743rem + 0.114vw, 1.3125rem); /* 20, 21 */
+  --type-nav: clamp(1.05rem, 0.875rem + 0.35vw, 1.1875rem); /* the wide drawing's 19 */
+  --type-tamil: clamp(1.2rem, 0rem + 1.875vw, 1.6875rem); /* the header's Tamil name: 27 */
+  --type-fine: clamp(0.925rem, 0.914rem + 0.095vw, 1rem); /* 15, 16 */
+
+  --u: max(min(100vw / 390, 0.084375rem), 100vw / 760);
+  --side: max(22px, (100% - 43rem) / 2);
+  --top: 92px;
+  --ring: var(--color-ink); /* around what the keyboard is on */
+}
+
+@media (min-width: 64em) {
+  :root {
+    --u: max(min(100vw / 1440, 0.0625rem), 100vw / 2560);
+    --side: calc(50% - 640 * var(--u)); /* the wide drawing's text begins 80 units from its edge */
+    --top: calc(150 * var(--u));
+  }
+}
+
+*,
+::before,
+::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent; /* no box over a tap: every link and button has its own pressed look */
+}
+
+body {
+  margin: 0;
+  background: var(--color-page);
+  color: var(--color-text);
+  font:
+    400 var(--type-text) / 1.55 "Mukta Malar",
+    sans-serif;
+  font-variant-numeric: tabular-nums; /* the font's figures as high as its capitals; its usual ones are lower */
+}
+
+h1,
+h2,
+h3,
+p,
+ul {
+  margin: 0;
+}
+
+h1,
+h2,
+h3,
+.peacock-line {
+  color: var(--color-ink);
+  font-family: "Arima", serif;
+  font-weight: 500;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  text-wrap: pretty;
+}
+
+h3 {
+  font-size: var(--type-small-heading);
+}
+
+p {
+  text-wrap: pretty;
+}
+
+h3 + p {
+  margin-top: 4px;
+}
+
+img,
+svg {
+  display: block;
+}
+
+a {
+  color: var(--color-link);
+  text-underline-offset: 0.25em;
+  text-decoration-thickness: 1px;
+}
+
+a:hover,
+a:active {
+  color: var(--color-ink);
+  text-decoration-thickness: 2px;
+}
+
+:focus-visible {
+  outline: 3px solid var(--ring);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+.small {
+  font-size: var(--type-small);
+  line-height: 1.5;
+}
+
+.fine {
+  font-size: var(--type-fine);
+  line-height: 1.6;
+}
+
+.button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 56px;
+  padding: 0.5rem 22px;
+  border: 2px solid transparent; /* shown in forced colours */
+  border-radius: 30px;
+  background: var(--color-sand);
+  color: var(--color-on-sand);
+  font-size: var(--type-button);
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: center;
+  text-wrap: balance;
+  text-decoration: none;
+}
+
+.button:hover,
+.button:active {
+  background: var(--color-on-bank);
+  color: var(--color-on-sand);
+}
+
+/* On the dark bank the ring takes the button's sand, and around the button the light words' colour. */
+.menu,
+.hero-words,
+.family {
+  --ring: var(--color-sand);
+}
+
+.menu .button,
+.hero-words .button,
+.family .button {
+  --ring: var(--color-on-bank);
+}
+
+/* The skip link (WCAG 2.4.1), first in every page: hidden until it has keyboard focus. */
+.skip-link {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.skip-link:focus {
+  inset: 12px auto auto 12px;
+  z-index: 2;
+  width: auto;
+  height: auto;
+  margin: 0;
+  padding: 0.6rem 1.2rem;
+  overflow: visible;
+  clip-path: none;
+  border-radius: 30px;
+  background: var(--color-bank);
+  color: var(--color-on-bank);
+  font-weight: 600;
+}
+
+/* The header and its menu. */
+.top {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--top);
+  margin-bottom: -1px; /* it lies over the drawing's first line, so no gap shows at a broken pixel */
+  padding-inline: var(--side);
+  background: var(--color-page);
+}
+
+.wordmark {
+  width: 214px;
+  height: auto;
+}
+
+.top-name .wordmark {
+  margin-top: 7px;
+}
+
+.top-tamil,
+.top-nav {
+  display: none;
+}
+
+.menu-button {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  margin: 0 -10px 0 0;
+  padding: 0;
+  border: 0;
+  border-radius: 24px;
+  background: none;
+  color: var(--color-ink);
+  cursor: pointer;
+}
+
+.menu-button:active {
+  background: var(--color-soft);
+}
+
+/* Only where a pointer can rest: after a finger's tap a phone would keep the ground. */
+@media (hover: hover) {
+  .menu-button:hover {
+    background: var(--color-soft);
+  }
+}
+
+.menu-button svg {
+  overflow: visible;
+}
+
+.menu-button path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+
+.menu-cross {
+  display: none;
+}
+
+.menu-button:has(+ :popover-open) .menu-bars {
+  display: none;
+}
+
+.menu-button:has(+ :popover-open) .menu-cross {
+  display: inline;
+}
+
+/* Absolute and not fixed: after a tap on a link it stays at the top of the page and does not cover the section. */
+.menu {
+  position: absolute;
+  inset: var(--top) 0 auto;
+  width: 100%;
+  min-height: calc(100dvh - var(--top));
+  margin: 0;
+  padding: 26px var(--side) 34px;
+  border: 0;
+  background: var(--color-bank);
+  color: var(--color-on-bank);
+}
+
+.menu:popover-open {
+  display: flex;
+  flex-direction: column;
+}
+
+.menu ul {
+  margin-bottom: 34px;
+  padding: 0;
+  list-style: none;
+}
+
+.menu-link {
+  display: flex;
+  align-items: center;
+  color: var(--color-on-bank);
+}
+
+.menu-link:hover,
+.menu-link:active {
+  color: var(--color-sand);
+}
+
+.menu li .menu-link {
+  min-height: 72px;
+  border-bottom: 1px solid var(--color-bank-line);
+  font:
+    500 var(--type-peacock) / 1.08 "Arima",
+    serif;
+  letter-spacing: -0.02em;
+  text-decoration: none;
+}
+
+.menu-tamil {
+  margin-top: auto;
+  padding-top: 34px;
+  color: var(--color-sand);
+  font:
+    400 2.5rem / 1.5 "Tiro Tamil",
+    serif;
+}
+
+.menu-privacy {
+  align-self: flex-start;
+  min-height: 44px;
+}
+
+/* A browser without popovers shows the links as a list under the name, and no button that does nothing. */
+@supports not selector(:popover-open) {
+  .top {
+    flex-wrap: wrap;
+  }
+
+  .top-name {
+    margin-block: 22px;
+  }
+
+  .menu-button,
+  .menu .button,
+  .menu-tamil {
+    display: none;
+  }
+
+  .menu {
+    position: static;
+    width: 100vw;
+    min-height: 0;
+    margin-inline: calc(50% - 50vw);
+  }
+}
+
+/* The first screen and the name: the river runs out of the one into the other, so both share one clipped box. */
+.water,
+.place,
+.peacock,
+.family {
+  position: relative;
+  overflow-x: clip;
+}
+
+.hero {
+  position: relative;
+}
+
+.hero-words {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 30px var(--side) 1px;
+  background: var(--color-bank);
+  color: var(--color-on-bank);
+}
+
+.hero-words h1 {
+  color: inherit;
+  font-size: var(--type-hero);
+  line-height: 0.88;
+  letter-spacing: -0.035em;
+}
+
+.hero-words p {
+  max-width: 30rem;
+  line-height: 1.45;
+}
+
+.hero-more {
+  display: none; /* the phone's drawing has no second link: the menu holds it */
+  color: inherit;
+}
+
+.hero-more:hover,
+.hero-more:active {
+  color: var(--color-sand);
+}
+
+/* The phone's drawing from its line 459, where its button ends, to line 1030, where the Tamil word begins. The pixel up
+   closes the seam with the words' ground. */
+.hero-drawing {
+  position: relative;
+  height: calc(571 * var(--u));
+  margin-top: -1px;
+}
+
+.hero-photo,
+.place-photo {
+  position: absolute;
+}
+
+.hero-photo {
+  top: calc(115 * var(--u));
+  left: calc(50% - 97 * var(--u));
+  width: calc(418 * var(--u));
+  height: calc(327 * var(--u));
+}
+
+/* Every drawn line, in its two pictures; the height comes from its viewBox. */
+.drawing {
+  position: absolute;
+  top: 0;
+  left: calc(50% - 380 * var(--u));
+  width: calc(760 * var(--u));
+  height: auto;
+}
+
+.wide {
+  display: none;
+}
+
+.paper {
+  fill: var(--color-page);
+}
+
+.bank {
+  fill: var(--color-bank);
+}
+
+.flow {
+  fill: var(--color-flow);
+}
+
+.name {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0 var(--side) 62px;
+  text-align: center;
+}
+
+.name-word {
+  position: relative;
+  top: -0.075em; /* the font's own box sits this much lower than the drawing's word */
+  color: var(--color-ink);
+  font:
+    400 calc(52 * var(--u)) / 1.6 "Tiro Tamil",
+    serif;
+  white-space: nowrap;
+}
+
+.name h2 {
+  max-width: 14.6em;
+  margin-top: 12px;
+  font-size: var(--type-name);
+  line-height: 1.14;
+  text-wrap: balance;
+}
+
+.name p {
+  max-width: 28em;
+  margin-top: 16px;
+}
+
+.place-drawing {
+  position: relative;
+  height: calc(300 * var(--u));
+  overflow: clip;
+}
+
+.place-photo {
+  top: 0;
+  left: calc(50% - 197 * var(--u)); /* the phones' cut, which begins at the picture's edge */
+  width: calc(476 * var(--u));
+  height: calc(300 * var(--u));
+}
+
+@media (min-width: 33em) {
+  .place-photo {
+    left: calc(50% - 435 * var(--u));
+    width: calc(714 * var(--u));
+  }
+}
+
+/* From here the banks run on so far that the two photos must be larger to reach the edge. */
+@media (min-width: 46em) {
+  .hero-photo {
+    top: calc(81 * var(--u));
+    width: calc(494 * var(--u));
+    height: calc(387 * var(--u));
+  }
+
+  .place-photo {
+    left: calc(50% - 395 * var(--u));
+    width: calc(800 * var(--u));
+    height: calc(336 * var(--u));
+  }
+}
+
+.place-words {
+  position: relative;
+  padding: 26px var(--side) 0;
+}
+
+.place-words h2 {
+  font-size: var(--type-place);
+  text-wrap: balance;
+}
+
+.place-names {
+  margin-top: 14px;
+  color: var(--color-ink);
+  font-size: var(--type-small);
+  line-height: 1.5;
+}
+
+.place-names > span {
+  display: block;
+}
+
+.place-names + p {
+  margin-top: 14px;
+}
+
+.place-words h3 {
+  margin-top: 24px;
+}
+
+.peacock-line {
+  position: relative;
+  padding: 54px var(--side) 0;
+  font-size: var(--type-peacock);
+  line-height: 1.14;
+  text-wrap: balance;
+}
+
+.peacock-drawing {
+  position: relative;
+  height: calc(330 * var(--u));
+  margin-top: 6px;
+}
+
+.peacock-bank {
+  fill: var(--color-soft);
+}
+
+.peacock-bird {
+  position: absolute;
+  top: 0;
+  left: calc(50% - 195 * var(--u));
+  width: calc(390 * var(--u));
+  height: calc(330 * var(--u));
+}
+
+.district {
+  position: relative;
+  margin-top: -1px;
+  padding: 34px var(--side) 50px;
+  background: var(--color-soft);
+}
+
+.district h2 {
+  font-size: var(--type-known);
+}
+
+.district ul {
+  display: grid;
+  gap: 24px 40px;
+  margin: 26px 0 34px;
+  padding: 0;
+  list-style: none;
+}
+
+.district li {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+}
+
+.district-photo {
+  flex: none;
+  width: 76px;
+  height: 76px;
+  border-radius: 38px 38px 38px 10px;
+}
+
+.fine + .fine {
+  margin-top: 8px;
+}
+
+.family {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  margin-top: -1px;
+  padding: 100px var(--side) 76px;
+  background: var(--color-bank);
+  color: var(--color-on-bank);
+  text-align: center;
+}
+
+.family-wave {
+  fill: var(--color-soft);
+}
+
+.family h2 {
+  color: inherit;
+  font-size: var(--type-family);
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+.family p {
+  max-width: 23em;
+}
+
+.family .button {
+  width: 100%;
+}
+
+.backup {
+  padding: 50px var(--side) 34px;
+}
+
+.backup h2 {
+  margin-bottom: 8px;
+  font-size: var(--type-backup);
+}
+
+.backup p {
+  max-width: 30em;
+}
+
+.backup-more {
+  margin-top: 12px;
+}
+
+.bottom {
+  margin-inline: var(--side);
+  padding: 26px 0 34px;
+  border-top: 1px solid var(--color-hairline);
+  font-size: var(--type-small);
+  line-height: 1.5;
+}
+
+.bottom p {
+  margin-top: 16px;
+}
+
+.bottom ul {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 16px;
+  margin-top: 16px;
+  padding: 0;
+  list-style: none;
+}
+
+.bottom a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+/* The quiet pages: the privacy policy and the 404. */
+.quiet {
+  max-width: calc(44rem + 44px);
+  margin-inline: auto;
+  padding: 34px 22px 80px;
+}
+
+.quiet h1 {
+  font-size: var(--type-place);
+}
+
+.quiet h2 {
+  margin-top: 40px;
+  font-size: var(--type-small-heading);
+}
+
+.quiet p,
+.quiet ul,
+.quiet ol {
+  margin: 12px 0 0;
+}
+
+.quiet ul,
+.quiet ol {
+  padding-inline-start: 1.4em;
+}
+
+.quiet li {
+  margin-top: 4px;
+}
+
+.quiet strong {
+  font-weight: 600;
+}
+
+/* Two and more columns, and buttons as wide as their words, once a phone's one column would be too long. */
+@media (min-width: 36em) {
+  .name h2 {
+    text-wrap: pretty;
+  }
+
+  .button {
+    align-self: flex-start;
+    padding-inline: 32px;
+  }
+
+  .family .button {
+    align-self: center;
+    width: auto;
+  }
+
+  .district ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .bottom ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 28px;
+  }
+}
+
+/* The wide drawing. */
+@media (min-width: 64em) {
+  .button {
+    min-height: 60px;
+  }
+
+  /* An open menu too: a tablet can turn wide under it, and its button is gone here. */
+  .menu-button,
+  .menu,
+  .menu:popover-open {
+    display: none;
+  }
+
+  .top {
+    justify-content: flex-start;
+  }
+
+  .top-name .wordmark {
+    width: calc(500 * var(--u));
+    margin-top: calc(14 * var(--u));
+  }
+
+  .top-tamil {
+    display: block;
+    margin-left: calc(24 * var(--u));
+    padding-left: calc(24 * var(--u));
+    border-left: 1px solid var(--color-flow);
+    color: var(--color-ink);
+    font:
+      400 var(--type-tamil) / 1.5 "Tiro Tamil",
+      serif;
+  }
+
+  .bottom a {
+    min-height: 30px;
+  }
+
+  .top-nav {
+    display: flex;
+    gap: calc(34 * var(--u));
+    margin-left: auto;
+    font-size: var(--type-nav);
+    font-weight: 500;
+  }
+
+  .top-nav a {
+    color: var(--color-ink);
+    text-decoration: none;
+  }
+
+  .top-nav a:hover,
+  .top-nav a:active {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+  }
+
+  .drawing.wide {
+    display: block;
+    left: calc(50% - 1280 * var(--u));
+    width: calc(2560 * var(--u));
+  }
+
+  .phone {
+    display: none;
+  }
+
+  .hero {
+    min-height: calc(816 * var(--u));
+  }
+
+  .hero-drawing {
+    position: absolute;
+    inset: 0;
+    height: auto;
+    margin: 0;
+  }
+
+  .hero-words {
+    position: relative;
+    z-index: 1;
+    align-items: flex-start;
+    gap: calc(28 * var(--u));
+    width: calc(50% - 200 * var(--u));
+    padding: calc(100 * var(--u)) 0 0;
+    margin-left: var(--side);
+    background: none;
+  }
+
+  /* The words' own ground, unseen on the bank: pale words that outgrow it, by a visitor's own spacing or in another
+     language, stay readable. */
+  .hero-words > :not(.button) {
+    background: var(--color-bank);
+    box-shadow: 0 0 0 calc(12 * var(--u)) var(--color-bank);
+  }
+
+  .hero-words h1 {
+    max-width: calc(440 * var(--u));
+    font-size: min(var(--type-hero), 138 * var(--u)); /* the bank is no higher than its drawing */
+  }
+
+  .hero-words p {
+    max-width: calc(400 * var(--u));
+    line-height: 1.55;
+  }
+
+  .hero-more {
+    display: block;
+    font-size: var(--type-nav);
+  }
+
+  /* 20 units taller than its bank: the header hides them. */
+  .hero-photo {
+    top: calc(-20 * var(--u));
+    left: calc(50% - 74 * var(--u));
+    width: calc(1384 * var(--u));
+    height: calc(849 * var(--u));
+  }
+
+  .name {
+    padding-top: calc(296 * var(--u));
+    padding-bottom: 92px;
+  }
+
+  .name-word {
+    font-size: calc(128 * var(--u));
+    line-height: 1.5;
+  }
+
+  .name h2 {
+    margin-top: 14px;
+    line-height: 1.12;
+  }
+
+  .name p {
+    margin-top: 22px;
+  }
+
+  .place {
+    min-height: calc(760 * var(--u));
+  }
+
+  .place-drawing {
+    position: absolute;
+    inset: 0;
+    height: auto;
+  }
+
+  .place-photo {
+    left: calc(50% - 160 * var(--u));
+    width: calc(1760 * var(--u));
+    height: calc(740 * var(--u));
+  }
+
+  .place-words {
+    width: calc(470 * var(--u));
+    margin-left: var(--side);
+    padding: calc(420 * var(--u) - 17.5rem) 0 0; /* 140 as drawn, less where the words need the height */
+  }
+
+  .place-words h3 {
+    margin-top: 30px;
+  }
+
+  .peacock {
+    min-height: calc(560 * var(--u));
+  }
+
+  .peacock-line {
+    width: calc(520 * var(--u));
+    margin-left: var(--side);
+    padding: calc(196 * var(--u)) 0 0;
+    text-wrap: wrap;
+  }
+
+  .peacock-drawing {
+    position: absolute;
+    inset: 0;
+    height: auto;
+    margin: 0;
+  }
+
+  .peacock-bird {
+    height: calc(560 * var(--u));
+    left: calc(50% - 720 * var(--u));
+    width: calc(1440 * var(--u));
+  }
+
+  .district {
+    padding-block: 60px 90px;
+  }
+
+  .district ul {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 48px;
+    margin: 36px 0 54px;
+  }
+
+  .district li {
+    flex-direction: column;
+  }
+
+  .district-photo {
+    width: 104px;
+    height: 104px;
+    border-radius: 52px 52px 52px 12px;
+  }
+
+  .family {
+    gap: 22px;
+    padding-block: 170px 150px;
+  }
+
+  .backup {
+    display: flex;
+    gap: 80px;
+    align-items: flex-end;
+    justify-content: space-between;
+    padding-block: 80px 70px;
+  }
+
+  .backup div {
+    max-width: 600px;
+  }
+
+  .backup-more {
+    margin: 0;
+    font-size: var(--type-nav);
+  }
+
+  .bottom {
+    padding-block: 34px 44px;
+  }
+
+  .bottom .wordmark {
+    width: 268px;
+  }
+
+  .bottom-first,
+  .bottom-last {
+    display: flex;
+    gap: 28px;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .bottom-first p {
+    width: 560px;
+    margin: 0;
+  }
+
+  .bottom-last {
+    margin-top: 22px;
+  }
+
+  .bottom ul {
+    margin: 0;
+    gap: 0 clamp(16px, 1.9vw, 28px);
+  }
+
+  .bottom-last p {
+    margin: 0;
+    white-space: nowrap;
+  }
+
+  .quiet {
+    padding-block: 60px 120px;
+  }
+}
+
+@media (prefers-color-scheme: dark) and (not (prefers-contrast: more)) {
+  .hero-photo,
+  .place-photo,
+  .district-photo {
+    opacity: 0.86;
+  }
+}
+
+/* More contrast: every hairline in the text's colour. */
+@media (prefers-contrast: more) {
+  :root {
+    --color-hairline: var(--color-text);
+    --color-bank-line: var(--color-on-bank);
+  }
+}
+
+/* The visitor's own colours: a drawing's colours are not changed for them, so the grounds behind words step back. */
+@media (forced-colors: active) {
+  .paper,
+  .bank,
+  .peacock-bank,
+  .family-wave {
+    fill: Canvas;
+  }
+
+  .button {
+    border-color: ButtonText;
+  }
+
+  .menu {
+    border-bottom: 1px solid CanvasText;
+  }
+}

@@ -15,10 +15,11 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { createRequire } from "node:module";
 import { availableParallelism } from "node:os";
-import { delimiter, join, resolve, sep } from "node:path";
+import { join, resolve, sep } from "node:path";
 import { parseArgs } from "node:util";
 import AxeBuilder from "@axe-core/playwright";
 import { chromium } from "playwright-core";
+import { chromePath } from "./chrome.mjs";
 import { serve } from "./serve-dist.mjs";
 
 // axe-core has no wcag22a tag: WCAG 2.2's new level A criteria have no axe rule (axe-core's doc/API.md).
@@ -147,20 +148,6 @@ for (const path of pages) {
   if (!groups.has(key)) groups.set(key, path);
 }
 const keyboard = new Set(groups.values());
-
-/** CHROME, or the named program found on PATH. */
-function chromePath() {
-  const name = process.env.CHROME ?? "google-chrome";
-  if (name.includes("/")) return name;
-  for (const dir of (process.env.PATH ?? "").split(delimiter)) {
-    try {
-      if (statSync(join(dir, name)).isFile()) return join(dir, name);
-    } catch {
-      // not in this folder
-    }
-  }
-  return name;
-}
 
 const require = createRequire(import.meta.url);
 const playwrightVersion = require("playwright-core/package.json").version;

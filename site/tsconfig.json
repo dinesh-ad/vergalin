@@ -6,9 +6,9 @@
     "paths": {
       "@/*": ["./src/*"],
       "@tree-data": ["../tests/fixtures/tree/family-tree.json"],
-      "@home-tree": ["./src/components/HomeTree.astro"],
-      "@scheme-switch": ["./src/family/SchemeSwitch.astro"],
-      "@viewer-welcome": ["./src/family/ViewerWelcome.astro"]
+      "@home": ["./src/river/Home.astro"],
+      "@page": ["./src/river/Page.astro"],
+      "@icons": ["./src/river/icons.ts"]
     },
     "strict": true,
     "noUncheckedIndexedAccess": true,

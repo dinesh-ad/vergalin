@@ -1,9 +1,6 @@
 ---
-// The home page, in either language. Its family tree section is "@home-tree": family mode's preview of the tree, or
-// on the public site an invitation to sign in to the family site (docs/decisions/2026-12-05-a-general-public-site.md).
-import { SITE_MODE } from "astro:env/server";
-import HomeTree from "@home-tree";
-import ViewerWelcome from "@viewer-welcome";
+// The family site's home page ("@home" in astro.config.mjs); the public site has its own, src/river/Home.astro
+// (docs/decisions/2026-12-31-the-river-design.md).
 import { Picture } from "astro:assets";
 import cassava from "../assets/highlight-cassava.webp";
 import mangoes from "../assets/highlight-mangoes.webp";
@@ -12,8 +9,12 @@ import yercaud from "../assets/highlight-yercaud.webp";
 import metturDam from "../assets/mettur-dam-at-dawn.webp";
 import metturDamGatesOpen from "../assets/mettur-dam-gates-open.webp";
 import { home } from "../content/home";
+import ViewerWelcome from "../family/ViewerWelcome.astro";
 import { type Lang, layout, url } from "../i18n";
 import Page from "../layouts/Page.astro";
+import HomeTree from "./HomeTree.astro";
+import PhotoCredits from "./PhotoCredits.astro";
+import Sources from "./Sources.astro";
 
 interface Props {
   lang: Lang;
@@ -21,8 +22,6 @@ interface Props {
 
 const { lang } = Astro.props;
 const s = home[lang];
-// The family tree: family mode's own page; on the public site, the invitation below the story.
-const family = SITE_MODE === "family";
 // The district highlights' small photos, by the name home.ts gives each.
 const photos = { mangoes, steelPlant, cassava, yercaud };
 ---
@@ -50,7 +49,7 @@ const photos = { mangoes, steelPlant, cassava, yercaud };
         <h1 id="hero" class="hero-title mt-(--space-s) text-[clamp(46px,5.2vw+1.25rem,96px)] leading-[1.02] tracking-[-0.02em] [&:lang(ta)]:text-[clamp(44px,4vw+1.25rem,84px)]">{s.hero}</h1>
         <p class="mt-(--space-m) max-w-xl text-(length:--step-1) leading-[1.55] text-lead">{s.lead}</p>
         <div class="mt-(--space-l) flex flex-wrap gap-(--space-xs-s)">
-          <a href={family ? url(lang, "/family-tree") : url(lang, "/", "family")} class="btn-red inline-flex items-center gap-3 rounded-full px-7 py-3.5 text-(length:--step-0) font-medium no-underline">
+          <a href={url(lang, "/family-tree")} class="btn-red inline-flex items-center gap-3 rounded-full px-7 py-3.5 text-(length:--step-0) font-medium no-underline">
             {s.seeTree}
             <svg width="22" height="17" viewBox="0 0 26 20" aria-hidden="true" focusable="false">
               <path d="M2 10H23M15 2l8 8-8 8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
@@ -169,25 +168,10 @@ const photos = { mangoes, steelPlant, cassava, yercaud };
       <figcaption class="mt-(--space-2xs) text-(length:--step--1) text-muted">{s.damGatesCaption}</figcaption>
     </figure>
     <p class="mt-(--space-m) text-(length:--step--1) text-muted">
-      {s.sourcesLabel}{" "}
-      {s.sources.map((source, i) => (
-        <Fragment>
-          {i > 0 && "; "}
-          {source.links.length === 1 && source.links[0]?.name === source.site ? (
-            <a href={source.links[0].href}>{source.site}</a>
-          ) : (
-            <Fragment>{source.site} ({source.links.map((link, j) => <Fragment>{j > 0 && ", "}<a href={link.href}>{link.name}</a></Fragment>)})</Fragment>
-          )}
-        </Fragment>
-      ))}.
+      <Sources lang={lang} />
     </p>
     <p class="mt-(--space-2xs) text-(length:--step--1) text-muted">
-      {s.photosLabel}{" "}
-      {s.photos.map((photo, i) => (
-        <Fragment>
-          {i > 0 && "; "}<a href={photo.href}>{photo.name}</a>{photo.by && ` by ${photo.by}`}, <a href={photo.licenceHref}>{photo.licence}</a>
-        </Fragment>
-      ))}.
+      <PhotoCredits lang={lang} />
     </p>
   </section>
 

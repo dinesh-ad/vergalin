@@ -1,0 +1,92 @@
+---
+// Every page of the public site ("@page" in astro.config.mjs): the head, a skip link to main (the first thing a keyboard
+// reaches), the header with the name and the menu, and the footer with every page
+// (docs/decisions/2026-12-31-the-river-design.md). No script: on screens narrower than 64em the menu is a popover, which
+// the button opens and closes, Escape closes, and a tap on a link leaves open at the top of the page, behind the visitor.
+// A browser without popovers shows its links as a plain list under the name (river.css).
+import "./river.css";
+import { home } from "../content/home";
+import { type Lang, layout, type Page, url } from "../i18n";
+import Wordmark from "./Wordmark.astro";
+
+interface Props {
+  lang: Lang;
+  page: Page | null; // null: the 404 page, which has no address of its own
+  title: string;
+  description: string;
+}
+
+const { lang, page, title, description } = Astro.props;
+const s = layout[lang];
+const words = home[lang];
+const site = "https://vergalin.com";
+const sections = [
+  { href: url(lang, "/", "name"), text: s.name },
+  { href: url(lang, "/", "place"), text: s.place },
+  { href: url(lang, "/", "family"), text: s.tree },
+];
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {page === null && <meta name="robots" content="noindex" />}
+    {page !== null && <link rel="canonical" href={site + url(lang, page)} />}
+    {page !== null && <link rel="alternate" hreflang="en" href={site + url("en", page)} />}
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  </head>
+  <body>
+    <a href="#main" class="skip-link">{s.skip}</a>
+    <header class="top">
+      <a href={url(lang, "/")} class="top-name" aria-current={page === "/" ? "page" : undefined}><Wordmark /></a>
+      <span class="top-tamil" lang="ta">{words.nameText.name}</span>
+      <nav class="top-nav" aria-label={s.nav}>
+        {sections.map(({ href, text }) => <a href={href}>{text}</a>)}
+      </nav>
+      <button type="button" class="menu-button" popovertarget="menu" aria-label={s.menu}>
+        <svg width="26" height="18" viewBox="0 0 26 18" aria-hidden="true" focusable="false">
+          <path class="menu-bars" d="M1 2H25M1 9H25M1 16H25" />
+          <path class="menu-cross" d="M4 0L22 18M22 0L4 18" />
+        </svg>
+      </button>
+      <nav id="menu" class="menu" popover aria-label={s.menu}>
+        <ul>
+          {sections.map(({ href, text }) => <li><a href={href} class="menu-link">{text}</a></li>)}
+        </ul>
+        <a href={words.familySite} class="button">{words.signIn}</a>
+        <span class="menu-tamil" lang="ta" aria-hidden="true">{words.nameText.name}</span>
+        <a href={url(lang, "/privacy")} class="menu-link menu-privacy">{s.privacyPolicy}</a>
+      </nav>
+    </header>
+
+    <main id="main">
+      <slot />
+    </main>
+
+    <footer class="bottom">
+      <div class="bottom-first">
+        <Wordmark />
+        <p>{s.gather}</p>
+      </div>
+      <div class="bottom-last">
+        <nav id="site-nav" aria-label={s.pages}>
+          <ul>
+            <li><a href={url(lang, "/")} aria-current={page === "/" ? "page" : undefined}>{s.home}</a></li>
+            {sections.map(({ href, text }) => <li><a href={href}>{text}</a></li>)}
+            <li><a href={url(lang, "/privacy")} aria-current={page === "/privacy" ? "page" : undefined}>{s.privacy}</a></li>
+            <li><a href={url(lang, "/", "backup")}>{s.backup}</a></li>
+            <li><a href="#top">{s.top}</a></li>
+          </ul>
+        </nav>
+        <p>{s.copyright}</p>
+      </div>
+    </footer>
+  </body>
+</html>

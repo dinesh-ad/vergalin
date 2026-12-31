@@ -1,16 +1,18 @@
 @import "tailwindcss";
 
-/* Family mode's sign-in pages use only the classes the rest of the site uses, so a family build adds no class to the
-   public build's stylesheet (docs/decisions/2026-11-29-family-sign-in-pages.md). */
+/* The family site's stylesheet; the public site has its own, src/river/river.css. The sign-in pages use only classes the
+   other pages use, so they add none here (docs/decisions/2026-11-29-family-sign-in-pages.md). */
 @source not "../family";
 
+/* None of the public look's words may become a class here (docs/decisions/2026-12-31-the-river-design.md). */
+@source not "../river";
+
 /* The site's own scripts (the README pictures, the accessibility checks) are never pages: their words must not become
-   classes in the public stylesheet. */
+   classes. */
 @source not "../../scripts";
 
-/* Two classes family mode's shared markup needs that no public page uses any more, now the public tree is gone: the
-   "Family" label's border in the header and the welcome line's spacing on family mode's home. Named here so both
-   builds' stylesheet keep them. */
+/* Two classes the family site needs, named here so the stylesheet has them whichever file uses them: the "Family"
+   label's border in the header and the welcome line's spacing on the home page. */
 @source inline("border-tree-gold mb-(--space-m)");
 
 /* Every colour of the site, in this one place, each written once for light and dark with light-dark(): the browser

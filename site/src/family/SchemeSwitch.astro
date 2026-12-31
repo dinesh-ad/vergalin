@@ -3,8 +3,7 @@
 // (docs/decisions/2026-12-01-space-glass-and-two-schemes.md). Each choice is a button that posts to the Worker's
 // /prefs/theme with the page's own path as "back"; the Worker keeps the choice in a cookie, answers 303 back to the
 // page, and marks the chosen button (aria-pressed) and <html data-scheme> on every page it serves. The build marks
-// Device, the default. Only family pages reach this file (astro.config.mjs's "@scheme-switch"); a public build gets
-// NoSchemeSwitch.astro, which writes nothing.
+// Device, the default. Only the family site's frame, src/layouts/Page.astro, and its sign-in pages use it.
 //
 // The thumb under the chosen button carries a view-transition-name, so the cross-document view transition slides it
 // from the old page's place to the new one while the page cross-fades; both only when motion is not reduced.

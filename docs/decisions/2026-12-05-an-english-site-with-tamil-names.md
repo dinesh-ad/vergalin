@@ -1,7 +1,8 @@
 # An English site, with Tamil only for names and places
 
 Date: 2026-12-05
-Status: accepted
+Status: accepted; its line that the public site names only one place has one exception, in
+[The river design of the public site](2026-12-31-the-river-design.md)
 Supersedes: the Tamil pages and the English and Tamil switch, in [The site's design](2026-11-28-the-site-design.md),
 [The family tree on phones](2026-11-29-the-family-tree-on-phones.md),
 [Genealogy, the creator and the locked hearts](2026-12-02-genealogy-creator-and-locked-hearts.md),

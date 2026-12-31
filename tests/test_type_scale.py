@@ -1,6 +1,7 @@
-"""Every step of the fluid type scale in global.css still reaches 200% when the page is zoomed.
+"""Every step of both looks' fluid type scales still reaches 200% when the page is zoomed.
 
-Each --step-* token is clamp(smallest rem, a rem + b vw, largest rem). Zooming makes the viewport
+Each --step-* token of the family site's global.css and each --type-* token of the public site's
+river.css is clamp(smallest rem, a rem + b vw, largest rem). Zooming makes the viewport
 narrower in CSS px, so the vw part shrinks while the rem parts grow. The text still doubles by the
 browser's largest zoom (500%) as long as the largest size is at most 2.5 times the smallest:
 "The maximum value must be less than or equal to 2.5 times the minimum value" ("Addressing
@@ -17,15 +18,16 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 CSS = ROOT / "site" / "src" / "styles" / "global.css"
+RIVER = ROOT / "site" / "src" / "river" / "river.css"
 MOST = 2.5
 STEPS = tuple(f"--step-{n}" for n in ("-2", "-1", "0", "1", "2", "3", "4", "5"))
 TOKEN = re.compile(
-    r"^\s*(--step-[-0-9]+):\s*clamp\(\s*([0-9.]+)rem\s*,\s*[-0-9.]+rem\s*\+\s*[-0-9.]+vw\s*,"
+    r"^\s*(--(?:step-[-0-9]+|type-[a-z-]+)):\s*clamp\(\s*([0-9.]+)rem\s*,\s*[-0-9.]+rem\s*\+\s*[-0-9.]+vw\s*,"
     r"\s*([0-9.]+)rem\s*\)\s*;",
     re.MULTILINE,
 )
 # Any declaration of a step, whatever its value, so a step written another way is not skipped.
-DECLARED = re.compile(r"^\s*(--step-[-0-9]+):", re.MULTILINE)
+DECLARED = re.compile(r"^\s*(--(?:step-[-0-9]+|type-[a-z-]+)):", re.MULTILINE)
 
 
 def steps(css: str) -> dict[str, tuple[float, float]]:
@@ -55,6 +57,14 @@ def test_every_step_is_read(css: str) -> None:
 
 
 def test_every_step_doubles_by_500_percent_zoom(css: str) -> None:
+    assert too_wide(css) == []
+
+
+def test_every_size_of_the_public_site_doubles_by_500_percent_zoom() -> None:
+    """Each --type-* token is read, and none is too wide."""
+    css = RIVER.read_text(encoding="utf-8")
+    assert len(steps(css)) > 1
+    assert tuple(steps(css)) == tuple(DECLARED.findall(css))
     assert too_wide(css) == []
 
 

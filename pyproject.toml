@@ -88,6 +88,9 @@ not-ours = [
     "site/public/fonts/lora-3.021-OFL.txt",
     "site/public/fonts/noto-serif-tamil-v2.004-OFL.txt",
     "site/public/fonts/source-sans-3.052-LICENSE.md",
+    "site/src/river/public/fonts/arima-1.100-OFL.txt",
+    "site/src/river/public/fonts/mukta-malar-2.538-OFL.txt",
+    "site/src/river/public/fonts/tiro-tamil-1.65-OFL.txt",
     "uv.lock",
 ]
 

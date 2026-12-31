@@ -1,11 +1,9 @@
-<p align="center">
+<h1 align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="site/public/logo-on-dark.svg">
-    <img src="site/public/logo.svg" alt="The Vergalin logo: a tree with green leaves and golden roots" width="94" height="96">
+    <source media="(prefers-color-scheme: dark)" srcset="site/src/river/art/wordmark-on-dark.svg">
+    <img src="site/src/river/art/wordmark-on-light.svg" alt="Vergalin" width="400" height="64">
   </picture>
-</p>
-
-<h1 align="center">Vergalin</h1>
+</h1>
 
 <p align="center">
   Of the roots. The family's genealogy and home on the web.<br>
@@ -24,7 +22,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/images/home.webp" alt="The home page: the embossed title Of the roots. beside the gold tree logo on a large frosted glass card, over soft peach and green light with a clay sphere and thin white curves, under the floating glass header with the VERGALIN wordmark" width="900">
+  <img src="docs/images/home.webp" alt="The home page: the words Of the roots. on a dark green bank, a river running down beside them, and the Mettur Dam at dawn on the other bank; the river becomes roots over the Tamil word the name comes from" width="900">
 </p>
 
 ## What this is
@@ -44,10 +42,10 @@ It shows no family: the family tree is on the family's private site, where relat
 - **The family tree is private.** The home page invites relatives to sign in on the family site to see it; the
   public site shows no tree, no name and no relationship
   ([why](docs/decisions/2026-12-05-a-general-public-site.md)).
-- **The design.** The family's gold tree logo, traced from our own artwork, on a glass card over soft light, under a
-  floating glass header with the VERGALIN wordmark. The glass follows written rules: only a few floating elements,
-  readable labels, and solid for visitors who turn transparency down or contrast up. Set in Lora (as Vergalin
-  Heading), Source Sans 3 (as Vergalin Text), Cinzel for the wordmark (as Vergalin Wordmark) and Noto Serif Tamil.
+- **The design.** A river comes down between two banks and becomes roots, over the Tamil word the name comes from. The
+  name is drawn, its V made of two banks. The site follows the device's light or dark, works without a script, and is
+  set in Arima, Mukta Malar and Tiro Tamil ([why](docs/decisions/2026-12-31-the-river-design.md)). The family's
+  private site keeps the earlier design for now.
 
 ## Privacy by design
 
@@ -77,7 +75,7 @@ flowchart LR
 
 Why: [the static-site decision](docs/decisions/2026-11-27-static-site-served-as-assets-only.md),
 [the deploy decision](docs/decisions/2026-11-27-deploy-from-a-protected-environment.md) and
-[the design decision](docs/decisions/2026-11-28-the-site-design.md).
+[the design decision](docs/decisions/2026-12-31-the-river-design.md).
 
 ## Getting started
 
