@@ -8,3 +8,6 @@ savePrefix: "" # pnpm add writes exact versions
 allowBuilds:
   # Each entry: true (runs) or false (skipped), with the reason.
   {}
+overrides:
+  # Astro loads svgo only for its SVG optimizer, which this site does not switch on; a build that needs it fails.
+  "astro>svgo": "-"
