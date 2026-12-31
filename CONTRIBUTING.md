@@ -37,6 +37,7 @@ From the repository root, unless the command starts with `cd deploy` or `cd site
 | Move playwright-core to a release that supports a newer Chrome | `cd site && corepack pnpm add -D --save-exact playwright-core@<version>`, the newest release at least 7 days old whose Chromium (its `browsers.json`) is at least Chrome's major version; pnpm refuses a newer one; then run the three rows above |
 | Check the live site against a build of what is deployed | `uv run --locked python -B scripts/check-live-site.py site/dist https://vergalin.com` (the deploy runs it after each deploy) |
 | Remake the README's pictures in `docs/images/` | `cd site && corepack pnpm run readme-images` (needs Chrome; `CHROME` names another) |
+| Check the Python lockfile's ages | `uv lock --check --refresh`; when it fails, `uv lock --refresh` mends the lockfile, and plain `uv lock` may not |
 | Check the site's lockfile ages | `cd site && corepack pnpm install --frozen-lockfile --lockfile-only` |
 | Remake the site's fonts | download the three releases and the Cinzel font that `scripts/make-fonts.py` names, then `uv run --locked python -B scripts/make-fonts.py <Lora zip> <Source Sans 3 VF zip> <Noto Serif Tamil zip> <Cinzel-Regular.ttf>` |
 

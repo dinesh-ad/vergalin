@@ -23,7 +23,8 @@ jobs:
         with:
           version: "0.13.7"
           enable-cache: false
-      # Without --refresh uv trusts a lockfile that says it follows the rule, and a younger version in it passes.
+      # Without --refresh uv trusts a lockfile that says it follows the rule, and a younger version in it passes. It also
+      # fails when a project has added a file to a version we lock: `uv lock --refresh` mends it, plain `uv lock` does not.
       - name: The Python lockfile holds only versions at least 7 days old
         run: uv lock --check --refresh
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
