@@ -1,9 +1,10 @@
 ---
-// The public site's home page ("@home" in astro.config.mjs): a river between two banks that becomes roots, as drawn
+// The home page of both sites: a river between two banks that becomes roots, as drawn
 // (docs/decisions/2026-12-31-the-river-design.md). Its words are content/home.ts's; its lines are water.ts's; how the two
-// drawings, for 1440 and for 390 px, meet every other width is in river.css.
-import type { ImageMetadata } from "astro";
+// drawings, for 1440 and for 390 px, meet every other width is in river.css. What stands in its slots is the public
+// site's; the family site's home page, src/family/Home.astro, fills them with its own. "@page" is each site's frame.
 import { getImage, Picture } from "astro:assets";
+import Page from "@page";
 import cassava from "../assets/highlight-cassava.webp";
 import mangoes from "../assets/highlight-mangoes.webp";
 import steelPlant from "../assets/highlight-steel-plant.webp";
@@ -13,30 +14,25 @@ import PhotoCredits from "../components/PhotoCredits.astro";
 import Sources from "../components/Sources.astro";
 import { home } from "../content/home";
 import { type Lang, url } from "../i18n";
-import dawn from "./art/mettur-dam-at-dawn-toned.webp";
 import phoneDark from "./art/peacock-phone-dark.svg";
 import phoneLight from "./art/peacock-phone-light.svg";
 import wideDark from "./art/peacock-wide-dark.svg";
 import wideLight from "./art/peacock-wide-light.svg";
-import Page from "./Page.astro";
-import { phone, wide } from "./water";
+import HeroDrawing from "./HeroDrawing.astro";
+import { cut } from "./photo";
 
 interface Props {
   lang: Lang;
+  tree?: string; // where "See the family tree" leads: the public site's lines about it, unless a page says otherwise
 }
 
-const { lang } = Astro.props;
+const { lang, tree = url(lang, "/", "family") } = Astro.props;
 const s = home[lang];
 const photos = { mangoes, steelPlant, cassava, yercaud };
 const known = s.highlights.filter((item) => item.photo !== null);
 const dam = s.highlights.find((item) => item.photo === null);
 
-// A photo cut from the left to the part its bank ever shows. The first screen's: the right 69 % on the wide drawing, the
-// right 54 % on the phone's. The second one, on phones: the right 67 %.
-const cut = (src: ImageMetadata, width: number, widths: number[]) =>
-  getImage({ src, width, height: src.height, widths, fit: "cover", position: "right", format: "webp" });
-const dawnWide = await cut(dawn, 1326, [960, 1326]);
-const dawnPhone = await cut(dawn, 1040, [520, 780, 1040]);
+// On phones the second photo's bank shows its right 67 %.
 const gatesPhone = await cut(gatesOpen, 1290, [480, 960, 1290]);
 const gates = await getImage({ src: gatesOpen, widths: [960, 1280, 1760, 1935], format: "webp" });
 const wideScreen = "(min-width: 64em)";
@@ -47,36 +43,12 @@ const dark = "(prefers-color-scheme: dark)";
   <div class="water">
     <section class="hero" aria-labelledby="hero">
       <div class="hero-words">
-        <h1 id="hero">{s.hero}</h1>
+        <slot name="welcome" /><h1 id="hero">{s.hero}</h1>
         <p>{s.lead}</p>
-        <a href={url(lang, "/", "family")} class="button">{s.seeTree}</a>
+        <a href={tree} class="button">{s.seeTree}</a>
         <a href={url(lang, "/", "place")} class="hero-more">{s.seePlace}</a>
       </div>
-      <div class="hero-drawing">
-        <picture>
-          <source media={wideScreen} srcset={dawnWide.srcSet.attribute} sizes="(min-width: 90em) 1384px, 96vw" width="1326" height={dawn.height} />
-          <img
-            src={dawnPhone.src}
-            srcset={dawnPhone.srcSet.attribute}
-            sizes="(min-width: 46em) 667px, (min-width: 33em) 565px, 108vw"
-            width="1040"
-            height={dawn.height}
-            fetchpriority="high"
-            alt={s.damDawnAlt}
-            class="hero-photo"
-          />
-        </picture>
-        <svg class="drawing wide river" viewBox="-560 150 2560 1310" aria-hidden="true" focusable="false">
-          <path class="paper" fill-rule="evenodd" d={wide.photo} />
-          <path class="bank" d={wide.bank} />
-          <path class="flow" d={wide.river} />
-        </svg>
-        <svg class="drawing phone river" viewBox="-185 459 760 585" aria-hidden="true" focusable="false">
-          <path class="paper" fill-rule="evenodd" d={phone.photo} />
-          <path class="bank" d={phone.bank} />
-          <path class="flow" d={phone.river} />
-        </svg>
-      </div>
+      <HeroDrawing />
     </section>
 
     <section id="name" class="name" aria-labelledby="name-heading">
@@ -132,12 +104,12 @@ const dark = "(prefers-color-scheme: dark)";
       <svg class="drawing phone peacock-bank" viewBox="-185 0 760 330" aria-hidden="true" focusable="false">
         <path d="M1 230.1C-60 236-130 222-190 232V330H1ZM389 231.6C440 237.6 520 226 580 236V330H389Z" />
       </svg>
-      <picture>
+      <slot name="peacock"><picture>
         <source media={`${wideScreen} and ${dark}`} srcset={wideDark.src} width="1440" height="560" />
         <source media={wideScreen} srcset={wideLight.src} width="1440" height="560" />
         <source media={dark} srcset={phoneDark.src} width="390" height="330" />
         <img src={phoneLight.src} width="390" height="330" loading="lazy" decoding="async" alt="" class="peacock-bird" />
-      </picture>
+      </picture></slot>
     </div>
   </section>
 
@@ -181,9 +153,9 @@ const dark = "(prefers-color-scheme: dark)";
     <svg class="drawing phone family-wave" viewBox="-185 0 760 44" aria-hidden="true" focusable="false">
       <path d="M-190 0H580V20C520 30 440 11 390 24C310 44 250 14 180 22C110 30 60 10 0 30C-50 47-120 20-190 30Z" />
     </svg>
-    <h2 id="family-heading">{s.privateHeading}</h2>
+    <slot name="family"><h2 id="family-heading">{s.privateHeading}</h2>
     <p>{s.privateNote}</p>
-    <a href={s.familySite} class="button">{s.signIn}</a>
+    <a href={s.familySite} class="button">{s.signIn}</a></slot>
   </section>
 
   <section id="backup" class="backup" aria-labelledby="backup-heading">

@@ -33,13 +33,13 @@ CHECK = ROOT / "scripts" / "check-built-site.py"
 # The sign-in pages, each with its heading; their apostrophes are typographic.
 APOSTROPHE = "\N{RIGHT SINGLE QUOTATION MARK}"
 AUTH = {
-    "auth/sign-in.html": "Welcome to the Vergalin family site",
+    "auth/sign-in.html": "Welcome home.",
     "auth/not-allowed.html": f"This Google account isn{APOSTROPHE}t on the family list",
     "auth/sign-in-failed.html": f"Signing in didn{APOSTROPHE}t finish",
     "auth/sign-out.html": "Sign out of the family site?",
     "auth/signed-out.html": f"You{APOSTROPHE}re signed out",
 }
-SIGN_OUT_LINK = 'href="/auth/sign-out" lang="en"'
+SIGN_OUT_LINK = 'href="/auth/sign-out"'
 LABEL = ">Family</span>"
 pytestmark = pytest.mark.build
 
@@ -164,7 +164,7 @@ def test_public_mode_shows_no_living_name_or_year(public: Path) -> None:
         assert not [n for n in LIVING + NEVER if n in page], name
         assert "Born " not in page, name
         assert NOINDEX not in page, name
-        assert "Former partner" not in page, name
+        assert "former partner" not in page.lower(), name
 
 
 def description(page: str) -> str:
@@ -202,14 +202,14 @@ def test_an_unnamed_partner_reads_by_the_person_they_joined(family: Path) -> Non
     assert "Example Theta's partner" in tree
 
 
-def test_the_home_preview_tells_gender_by_hidden_words_in_the_page_s_language(
+def test_the_home_preview_tells_gender_by_hidden_words(
     family: Path,
 ) -> None:
     """Family mode's home only: the public home has no preview."""
     html = pages(family)
     for name, man, woman in (("index.html", "man", "woman"),):
         for word in (man, woman):
-            assert len(re.findall(rf'class="sr-only" lang="\w\w">{word}<', html[name])) == 2, name
+            assert len(re.findall(rf'class="unseen">{word}<', html[name])) == 2, name
 
 
 def test_the_couple_sign_is_an_infinity_sign(public: Path, family: Path) -> None:
@@ -220,7 +220,7 @@ def test_the_couple_sign_is_an_infinity_sign(public: Path, family: Path) -> None
         assert "interlocking rings" not in tree
         assert tree.count('aria-label="Infinity sign"') == 1
         assert re.search(
-            r'aria-label="Infinity sign"[^>]*>.*?</svg>\s*joins two partners\.', tree, re.DOTALL
+            r'aria-label="Infinity sign"[^>]*>.*?</svg>\s*Partners</li>', tree, re.DOTALL
         )
         signs = re.findall(r'<svg[^>]*data-sign="infinity".*?</svg>', tree, re.DOTALL)
         assert len(signs) > 1
@@ -234,14 +234,14 @@ def test_the_couple_sign_is_an_infinity_sign(public: Path, family: Path) -> None
 def test_a_former_partner_gets_the_sign_with_a_break(family: Path) -> None:
     """Only the couple that ended carries the broken sign, and the key names it once."""
     tree = pages(family)["family-tree.html"]
-    couples = re.findall(r'<ul aria-label="Couple".*?</ul>', tree, re.DOTALL)
+    couples = re.findall(r'<ul [^>]*aria-label="Couple".*?</ul>', tree, re.DOTALL)
     ended = [c for c in couples if 'data-sign="ended"' in c]
     assert len(ended) == 1
     assert "Example Former" in ended[0]
     assert all("Example Former" not in c for c in couples if c not in ended)
     assert tree.count('aria-label="Infinity sign with a break"') == 1
     assert re.search(
-        r'aria-label="Infinity sign with a break"[^>]*>.*?</svg>\s*joins two former partners\.',
+        r'aria-label="Infinity sign with a break"[^>]*>.*?</svg>\s*Former partners</li>',
         tree,
         re.DOTALL,
     )
@@ -252,7 +252,7 @@ def test_family_mode_shows_names_and_marks_every_page_noindex(family: Path) -> N
     tree = html["family-tree.html"]
     assert [n for n in [*LIVING, "Example Creator"] if n not in tree] == []
     assert "Born 1990" in tree
-    assert tree.count("Former partner") == 1
+    assert tree.count("former partner ") == 1
     assert "Living family are shown only as private cards." not in tree
     assert 'Years marked "about" are estimates.' in tree
     for name, page in html.items():
@@ -282,8 +282,8 @@ def test_family_mode_has_the_five_sign_in_pages(family: Path) -> None:
 
 
 def test_the_forms_are_the_sign_out_page_s_and_each_page_s_scheme_switch(family: Path) -> None:
-    """Only the sign-out page signs out; every page has the colour scheme switch: once under a
-    sign-in page's card, and in the header and the footer of every other page
+    """Only the sign-out page signs out; every page has the colour scheme switch: once on a
+    sign-in page, and in the header and the phone's menu of every other page
     (docs/decisions/2026-12-01-space-glass-and-two-schemes.md)."""
     for name, page in pages(family).items():
         sign_out = re.findall(r'<form[^>]* method="post"[^>]* action="/auth/logout"', page)

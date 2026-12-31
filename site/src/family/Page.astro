@@ -1,0 +1,68 @@
+---
+// The family site's frame ("@page" in astro.config.mjs): the shared one, src/river/Page.astro, with "Family" beside the
+// name, the way around, Sign out and the colour scheme switch
+// (docs/decisions/2026-12-31-the-river-design-of-the-family-site.md). The way around stands once in the page: at the top
+// on a computer, in a bar at the bottom on a phone (family.css). Its "You" is each viewer's own, hidden until the host
+// picks; the privacy page and the 404 are about no one and have none.
+import "../river/river.css";
+import "./family.css";
+import { type Lang, layout, type Page, url } from "../i18n";
+import Frame from "../river/Page.astro";
+import { viewers } from "./model";
+import SchemeSwitch from "./SchemeSwitch.astro";
+import Wordmark from "./Wordmark.astro";
+
+interface Props {
+  lang: Lang;
+  page: Page | null; // null: the 404 page, which has no address of its own
+  title: string;
+  description: string;
+  at?: "tree" | "everyone"; // the part of the way around that the page belongs to
+  within?: boolean; // the page is one below that part, not the part itself: a person's page
+  own?: string; // the person whose page this is
+}
+
+const { lang, page, title, description, at, within = false, own } = Astro.props;
+const s = layout[lang];
+const here = within ? "true" : "page";
+const linked = page === null || page === "/privacy" ? [] : viewers;
+const icons = [
+  { id: "i-tree", d: "M12 3v5M12 8a4 4 0 0 0-4 4H6v3M12 8a4 4 0 0 1 4 4h2v3M4 15h4v4H4zM16 15h4v4h-4zM10 1h4v4h-4z" },
+  { id: "i-everyone", d: "M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21v-1a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v1M16.5 3.4a4 4 0 0 1 0 7.2M18.5 14.4A6 6 0 0 1 22 20v1" },
+  { id: "i-you", d: "M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1" },
+];
+const pages = [
+  { href: url(lang, "/"), text: s.home, current: page === "/" },
+  { href: url(lang, "/", "name"), text: s.name, current: false },
+  { href: url(lang, "/", "place"), text: s.place, current: false },
+];
+---
+
+<Frame lang={lang} page={page} title={title} description={description} tree={url(lang, "/family-tree")}>
+  <meta slot="robots" name="robots" content="noindex, nofollow" />
+  <Wordmark slot="wordmark" />
+  <Fragment slot="beside">
+    <span class="family-tag">Family</span>
+    <nav class="tabs" aria-label="Family">
+      <svg width="0" height="0" class="icons" aria-hidden="true" focusable="false">
+        {icons.map(({ id, d }) => <symbol id={id} viewBox="0 0 24 24"><path d={d} /></symbol>)}
+      </svg>
+      <a href="/family-tree" aria-current={at === "tree" ? here : undefined}><svg aria-hidden="true"><use href="#i-tree"></use></svg>Tree</a>
+      <a href="/people" aria-current={at === "everyone" ? here : undefined}><svg aria-hidden="true"><use href="#i-everyone"></use></svg>Everyone</a>
+      {linked.map((v) => <a href={`/people/${v}`} data-for-viewer={v} hidden aria-current={v === own ? "page" : undefined}><svg aria-hidden="true"><use href="#i-you"></use></svg>You</a>)}
+    </nav>
+    <div class="top-end">
+      <a href="/auth/sign-out">Sign out</a>
+      <SchemeSwitch place="header" />
+    </div>
+  </Fragment>
+  <Fragment slot="menu">
+    <ul>
+      {pages.map(({ href, text, current }) => <li><a href={href} class="menu-link" aria-current={current ? "page" : undefined}>{text}</a></li>)}
+    </ul>
+    <a href="/auth/sign-out" class="button">Sign out</a>
+    <SchemeSwitch place="menu" />
+    <a href={url(lang, "/privacy")} class="menu-link menu-privacy">{s.privacyPolicy}</a>
+  </Fragment>
+  <slot />
+</Frame>

@@ -1,7 +1,8 @@
 # Family mode's sign-in pages and Sign out
 
 Date: 2026-11-29
-Status: accepted
+Status: accepted; the glass card, the first page's heading and the lines about `global.css` are superseded by
+[The river design of the family site](2026-12-31-the-river-design-of-the-family-site.md)
 
 ## Context
 

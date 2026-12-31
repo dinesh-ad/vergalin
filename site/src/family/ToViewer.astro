@@ -5,13 +5,11 @@
 import { creator, viewers } from "./model";
 
 interface Props {
-  words: "Back to" | "Start from";
-  class: string;
   own?: string; // the person whose page this is
 }
 
-const { words, class: className, own } = Astro.props;
+const { own } = Astro.props;
 ---
 
-{creator && creator.id !== own && <a href={`/people/${creator.id}`} class={className} data-for-viewer="">{words} {creator.name}</a>}
-{viewers.filter((v) => v !== own).map((v) => <a href={`/people/${v}`} class={className} data-for-viewer={v} hidden>{words} you</a>)}
+{creator && creator.id !== own && <a href={`/people/${creator.id}`} class="ghost" data-for-viewer="">Back to {creator.name}</a>}
+{viewers.filter((v) => v !== own).map((v) => <a href={`/people/${v}`} class="ghost" data-for-viewer={v} hidden>Back to you</a>)}

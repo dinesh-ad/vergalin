@@ -45,7 +45,7 @@ It shows no family: the family tree is on the family's private site, where relat
 - **The design.** A river comes down between two banks and becomes roots, over the Tamil word the name comes from. The
   name is drawn, its V made of two banks. The site follows the device's light or dark, works without a script, and is
   set in Arima, Mukta Malar and Tiro Tamil ([why](docs/decisions/2026-12-31-the-river-design.md)). The family's
-  private site keeps the earlier design for now.
+  private site has the same design ([why](docs/decisions/2026-12-31-the-river-design-of-the-family-site.md)).
 
 ## Privacy by design
 

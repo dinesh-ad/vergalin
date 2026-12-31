@@ -11,7 +11,6 @@ export function url(_lang: Lang, page: Page, anchor = ""): string {
 
 export const layout = {
   en: {
-    logoAlt: "The Vergalin logo: a tree with green leaves and golden roots",
     nav: "Site",
     menu: "Menu",
     skip: "Skip to content",

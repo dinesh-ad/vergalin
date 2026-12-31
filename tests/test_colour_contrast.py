@@ -1,14 +1,11 @@
-"""Every colour pair the site shows, scored from the stylesheets' tokens, in both schemes.
+"""Every colour pair the sites show, scored from the stylesheets' tokens, in both schemes.
 
-Each colour is written once as light-dark(light, dark), in the family site's
-site/src/styles/global.css (docs/decisions/2026-12-01-space-glass-and-two-schemes.md) and in the
-public site's site/src/river/river.css (docs/decisions/2026-12-31-the-river-design.md). This test
-reads those values, resolves var() and light-dark(), and computes the WCAG contrast ratio of each
-pair below in the light and in the dark scheme: text needs 4.5:1 (WCAG 2.2 SC 1.4.3), and a ring,
-an edge that carries meaning or a focus ring needs 3:1 (SC 1.4.11). A translucent colour (the
-glass, the light button) is laid over each ground it floats on, and the pair is scored against the
-result. Rendered pages are still measured in Chrome for the decision record; this test keeps the
-tokens honest between those checks.
+Each colour is written once as light-dark(light, dark): the shared ones in site/src/river/river.css
+(docs/decisions/2026-12-31-the-river-design.md), the family site's own in
+site/src/family/family.css (docs/decisions/2026-12-31-the-river-design-of-the-family-site.md). This
+test reads those values, resolves light-dark(), and computes the WCAG contrast ratio of each pair
+below in the light and in the dark scheme: text needs 4.5:1 (WCAG 2.2 SC 1.4.3), and a line or an
+edge that carries meaning and a focus ring need 3:1 (SC 1.4.11).
 """
 
 import re
@@ -17,64 +14,14 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-CSS = ROOT / "site" / "src" / "styles" / "global.css"
 RIVER = ROOT / "site" / "src" / "river" / "river.css"
+FAMILY = ROOT / "site" / "src" / "family" / "family.css"
 SCHEMES = ("light", "dark")
 
 type Rgba = tuple[float, float, float, float]
 
-# Text: 4.5:1. Each pair is (words, ground) by token name; a list of grounds means each of them.
-PAGE = ["sandalwood", "card", "sand"]
-GLASS = [f"glass-bottom@{ground}" for ground in ("sandalwood", "sand", "forest", "hero-top")]
-TEXT: list[tuple[str, str | list[str]]] = [
-    # The page and paper.
-    ("ink", PAGE),
-    ("muted", PAGE),
-    ("meta", ["card", "sand"]),
-    ("lead", PAGE),
-    ("temple", PAGE),
-    ("kaveri", PAGE),
-    ("tree-tag", PAGE),
-    ("creator-ink", ["card", "tag-fill"]),
-    # Chips and tags.
-    ("tree-tag", ["tag-fill", "tag-soft"]),
-    ("kaveri", ["man"]),
-    ("temple", ["woman"]),
-    # "You" on the viewer's own card: paper on ink (the chip in site/src/family/You.astro).
-    ("card", ["ink"]),
-    # Red fills: the buttons, the current language, the creator's badge.
-    ("on-red", ["red", "red-end", "red-hover", "btn-red-top", "btn-red-bottom"]),
-    # The teal "Open the full tree" button.
-    ("on-teal", ["kaveri"]),
-    # The hero: eyebrow, title and paragraph on its light.
-    ("kaveri", ["hero-top", "hero-bottom"]),
-    ("ink", ["hero-top", "hero-bottom"]),
-    # The family home page's welcome line links to the viewer's page.
-    ("temple", ["hero-top", "hero-bottom"]),
-    ("lead", ["hero-top", "hero-bottom"]),
-    # The light button's words on its translucent fill, over the hero.
-    ("kaveri", ["btn-light-bottom@hero-top", "btn-light-bottom@hero-bottom"]),
-    # The "Our name" band: heading, text, eyebrow, wordmark and tagline on the logo's green.
-    ("band-text", ["forest", "forest-lift", "forest-deep"]),
-    ("straw", ["forest", "forest-lift", "forest-deep"]),
-    ("wordmark", ["forest", "forest-lift", "forest-deep"]),
-    ("gold", ["forest", "forest-lift", "forest-deep"]),
-    # The header's labels and the place tag, on the glass's thinner end over each ground below it.
-    ("ink", GLASS),
-    ("lead", GLASS),
-]
-
-# Rings, edges that carry meaning, and the focus ring: 3:1.
-NON_TEXT: list[tuple[str, str | list[str]]] = [
-    ("kaveri", ["card", "sand"]),
-    ("temple", ["card", "sand"]),
-    ("unrecorded", ["card", "sand"]),
-    # The switch's chosen option, its thumb's ring. The tree's gold is decoration, never a sign.
-    ("tree-tag", ["card", "glass-bottom@sandalwood", "glass-bottom@hero-top"]),
-    ("ring", [*PAGE, "hero-top", "hero-bottom"]),
-]
-
-# The public site: the page, the soft bank under the district, and the dark bank.
+# Each pair is (words, ground) by token name; a list of grounds means each of them.
+# Both sites, text, 4.5:1: the page, the soft bank under the district, and the dark bank.
 RIVER_TEXT: list[tuple[str, str | list[str]]] = [
     ("ink", ["page", "soft"]),
     ("text", ["page", "soft"]),
@@ -92,10 +39,32 @@ RIVER_NON_TEXT: list[tuple[str, str | list[str]]] = [
     ("on-bank", ["bank"]),
 ]
 
+# The family site's rows: on the page, on a card, on the creator's line, and where a link led to.
+ROWS = ["page", "card", "line", "here"]
+FAMILY_TEXT: list[tuple[str, str | list[str]]] = [
+    ("ink", ROWS),
+    ("text", ROWS),
+    # A leaf's letter, and the chip "You".
+    ("man", ROWS),
+    ("woman", ROWS),
+    ("unrecorded", ROWS),
+    ("page", ["ink"]),
+]
+# A leaf's edge says man, woman or not recorded, on the band's leaf too; the edge of the creator's
+# line; the river's streams, which lead to the children; the outline of the row a link led to.
+FAMILY_NON_TEXT: list[tuple[str, str | list[str]]] = [
+    ("man", ROWS),
+    ("woman", ROWS),
+    ("unrecorded", ROWS),
+    ("line-edge", ["page"]),
+    ("flow", ["page"]),
+    ("ink", ROWS),
+]
+
 
 def theme(css: str) -> dict[str, str]:
-    """The --color-* declarations of the first @theme or :root block that has any, by name."""
-    block = re.search(r"(?:@theme[^{]*|:root )\{([^}]*--color-.*?)\n\}", css, re.S)
+    """The --color-* declarations of the first :root block that has any, by name."""
+    block = re.search(r":root \{([^}]*--color-.*?)\n\}", css, re.S)
     assert block, "the stylesheet has no block of colours"
     return dict(re.findall(r"--color-([a-z0-9-]+):\s*([^;]+);", block.group(1)))
 
@@ -165,59 +134,58 @@ def pairs(table: list[tuple[str, str | list[str]]]) -> list[tuple[str, str]]:
 
 
 @pytest.fixture(scope="module")
-def tokens() -> dict[str, str]:
-    return theme(CSS.read_text(encoding="utf-8"))
-
-
-@pytest.fixture(scope="module")
 def river() -> dict[str, str]:
     return theme(RIVER.read_text(encoding="utf-8"))
 
 
-def test_every_colour_is_written_once_for_both_schemes(tokens: dict[str, str]) -> None:
+@pytest.fixture(scope="module")
+def family(river: dict[str, str]) -> dict[str, str]:
+    """The family site loads both stylesheets."""
+    return river | theme(FAMILY.read_text(encoding="utf-8"))
+
+
+def test_every_colour_is_written_once_for_both_schemes(family: dict[str, str]) -> None:
     """Each token reads in both schemes; the page follows the device unless the switch fixes it."""
-    for name in tokens:
-        if name == "*":
-            continue
+    for name in family:
         for scheme in SCHEMES:
-            colour(name, scheme, tokens)
-    css = CSS.read_text(encoding="utf-8")
-    assert re.search(r":root \{\s*color-scheme: light dark;", css)
+            colour(name, scheme, family)
+    assert re.search(r":root \{\s*color-scheme: light dark;", RIVER.read_text(encoding="utf-8"))
+    css = FAMILY.read_text(encoding="utf-8")
     assert re.search(r':root\[data-scheme="light"\] \{\s*color-scheme: light;', css)
     assert re.search(r':root\[data-scheme="dark"\] \{\s*color-scheme: dark;', css)
 
 
 @pytest.mark.parametrize("scheme", SCHEMES)
-@pytest.mark.parametrize(("words", "ground"), pairs(TEXT))
-def test_text_keeps_aa(tokens: dict[str, str], scheme: str, words: str, ground: str) -> None:
-    got = ratio(colour(words, scheme, tokens), colour(ground, scheme, tokens))
-    assert got >= 4.5, f"{words} on {ground} in {scheme}: {got:.2f}"
-
-
-@pytest.mark.parametrize("scheme", SCHEMES)
-@pytest.mark.parametrize(("mark", "ground"), pairs(NON_TEXT))
-def test_rings_and_focus_keep_three_to_one(
-    tokens: dict[str, str], scheme: str, mark: str, ground: str
-) -> None:
-    got = ratio(colour(mark, scheme, tokens), colour(ground, scheme, tokens))
-    assert got >= 3, f"{mark} on {ground} in {scheme}: {got:.2f}"
-
-
-@pytest.mark.parametrize("scheme", SCHEMES)
 @pytest.mark.parametrize(("words", "ground"), pairs(RIVER_TEXT))
-def test_the_public_sites_text_keeps_aa(
-    river: dict[str, str], scheme: str, words: str, ground: str
-) -> None:
+def test_text_keeps_aa(river: dict[str, str], scheme: str, words: str, ground: str) -> None:
     got = ratio(colour(words, scheme, river), colour(ground, scheme, river))
     assert got >= 4.5, f"{words} on {ground} in {scheme}: {got:.2f}"
 
 
 @pytest.mark.parametrize("scheme", SCHEMES)
 @pytest.mark.parametrize(("mark", "ground"), pairs(RIVER_NON_TEXT))
-def test_the_public_sites_focus_keeps_three_to_one(
+def test_lines_and_focus_keep_three_to_one(
     river: dict[str, str], scheme: str, mark: str, ground: str
 ) -> None:
     got = ratio(colour(mark, scheme, river), colour(ground, scheme, river))
+    assert got >= 3, f"{mark} on {ground} in {scheme}: {got:.2f}"
+
+
+@pytest.mark.parametrize("scheme", SCHEMES)
+@pytest.mark.parametrize(("words", "ground"), pairs(FAMILY_TEXT))
+def test_the_family_sites_text_keeps_aa(
+    family: dict[str, str], scheme: str, words: str, ground: str
+) -> None:
+    got = ratio(colour(words, scheme, family), colour(ground, scheme, family))
+    assert got >= 4.5, f"{words} on {ground} in {scheme}: {got:.2f}"
+
+
+@pytest.mark.parametrize("scheme", SCHEMES)
+@pytest.mark.parametrize(("mark", "ground"), pairs(FAMILY_NON_TEXT))
+def test_the_family_sites_lines_keep_three_to_one(
+    family: dict[str, str], scheme: str, mark: str, ground: str
+) -> None:
+    got = ratio(colour(mark, scheme, family), colour(ground, scheme, family))
     assert got >= 3, f"{mark} on {ground} in {scheme}: {got:.2f}"
 
 

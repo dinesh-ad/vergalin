@@ -1,75 +1,39 @@
 ---
-// One person as a row inside a card (docs/decisions/2026-11-30-family-mode-tree-and-person-pages.md): the avatar's
-// initial, the name as a link to their page, the years, then badges: the creator's line, and for a partner who joined
-// the family, "Joined the family" and the family they come from. The creator's row is larger and reads "Creator of the
-// family tree". An unnamed person reads by relationship, "<Name>'s partner". The row's left edge and the avatar's ring
-// show the gender by colour and shape, with the words for screen readers. No role words: not everyone marries, so no
-// one reads "Husband", "Wife", "Son" or "Daughter" (the second addendum). Name links are 44px tall on phones and at
-// least 24px elsewhere (WCAG 2.2 SC 2.5.8).
-import { creator, fromHref, genderOf, genderWords, initial, label, onLine, person, tone } from "./model";
-import Avatar from "./ui/avatar/Avatar.astro";
-import AvatarFallback from "./ui/avatar/AvatarFallback.astro";
-import Badge from "./ui/badge/Badge.astro";
+// One person as a row (docs/decisions/2026-11-30-family-mode-tree-and-person-pages.md): the leaf, the name as a link to
+// their page, the years, then what is worth a word: "Creator of the family tree", and for a partner who joined the
+// family, that they did and the family they come from. An unnamed person reads by relationship, "<Name>'s partner". No
+// role words: not everyone marries, so no one reads "Husband", "Wife", "Son" or "Daughter" (that record's second
+// addendum). With an id the row can be linked to, and is then marked "Here" (family.css).
+import type { HTMLTag } from "astro/types";
+import MarriageSign from "../components/MarriageSign.astro";
+import { creator, fromHref, genderOf, genderWords, inLine, label, onLine, person } from "./model";
+import Leaf from "./Leaf.astro";
 import TamilName from "./TamilName.astro";
 import You from "./You.astro";
 
 interface Props {
   id: string;
-  place: "born-in" | "joined";
-  context?: "tree" | "person"; // where a "from <family>" badge leads: the tree, or the family root's page
-  quiet?: boolean; // leave out the creator's badge
+  as?: HTMLTag;
+  anchor?: string | undefined;
+  joined?: boolean; // they joined this family as a partner
+  under?: { ended: boolean }; // they stand under the person they joined, with the sign between the two
+  context?: "tree" | "person"; // where "from <family>" leads: the tree, or the family root's page
 }
 
-const { id, place, context = "tree", quiet = false } = Astro.props;
+const { id, as: Tag = "div", anchor, joined = false, under, context = "tree" } = Astro.props;
 const p = person(id);
-const name = label(p);
-const role = p.former ? "Former partner" : null;
-const joined = place === "joined";
-const gender = genderOf(p);
-const edge = {
-  man: "shadow-[inset_4px_0_0_var(--color-kaveri)]",
-  woman: "shadow-[inset_4px_0_0_var(--color-temple)]",
-  none: "shadow-[inset_4px_0_0_var(--color-unrecorded)]",
-}[gender];
-const meta = [role, p.years].filter(Boolean).join(" · ");
 const from = joined ? p.from : null;
-const line = onLine(id);
-// A word longer than the card may break (overflow-wrap: anywhere), so a long name wraps at 320 px, never cut off.
-const link =
-  "inline-flex min-h-11 max-w-full items-center rounded-sm wrap-anywhere text-ink no-underline decoration-tree-gold decoration-2 underline-offset-4 hover:underline focus-visible:underline sm:min-h-6";
-// With a Tamil name the link stacks it under the English, one step smaller and muted.
-const named = p.ta ? link.replace("items-center", "flex-col items-start justify-center") : link;
-const chip = "inline-flex min-h-6 items-center rounded-full border px-2 text-(length:--step--2) font-semibold";
 ---
 
-{
-  p.creator ? (
-    <div data-person={p.id} data-gender={gender} class={`flex items-center gap-(--space-s) p-(--space-s) ${edge}`}>
-      <Avatar tone="creator" size="lg"><AvatarFallback>{initial(p)}</AvatarFallback></Avatar>
-      <div class="flex min-w-0 flex-col items-start gap-1.5">
-        {!quiet && <Badge variant="creator">Creator of the family tree</Badge>}
-        <You id={p.id} />
-        <a href={`/people/${p.id}`} class={`font-heading text-(length:--step-4) leading-[1.1] font-bold ${named}`}>{name}<TamilName ta={p.ta} /></a>
-        <span class="sr-only">{genderWords[gender]}</span>
-        {meta && <span class="text-(length:--step--1) text-meta">{meta}</span>}
-      </div>
-    </div>
-  ) : (
-    <div data-person={p.id} data-gender={gender} data-place={place} class={`flex items-center gap-(--space-xs) px-(--space-xs) sm:px-(--space-s) ${joined ? "py-(--space-2xs)" : "py-(--space-xs)"} ${edge}`}>
-      <Avatar tone={tone(p)} size={joined ? "sm" : "default"}><AvatarFallback>{initial(p)}</AvatarFallback></Avatar>
-      <div class="flex min-w-0 flex-1 flex-col gap-1">
-        <a href={`/people/${p.id}`} class={`font-heading leading-tight font-semibold ${joined ? "text-(length:--step-0)" : "text-(length:--step-1)"} ${named} ${p.unnamed ? "text-lead italic" : ""}`}>{name}<TamilName ta={p.ta} /></a>
-        <span class="sr-only">{genderWords[gender]}</span>
-        <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-(length:--step--1) text-muted">
-          <You id={p.id} />
-          {meta && <span>{meta}</span>}
-          {line && creator && <Badge variant="line">{creator.name}'s line</Badge>}
-          {joined && <span class={`${chip} border-tree-edge bg-sand/60 text-lead`}>Joined the family</span>}
-          {from && (
-            <a href={fromHref(from.id, context)} class={`${chip} border-border bg-card/70 text-kaveri no-underline hover:border-kaveri/50 hover:bg-man`}>from {from.title}</a>
-          )}
-        </div>
-      </div>
-    </div>
-  )
-}
+<Tag class={under ? "person joined" : "person"} id={anchor} data-person={id} data-gender={genderOf(p)} data-place={joined ? "joined" : "born-in"}>
+  {under && <span class="joint"><MarriageSign ended={under.ended} /></span>}
+  <Leaf id={id} />
+  <div>
+    <a href={`/people/${id}`} class="name-link">{label(p)}<TamilName ta={p.ta} /></a>
+    <span class="unseen">{genderWords[genderOf(p)]}{onLine(id) && creator && !p.creator && `, on the line down to ${creator.name}`}</span>
+    {p.creator && <p class="creator">Creator of the family tree</p>}
+    <p>{p.former ? `Former partner, ${inLine(p.years)}` : p.years}</p>
+    {joined && <p>Joined the family{from && <>{", "}<a href={fromHref(from.id, context)} data-from>from {from.title}</a></>}</p>}
+  </div>
+  <You id={id} />
+</Tag>

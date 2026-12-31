@@ -1,6 +1,6 @@
-// The home page's words, for both looks: the public site's (src/river/Home.astro) and the family site's
-// (src/components/Home.astro) each show those their design has room for. The site is in English; Tamil appears only where it is a name, each shown inside lang="ta":
-// Salem district and Tamil Nadu, with their Tamil Wikipedia spellings, and the Tamil word the name comes from
+// The home page's words, for both sites: src/river/Home.astro shows them, and src/family/Home.astro the few that are the
+// family site's own. The site is in English; Tamil appears only where it is a name, each shown inside lang="ta": Salem
+// district and Tamil Nadu, with their Tamil Wikipedia spellings, and the Tamil word the name comes from
 // (docs/decisions/2026-12-05-an-english-site-with-tamil-names.md). The Vergalin Backup text is the app's description
 // that Google's verification reads: change it only on purpose.
 export const home = {
@@ -8,13 +8,11 @@ export const home = {
     title: "Vergalin, of the roots",
     description:
       "Vergalin, of the roots: the family's home on the web, its genealogy and family tree, and the home of Vergalin Backup.",
-    eyebrow: "The family's home on the web",
     hero: "Of the roots.",
     placeTag: ["Tamil Nadu", "தமிழ்நாடு"],
     lead: "Vergalin keeps our family's story: the people who came before us, the land we come from, and what we pass on to those who come after.",
     seeTree: "See the family tree",
     seePlace: "Where we come from",
-    nameEyebrow: "Our name",
     nameHeading: "A tree stands because of the roots no one sees.",
     // Shown as: Vergalin comes from the Tamil <வேர்களின்> (vērkaḷin): <வேர்>, root, made plural, then “of the”. ...
     nameText: {
@@ -24,19 +22,15 @@ export const home = {
       root: "வேர்",
       after: ", root, made plural, then “of the”. Together: of the roots.",
     },
-    placeEyebrow: "Where we come from",
     placeHeading: "Where the Kaveri meets the plains",
     placeText:
       "Our family's roots are in Salem district, Tamil Nadu, where the Mettur Dam, finished in 1934, holds back the Kaveri as it leaves the hills.",
     // Where the family comes from: its English name and its Tamil name. Tamil Nadu, under it, is placeTag.
     origin: ["Salem district", "சேலம் மாவட்டம்"],
-    damCaption: "The Mettur Dam on the Kaveri.",
     // A few things the district is known for, one line each, every one from the sources below; no dates, numbers or
-    // rankings, which sources disagree on and which age. `photo` names a picture in each look's Home.astro, or null:
+    // rankings, which sources disagree on and which age. `photo` names a picture in src/river/Home.astro, or null:
     // the dam's is the large picture.
-    districtEyebrow: "What our district is known for",
-    districtHeading: "Salem district",
-    // The public site's own two lines. The place named in the first stands there and nowhere else, as a place only
+    // The place named in this line stands there and nowhere else, as a place only
     // (docs/invariants.md; tests/test_build_settings.py).
     peacocks: "In Mecheri, peacocks are a familiar sight.",
     knownFor: "What Salem district is known for",
@@ -76,7 +70,6 @@ export const home = {
       "The Mettur Dam at dawn: a long stone dam across the Kaveri with a wide reservoir behind it, water pouring from one sluice into the river below, and misty hills on the horizon.",
     damGatesAlt:
       "The Mettur Dam with its sluice gates open: white water pours through a row of stone arches into the river below, with the wide reservoir behind and misty hills beyond.",
-    damGatesCaption: "The Mettur Dam with its gates open.",
     // Each source by its site's name, the link on the name; Wikipedia's five by article, so each link says where it
     // goes.
     sourcesLabel: "Sources:",
@@ -155,9 +148,8 @@ export const home = {
         licenceHref: "https://creativecommons.org/licenses/by-sa/2.5/",
       },
     ],
-    treeEyebrow: "Family tree",
     treeHeading: "The ones who came before",
-    treeNote: "Only ancestors who have passed away are shown here. Living family stay private.",
+    treeNote: "This is a small part of our tree. The full tree shows the whole family.",
     openTree: "Open the full tree",
     privateHeading: "Kept for the family",
     privateNote:

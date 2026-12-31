@@ -1,29 +1,20 @@
 ---
-// One person's family view, at /people/<id> (docs/decisions/2026-11-30-family-mode-tree-and-person-pages.md): a
-// breadcrumb; a header card with the name, years and badges and the ways on; then parents, the couple and children
-// down the gold thread, with brothers and sisters and "In numbers" beside on wide screens. Every name moves the centre
-// to that person. The address holds the id, never a name. Under the name, how the person relates to the creator
-// (kinship.ts); a partner who joined a family says which. Child counts say "known" unless the list is complete.
-import "./family.css";
-import Page from "../layouts/Page.astro";
-import CoupleCard from "./CoupleCard.astro";
+// One person's family, at /people/<id> (docs/decisions/2026-12-31-the-river-design-of-the-family-site.md): on the dark
+// band the way back, the name, how they relate to whoever is looking, the years and families, the two ways on, and the
+// numbers; then the way from the viewer to them, person by person; then parents, partner, brothers and sisters, and the
+// children over the whole width. The address holds the id, never a name. Child counts say "known" unless the list is
+// complete.
+import Couple from "./Couple.astro";
 import GenderLegend from "./GenderLegend.astro";
-import { relation, relationTo } from "./kinship";
-import { childrenComplete, creator, familyHref, genderOf, genderWords, grandchildren, initial, label, onLine, people, person, siblings, tone, treeAnchor, viewers } from "./model";
+import { path, relation, relationTo } from "./kinship";
+import Leaf from "./Leaf.astro";
+import { bornIn, bornPlaces, childrenComplete, familyHref, generationWords, genderOf, genderWords, grandchildren, label, onLine, people, person, siblings, treeHref, viewers } from "./model";
 import OwnWords from "./OwnWords.astro";
-import ToViewer from "./ToViewer.astro";
-import Avatar from "./ui/avatar/Avatar.astro";
-import AvatarFallback from "./ui/avatar/AvatarFallback.astro";
-import Badge from "./ui/badge/Badge.astro";
-import Breadcrumb from "./ui/breadcrumb/Breadcrumb.astro";
-import BreadcrumbItem from "./ui/breadcrumb/BreadcrumbItem.astro";
-import BreadcrumbList from "./ui/breadcrumb/BreadcrumbList.astro";
-import BreadcrumbSeparator from "./ui/breadcrumb/BreadcrumbSeparator.astro";
-import Card from "./ui/card/Card.astro";
-import CardContent from "./ui/card/CardContent.astro";
-import CardFooter from "./ui/card/CardFooter.astro";
+import Page from "./Page.astro";
+import PersonRow from "./PersonRow.astro";
+import Shore from "./Shore.astro";
 import TamilName from "./TamilName.astro";
-import You from "./You.astro";
+import ToViewer from "./ToViewer.astro";
 
 export function getStaticPaths() {
   return [...people.keys()].map((id) => ({ params: { id } }));
@@ -35,121 +26,96 @@ const name = label(p);
 const brothers = siblings(p);
 // Brothers and sisters are all known only when the parents' child list is complete.
 const allSiblings = p.parents.length > 0 && childrenComplete(person(p.parents[0] as string));
-const anchor = treeAnchor(p.id);
-const home = p.places[0];
-const complete = childrenComplete(p);
-const kin = relation(p.id);
-const kinTo = viewers.map((v) => ({ viewer: v, words: relationTo(v, p.id) })).filter((k) => k.words !== null);
-const kinClass = "font-heading text-(length:--step-1) text-lead italic";
+const allChildren = childrenComplete(p);
+const inTree = treeHref(id);
+const kin = relation(id);
+const kinTo = viewers.flatMap((v) => {
+  const words = relationTo(v, id);
+  return words ? [{ v, words }] : [];
+});
+const paths = viewers.flatMap((v) => {
+  const stops = path(v, id);
+  return stops ? [{ v, stops }] : [];
+});
+const born = bornPlaces(p);
+const home = born[0] ?? p.places[0];
+const families = [
+  ...born.map((x) => `${generationWords(x.generation)} in ${x.title}`),
+  ...p.joined.map((j) => `joined ${j.family.title}`),
+].join(", ");
+const many = (n: number, one: string, more: string, complete = true) => ({ n, words: `${complete ? "" : "known "}${n === 1 ? one : more}` });
 const numbers = [
-  { term: complete ? "Children" : "Known children", yours: complete ? "Your children" : "Your known children", value: p.children.length },
-  { term: "Grandchildren", yours: "Your grandchildren", value: grandchildren(p) },
-  {
-    term: allSiblings ? "Brothers and sisters" : "Known brothers and sisters",
-    yours: allSiblings ? "Your brothers and sisters" : "Your known brothers and sisters",
-    value: brothers.length,
-  },
-].filter((n) => n.value > 0);
-const heading = "mb-(--space-xs) flex items-center gap-2 text-(length:--step--2) font-semibold tracking-widest text-muted uppercase";
-const button = "inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 py-2 text-(length:--step--1) font-semibold no-underline sm:min-h-10";
-const crumb = "inline-flex min-h-6 items-center text-muted no-underline hover:text-ink hover:underline";
-// A badge wraps inside its column, so a long family name is never cut off at 320 px (WCAG 1.4.10).
-const wraps = "max-w-full whitespace-normal";
+  many(p.children.length, "child", "children", allChildren),
+  many(grandchildren(p), "grandchild", "grandchildren"),
+  many(brothers.length, "brother or sister", "brothers and sisters", allSiblings),
+].filter(({ n }) => n > 0);
+const former = p.partners.every((q) => p.former || person(q).former);
+const partners = p.partners.length > 1 ? "partners" : "partner";
+// Beside its leaf a phone has room for about nine letters; a longer word takes the whole width, under the leaf.
+const long = Math.max(...name.split(/[\s-]/).map((w) => w.length)) > 9;
+const counted = (n: number, complete: boolean) => (complete ? `${n}` : `${n} known`);
 ---
 
-<Page lang="en" page="/family-tree" title={`${name} · Vergalin family tree`} description={`${name}'s family in the Vergalin family tree.`}>
-  <div class="tree-page relative isolate">
-    <div class="mx-auto max-w-6xl px-(--space-s-m) pt-(--space-l-xl) pb-(--space-xl-2xl)">
-      <Breadcrumb>
-        <BreadcrumbList>
-          <BreadcrumbItem><a href="/family-tree" class={crumb}>Family tree</a></BreadcrumbItem>
-          {home && <BreadcrumbSeparator />}
-          {home && <BreadcrumbItem><a href={familyHref(home.id)} class={crumb}>{home.title}</a></BreadcrumbItem>}
-          {home && <BreadcrumbSeparator />}
-          {home && <BreadcrumbItem><span aria-current="page" class="font-semibold text-ink">Generation {home.generation}</span></BreadcrumbItem>}
-        </BreadcrumbList>
-      </Breadcrumb>
-
-      <Card tone={p.creator ? "creator" : onLine(p.id) ? "line" : "default"} class="mt-(--space-m)">
-        <CardContent class="flex flex-wrap items-center gap-(--space-s)">
-          <Avatar tone={tone(p)} size="lg"><AvatarFallback>{initial(p)}</AvatarFallback></Avatar>
-          <div class="flex min-w-0 flex-1 flex-col gap-1.5">
-            {p.creator && <Badge variant="creator" class="self-start">Creator of the family tree</Badge>}
-            <h1 class={`page-title text-(length:--step-4) leading-[1.08] ${p.unnamed ? "italic" : ""}`}>{name}<TamilName ta={p.ta} class="mt-(--space-3xs) block text-(length:--step-2) leading-tight font-semibold text-lead" /></h1>
-            {kin && <p data-slot="relation" class={kinClass} data-for-viewer="">{kin}</p>}
-            {kinTo.map((k) => <p data-slot="relation" class={kinClass} data-for-viewer={k.viewer} hidden>{k.words}</p>)}
-            <div class="flex flex-wrap items-center gap-1.5 text-(length:--step--1) text-muted">
-              <You id={p.id} />
-              <span class="sr-only">{genderWords[genderOf(p)]}</span>
-              {p.years && <span class="me-1">{p.years}</span>}
-              {onLine(p.id) && creator && <Badge variant="line" class={wraps}>{creator.name}'s line</Badge>}
-              {p.places.map((x) => <Badge variant="outline" class={wraps}>{x.title} · generation {x.generation}</Badge>)}
-              {p.joined.map((j) => <Badge variant="outline" class={wraps}>Joined {j.family.title}</Badge>)}
-            </div>
-          </div>
-        </CardContent>
-        <CardFooter>
-          <ToViewer words="Back to" class={`${button} bg-primary text-on-red shadow-sm hover:bg-red-hover`} own={p.id} />
-          {anchor && <a href={`/family-tree/all#${anchor}`} class={`${button} bg-card text-ink ring-1 ring-tree-edge hover:ring-tree-gold`}>See in the tree</a>}
-          <a href="/people" class={`${button} text-temple hover:bg-accent`}>Everyone</a>
-        </CardFooter>
-      </Card>
-
-      <div class="mt-(--space-xl) grid gap-x-(--space-xl) gap-y-(--space-l) min-[1000px]:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
-        <div class="relative grid gap-(--space-l) ps-[22px]">
-          <span class="absolute top-1.5 bottom-1.5 left-[7px] w-0.5 rounded-sm bg-linear-to-b from-thread-start to-thread-end" aria-hidden="true" />
-          <section aria-labelledby="parents" data-section="parents">
-            <h2 id="parents" class={heading}>Parents</h2>
-            {p.parents.length > 0 ? (
-              <CoupleCard context="person" id={p.parents[0] as string} partner={p.parents[1] ?? null} />
-            ) : (
-              <p class="rounded-xl border border-dashed border-note-border bg-card/50 px-(--space-s) py-(--space-xs) text-(length:--step--1) text-muted">Not recorded yet.</p>
-            )}
-          </section>
-          {p.partners.length > 0 ? (
-            <section aria-labelledby="couple" data-section="couple">
-              <h2 id="couple" class={heading}><OwnWords id={p.id} theirs="With their partner" yours="With your partner" /></h2>
-              <CoupleCard context="person" id={p.id} partner={p.partners[0] ?? null} quiet={p.creator} />
-            </section>
-          ) : (
-            <div data-section="couple">
-              <CoupleCard context="person" id={p.id} partner={null} quiet={p.creator} />
-            </div>
-          )}
-          {p.children.length > 0 && (
-            <section aria-labelledby="children" data-section="children">
-              <h2 id="children" class={heading}><span><OwnWords id={p.id} theirs="Their children" yours="Your children" /> · {complete ? p.children.length : `${p.children.length} known`}</span></h2>
-              {!complete && <p class="-mt-1 mb-(--space-xs) text-(length:--step--1) text-muted">More may not be recorded.</p>}
-              <ol class="grid gap-(--space-xs-s) sm:grid-cols-2">
-                {p.children.map((c) => <li><CoupleCard context="person" id={c} partner={person(c).partners[0] ?? null} /></li>)}
-              </ol>
-            </section>
-          )}
+<Page lang="en" page="/family-tree" at="tree" within own={id} title={`${name} · Vergalin family tree`} description={`${name}'s family in the Vergalin family tree.`}>
+  <div class="band">
+    <nav aria-label="Breadcrumb" class="crumbs">
+      <ol role="list">
+        <li><a href="/family-tree">Family tree</a></li>
+        {home && <li><a href={familyHref(home.id)}>{home.title}</a></li>}
+      </ol>
+    </nav>
+    <div class="head">
+      <div class={long ? "who long" : "who"}>
+        <Leaf id={id} />
+        <div>
+          <h1>{name}<TamilName ta={p.ta} /></h1>
+          {p.creator && <p class="kin">Creator of the family tree</p>}
+          {kin && <p data-slot="relation" class="kin" data-for-viewer="">{kin}</p>}
+          {kinTo.map(({ v, words }) => <p data-slot="relation" class="kin" data-for-viewer={v} hidden>{words}</p>)}
+          <p><span class="unseen">{genderWords[genderOf(p)]}, </span>{p.years}</p>
         </div>
-        <aside class="grid content-start gap-(--space-l)">
-          {brothers.length > 0 && (
-            <section aria-labelledby="siblings" data-section="siblings">
-              <h2 id="siblings" class={heading}><span><OwnWords id={p.id} theirs="Brothers and sisters" yours="Your brothers and sisters" /> · {allSiblings ? brothers.length : `${brothers.length} known`}</span></h2>
-              {!allSiblings && <p class="-mt-1 mb-(--space-xs) text-(length:--step--1) text-muted">More may not be recorded.</p>}
-              <ol class="grid grid-cols-1 gap-(--space-xs-s)">{brothers.map((s) => <li><CoupleCard context="person" id={s} partner={null} /></li>)}</ol>
-            </section>
-          )}
-          {numbers.length > 0 && (
-            <section aria-labelledby="numbers" data-section="numbers" class="rounded-2xl border border-tree-edge bg-card p-(--space-s) shadow-(--shadow-paper)">
-              <h2 id="numbers" class={heading}>In numbers</h2>
-              <dl class="grid grid-cols-3 gap-2 text-center">
-                {numbers.map((n) => (
-                  <div>
-                    <dt class="text-(length:--step--1) leading-tight text-muted"><OwnWords id={p.id} theirs={n.term} yours={n.yours} /></dt>
-                    <dd class="mt-1 font-heading text-(length:--step-3) font-semibold text-ink">{n.value}</dd>
-                  </div>
-                ))}
-              </dl>
-            </section>
-          )}
-        </aside>
       </div>
-      <div class="mt-(--space-xl)"><GenderLegend /></div>
+      <p class="facts">{families.charAt(0).toUpperCase() + families.slice(1)}</p>
+      <div class="acts">
+        {inTree && <a href={inTree} class="button">See in the tree</a>}
+        <ToViewer own={id} />
+      </div>
+      {numbers.length > 0 && (
+        <dl class="numbers">{numbers.map(({ n, words }) => <div><dt>{words}</dt><dd>{n}</dd></div>)}</dl>
+      )}
     </div>
+  </div>
+  <Shore />
+  <div class="sheet">
+    {paths.map(({ v, stops }) => <section class="path" data-for-viewer={v} hidden><h2>How you are related</h2><ol role="list"><li>You</li>{stops.map((s) => <li><b>{label(person(s.id))}</b>, {s.words}</li>)}</ol></section>)}
+    <div class="near">
+      <section aria-labelledby="parents" data-section="parents">
+        <h2 id="parents">Parents</h2>
+        {p.parents.length > 0 ? <Couple context="person" both id={p.parents[0] as string} partner={p.parents[1] ?? null} /> : <p>Not recorded yet.</p>}
+      </section>
+      {p.partners.length > 0 && (
+        <section aria-labelledby="partner" data-section="partner">
+          <h2 id="partner">{former ? `Former ${partners}` : partners.charAt(0).toUpperCase() + partners.slice(1)}</h2>
+          {p.partners.map((q) => (
+            <div class={onLine(q) ? "couple line" : "couple"}>
+              <PersonRow id={q} context="person" joined={bornIn(id, q)[1] === q} />
+            </div>
+          ))}
+        </section>
+      )}
+      {brothers.length > 0 && (
+        <section aria-labelledby="siblings" data-section="siblings">
+          <h2 id="siblings"><OwnWords id={id} theirs="Brothers and sisters" yours="Your brothers and sisters" /> <small>{counted(brothers.length, allSiblings)}</small></h2>
+          <ol role="list">{brothers.map((s) => <li><Couple context="person" id={s} partner={null} /></li>)}</ol>
+        </section>
+      )}
+    </div>
+    {p.children.length > 0 && (
+      <section aria-labelledby="children" data-section="children">
+        <h2 id="children"><OwnWords id={id} theirs="Their children" yours="Your children" /> <small>{counted(p.children.length, allChildren)}</small></h2>
+        <ol role="list" class="children">{p.children.map((c) => <li><Couple context="person" id={c} partner={person(c).partners[0] ?? null} /></li>)}</ol>
+      </section>
+    )}
+    <GenderLegend />
   </div>
 </Page>

@@ -15,7 +15,7 @@ reason = "the licence of a photo on the home page"
 
 [[allow]]
 path = "LICENSES/MIT.txt"
-reason = "the licence of the copied components and of the suppressions check"
+reason = "the licence of the suppressions check"
 
 [[allow]]
 path = "LICENSES/OFL-1.1.txt"

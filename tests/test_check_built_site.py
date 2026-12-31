@@ -68,22 +68,6 @@ def test_a_page_without_its_language_fails(throwaway: Path, lang: str) -> None:
     assert (code, "<html lang>" in output) == (1, True)
 
 
-def test_three_glass_elements_pass(throwaway: Path) -> None:
-    body = '<header class="glass a"></header><div class="b glass"></div><p class="glass">x</p>'
-    assert check(built(throwaway, body=body))[0] == 0
-
-
-def test_a_fourth_glass_element_fails(throwaway: Path) -> None:
-    body = '<header class="glass"></header>' + '<p class="x glass">x</p>' * 3
-    code, output = check(built(throwaway, body=body))
-    assert (code, "4 glass elements, more than 3" in output) == (1, True)
-
-
-def test_a_class_that_only_contains_the_word_is_not_glass(throwaway: Path) -> None:
-    body = '<p class="glass"></p>' * 3 + '<a class="btn-glass glassy">x</a>'
-    assert check(built(throwaway, body=body))[0] == 0
-
-
 SIGN_OUT = '<form method="post" action="/auth/logout"><button>Sign out</button></form>'
 
 
@@ -132,7 +116,7 @@ def family_build(throwaway: Path, body: str) -> Path:
 
 
 @pytest.mark.parametrize("body", [THEME, THEME * 2])
-def test_a_family_page_may_hold_the_scheme_switch_in_its_header_and_footer(
+def test_a_family_page_may_hold_the_scheme_switch_in_its_header_and_menu(
     throwaway: Path, body: str
 ) -> None:
     code, output = check(family_build(throwaway, body))

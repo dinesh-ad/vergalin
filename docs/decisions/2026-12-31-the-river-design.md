@@ -1,7 +1,8 @@
 # The river design of the public site
 
 Date: 2026-12-31
-Status: accepted
+Status: accepted; its "Two looks, chosen by alias", the second `publicDir` and the lines that the family site keeps the older
+look are superseded by [The river design of the family site](2026-12-31-the-river-design-of-the-family-site.md)
 Supersedes, for the public site only: the palette, type, glass and logo of
 [The site's design](2026-11-28-the-site-design.md); the hero, the logo and the glass of
 [The rich hero, the gold tree logo and the glass rules](2026-11-29-the-rich-hero-and-glass.md); the space, the glass and

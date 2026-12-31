@@ -1,0 +1,14 @@
+---
+// A person's leaf: their name's first letter, empty for someone unnamed. Its colour and its edge say man (one line),
+// woman (two) or not recorded (dashed), so the three are told apart without colour too; the row's hidden words say it to
+// a screen reader.
+import { genderOf, initial, person } from "./model";
+
+interface Props {
+  id: string;
+}
+
+const p = person(Astro.props.id);
+---
+
+<span class={`leaf ${genderOf(p)}`} aria-hidden="true">{initial(p)}</span>

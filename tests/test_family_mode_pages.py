@@ -3,7 +3,8 @@ tests/fixtures/tree/family-mode.json (the decision record of 2026-11-30 in docs/
 
 The tree page follows the creator's line through every family; every other member with children
 gets a closed branch, nested at most three deep, after which a link leads to that person's page.
-Every person has a page by id, and the Everyone page lists them all. Public mode builds none of it.
+Every person has a page by id, and two pages list everyone, by name and by family. Public mode
+builds none of it.
 The tests read the built HTML and CSS; `data-person` marks each person's card, `data-branch` each
 branch. They build the site, so they are marked "build", like tests/test_build_settings.py.
 """
@@ -76,7 +77,7 @@ def page(out: Path, name: str) -> str:
     """The page as someone not linked to a person in the tree sees it: without the viewers' parts,
     which tests/test_family_viewers.py checks."""
     html = (out / name).read_text(encoding="utf-8")
-    theirs = r'<(p|a|span)\b[^>]*\sdata-for-viewer="[a-z0-9]+"[^>]*>.*?</\1>'
+    theirs = r'<(p|a|span|section)\b[^>]*\sdata-for-viewer="[a-z0-9]+"[^>]*>.*?</\1>'
     return re.sub(theirs, "", html, flags=re.S)
 
 
@@ -105,6 +106,14 @@ def cards(html: str, person: str) -> list[str]:
     """Every card of the person: each element marked with their data-person, from its tag."""
     starts = [html.rfind("<", 0, m.start()) for m in re.finditer(rf'data-person="{person}"', html)]
     return [element(html[start:], "data-person", person) for start in starts]
+
+
+def branch_of(html: str, anchor: str) -> str:
+    """The whole list item of a child: their card, and every branch that opens under it."""
+    start = html.rindex('<li class="child', 0, html.index(f'id="{anchor}"'))
+    classes = re.match(r'<li class="([^"]*)"', html[start:])
+    assert classes is not None
+    return element(html[start:], "class", classes.group(1))
 
 
 def tree() -> list[Entry]:
@@ -144,20 +153,17 @@ def test_the_heading_and_description_are_family_modes(family: Path, public: Path
     assert not (public / "family-tree.html").exists(), "the public site shows no tree"
 
 
-def test_the_family_bar_lists_only_the_top_level_families(family: Path) -> None:
+def test_the_links_name_only_the_top_level_families(family: Path) -> None:
     """A family is top level when it holds the creator or one of the creator's ancestors."""
-    bar = element(page(family, "family-tree.html"), "aria-label", "Families on this page")
-    assert re.findall(r'href="#([a-z-]+)"', bar) == ["alder", "hawthorn"]
-    assert "sticky" in bar
+    links_ = element(page(family, "family-tree.html"), "aria-label", "Families on this page")
+    assert re.findall(r'href="#([a-z-]+)"', links_) == ["alder", "hawthorn"]
 
 
-def test_the_family_bar_wraps_rather_than_scrolling_sideways(family: Path) -> None:
-    """On a phone every family's name stays in view: the bar wraps onto a second line."""
-    bar = element(page(family, "family-tree.html"), "aria-label", "Families on this page")
-    classes = re.search(r'class="([^"]*)"', bar)
-    assert classes is not None
-    assert "flex-wrap" in classes.group(1).split()
-    assert "overflow-x-auto" not in classes.group(1).split()
+def test_the_links_to_the_families_wrap_rather_than_scroll_sideways(family: Path) -> None:
+    """On a phone every family's name stays in view: the links wrap onto a second line."""
+    links_ = element(page(family, "family-tree.html"), "aria-label", "Families on this page")
+    assert 'class="jump"' in opening(links_)
+    assert re.search(r"\.jump\{[^}]*flex-wrap:wrap", stylesheet(family))
 
 
 def test_a_skip_link_leads_to_the_families(family: Path) -> None:
@@ -172,8 +178,8 @@ def test_the_generations_follow_the_creators_line_where_an_elder_had_two_childre
 ) -> None:
     html = page(family, "family-tree.html")
     alder = element(html, "id", "alder")
-    labels = re.findall(r"Generation (\d)", text(alder))
-    assert sorted(set(labels)) == ["1", "2", "3", "4"]
+    labels = re.findall(r"(\w+) generation\b", text(alder))
+    assert labels == ["First", "Second", "Third", "Fourth"]
     creator = cards(alder, CREATOR)
     assert creator
     assert "Creator of the family tree" in text(creator[0])
@@ -201,22 +207,6 @@ def test_branches_nest_three_deep_then_link_to_the_persons_page(family: Path) ->
     assert "Example Thyme" not in text(html)
 
 
-@pytest.mark.parametrize("name", ["family-tree.html", "family-tree/all.html"])
-def test_a_branch_pill_shrinks_to_its_column(family: Path, name: str) -> None:
-    """Each branch's pill and "See ..." link is fit-content, never max-content: a max-content
-    width is also its narrowest, so a deep branch's column could not shrink below the whole pill,
-    and at 390 px the third level ran past its card and the all-open page scrolled sideways."""
-    html = page(family, name)
-    pills = re.findall(r'<summary\b[^>]*data-slot="branch-summary"[^>]*>', html)
-    pills += re.findall(r"<a\b[^>]*>(?=\s*See )", html)
-    assert len(pills) > 5, name
-    for pill in pills:
-        classes = re.search(r'class="([^"]*)"', pill)
-        assert classes is not None, pill
-        assert "w-fit" in classes.group(1).split(), pill
-        assert "w-max" not in classes.group(1).split(), pill
-
-
 def test_an_unnamed_partner_reads_by_relationship_never_husband_or_wife(family: Path) -> None:
     html = page(family, "family-tree.html")
     words = text(html)
@@ -233,12 +223,13 @@ def test_the_creator_card_and_never_the_keepers_words(family: Path) -> None:
         assert "Keeper of the roots" not in words, name
 
 
-def test_the_line_badge_is_on_the_creators_ancestors_only(family: Path) -> None:
+def test_the_line_is_said_for_the_creators_ancestors_only(family: Path) -> None:
     html = page(family, "family-tree/all.html")
     ancestors = {"a01", "a02", "a03", "a04", "p04", "p05", "b01", "p20"}
     for person in everyone():
         for card in cards(html, person):
-            assert ("Example Rowan's line" in text(card)) == (person in ancestors), person
+            said = "on the line down to Example Rowan" in text(card)
+            assert said == (person in ancestors), person
 
 
 def test_a_partner_shows_the_family_they_come_from(family: Path) -> None:
@@ -268,19 +259,19 @@ def test_a_partners_own_family_opens_as_a_branch_under_their_card(family: Path) 
     html = page(family, "family-tree.html")
     assert 'id="willow"' not in html
     assert 'id="yew"' not in html
-    olive = element(html, "id", "person-p12")  # Olive and Pine, in Ivy's branch
+    olive = branch_of(html, "person-p12")  # Olive and Pine, in Ivy's branch
     willow = element(olive, "data-family-branch", "willow")
     assert not re.search(r"\bopen\b", willow[: willow.index(">")])
     summary = text(element(willow, "data-slot", "branch-summary"))
     assert "Example Willow's family" in summary
     assert "8 people" in summary
     assert html.count('data-family-branch="willow"') == 1
-    kestrel = element(html, "id", "person-p23")  # Kestrel and Lupin, in Iris's branch
+    kestrel = branch_of(html, "person-p23")  # Kestrel and Lupin, in Iris's branch
     assert 'data-family-branch="yew"' in kestrel
 
 
 def test_a_second_partner_from_the_same_family_links_to_its_branch(family: Path) -> None:
-    kale = element(page(family, "family-tree.html"), "id", "person-p19")  # Kale and Cress
+    kale = branch_of(page(family, "family-tree.html"), "person-p19")  # Kale and Cress
     links = re.findall(
         r'<a href="/family-tree/all#family-willow"[^>]*>(.*?)</a>', kale, flags=re.S
     )
@@ -298,15 +289,15 @@ def test_a_family_branch_keeps_the_nesting_rule(family: Path) -> None:
 
 def test_a_from_badge_links_to_the_family_or_its_roots_page(family: Path) -> None:
     tree = page(family, "family-tree.html")
-    pine = cards(element(tree, "id", "person-p12"), "p13")[0]
+    pine = cards(branch_of(tree, "person-p12"), "p13")[0]
     assert re.search(r'<a href="/people/p33"[^>]*>\s*from Example Willow&#39;s family', pine)
     hazel = cards(element(tree, "id", "alder"), "p05")[0]
     assert re.search(
         r'<a href="/family-tree#hawthorn"[^>]*>\s*from Example Hawthorn&#39;s family', hazel
     )
-    olive = element(page(family, "people/p12.html"), "data-section", "couple")
+    olive = element(page(family, "people/p12.html"), "data-section", "partner")
     assert re.search(r'<a href="/people/p33"[^>]*>\s*from Example Willow&#39;s family', olive)
-    garnet = element(page(family, "people/p04.html"), "data-section", "couple")
+    garnet = element(page(family, "people/p04.html"), "data-section", "partner")
     assert re.search(r'<a href="/people/b01"[^>]*>\s*from Example Hawthorn&#39;s family', garnet)
 
 
@@ -315,9 +306,9 @@ def test_the_all_page_opens_every_branch_and_links_back(family: Path) -> None:
     branches = re.findall(r"<details\b[^>]*>", html)
     assert branches
     assert all(re.search(r"\bopen\b", b) for b in branches)
-    assert re.search(r'<a href="/family-tree"[^>]*>Close every branch</a>', html)
+    assert re.search(r'<a href="/family-tree"[^>]*>Close all branches</a>', html)
     assert re.search(
-        r'<a href="/family-tree/all"[^>]*>Open every branch</a>', page(family, "family-tree.html")
+        r'<a href="/family-tree/all"[^>]*>Open all branches</a>', page(family, "family-tree.html")
     )
 
 
@@ -328,6 +319,12 @@ def test_no_page_names_a_former_partner_without_consent(family: Path) -> None:
 
 
 # Person pages
+
+
+def numbers(html: str) -> dict[str, str]:
+    """The numbers beside someone's name: what is counted, and how many."""
+    found = re.findall(r"<dt>(.*?)</dt>\s*<dd>(.*?)</dd>", html, flags=re.S)
+    return {text(words): text(n) for words, n in found}
 
 
 def test_every_person_has_a_page_and_public_mode_has_none(family: Path, public: Path) -> None:
@@ -341,10 +338,10 @@ def test_every_person_has_a_page_and_public_mode_has_none(family: Path, public: 
 def test_a_person_page_has_a_breadcrumb_and_the_ways_on(family: Path) -> None:
     html = page(family, "people/p12.html")
     crumbs = element(html, "aria-label", "Breadcrumb")
-    assert text(crumbs) == "Family tree / Example Alder's family / Generation 4"
+    assert text(crumbs) == "Family tree Example Alder's family"
     assert re.search(r'<a href="/people/p08"[^>]*>Back to Example Rowan</a>', html)
     assert re.search(r'<a href="/family-tree/all#person-p12"[^>]*>See in the tree</a>', html)
-    assert re.search(r'<a href="/people"[^>]*>Everyone</a>', html)
+    assert 'href="/people"' in element(html, "aria-label", "Family")
     assert "Back to Example Rowan" not in text(page(family, f"people/{CREATOR}.html"))
 
 
@@ -356,18 +353,17 @@ def test_a_breadcrumb_leads_to_a_branch_familys_branch(family: Path) -> None:
     )
 
 
-def test_a_person_page_shows_parents_couple_children_and_siblings(family: Path) -> None:
+def test_a_person_page_shows_parents_partner_children_and_siblings(family: Path) -> None:
     html = page(family, "people/p12.html")
     for section, people in {
         "parents": ["p10", "p11"],
-        "couple": ["p12", "p13"],
+        "partner": ["p13"],
         "children": ["p14", "p15", "p17"],
         "siblings": ["p18"],
     }.items():
         part = element(html, "data-section", section)
         assert [p for p in people if f'data-person="{p}"' not in part] == [], section
-    couple = element(html, "data-section", "couple")
-    assert "from Example Willow's family" in text(couple)
+    assert "from Example Willow's family" in text(element(html, "data-section", "partner"))
 
 
 def test_an_empty_children_section_is_left_out(family: Path) -> None:
@@ -382,40 +378,53 @@ def test_the_creator_badge_shows_once_on_the_creators_own_page(family: Path) -> 
     assert "Creator of the family tree" in text(parent)
 
 
-def test_in_numbers_shows_only_what_is_not_zero(family: Path) -> None:
-    ivy = text(element(page(family, "people/p10.html"), "data-section", "numbers"))
-    assert re.search(r"Known children 2\b", ivy)  # Ivy's list is not marked complete
-    assert re.search(r"Grandchildren 2\b", ivy)
-    assert "Known brothers and sisters 6" in ivy  # her parents' list is not complete
-    assert "Families" not in ivy
-    tansy = page(family, "people/p17.html")
-    numbers = text(element(tansy, "data-section", "numbers"))
-    assert "Children" not in numbers
-    assert "Grandchildren" not in numbers
-    assert "Known brothers and sisters 1" in numbers
+def test_the_numbers_show_only_what_is_not_zero(family: Path) -> None:
+    ivy = numbers(page(family, "people/p10.html"))
+    # Neither Ivy's list nor her parents' is marked complete.
+    assert ivy == {"known children": "2", "grandchildren": "2", "known brothers and sisters": "6"}
+    assert numbers(page(family, "people/p17.html")) == {"known brother or sister": "1"}  # Tansy
 
 
 # Everyone
 
 
-def test_everyone_lists_each_person_once_with_a_working_letter_index(family: Path) -> None:
+def test_a_person_is_once_in_the_list_by_name_the_unnamed_at_the_end(family: Path) -> None:
     html = page(family, "people.html")
-    index = element(html, "aria-label", "Letters")
-    letters = re.findall(r'href="#letter-([A-Z])"', index)
-    assert letters
-    assert all(f'id="letter-{letter}"' in html for letter in letters)
-    by_family = element(html, "data-section", "by-family")
-    linked = re.findall(r'href="/people/([a-z0-9]+)"', by_family)
-    assert sorted(set(linked)) == sorted(everyone())
-    named = [e["en"] for e in everyone().values() if e.get("en") and not e.get("unnamed")]
-    a_to_z = text(element(html, "id", "a-to-z-list"))
-    assert all(name in a_to_z for name in named)
+    listed = re.findall(r'data-entry="([^"]+)"', html)
+    assert sorted(listed) == sorted(everyone())  # each once, also someone of two families
+    unnamed = {i for i, e in everyone().items() if e.get("unnamed") or not e.get("en")}
+    assert unnamed
+    assert set(listed[-len(unnamed) :]) == unnamed
+    names_ = [everyone()[i]["en"] for i in listed[: -len(unnamed)]]
+    assert names_ == sorted(names_)
+
+
+def test_the_list_by_name_has_a_working_letter_index(family: Path) -> None:
+    html = page(family, "people.html")
+    targets = re.findall(r'href="#([^"]+)"', element(html, "aria-label", "Letters"))
+    assert targets == ["letter-E", "unnamed"]
+    assert all(f'id="{target}"' in html for target in targets)
+
+
+def test_the_list_by_family_names_everyone_and_links_to_each_family(family: Path) -> None:
+    html = page(family, "families.html")
+    assert set(re.findall(r'data-(?:member|joined)="([^"]+)"', html)) == set(everyone())
+    targets = re.findall(r'href="#([^"]+)"', element(html, "aria-label", "Families"))
+    assert len(targets) == len(tree())
+    assert all(f'id="{target}"' in html for target in targets)
+
+
+def test_both_lists_say_about_where_the_record_does(family: Path) -> None:
+    for name in ("people.html", "families.html"):
+        html = page(family, name)
+        attribute = "data-entry" if name == "people.html" else "data-member"
+        assert "About 1880 to 1950" in text(element(html, attribute, "a01")), name
 
 
 # Colours for men, women and not recorded (the addendum of the 2026-11-30 decision record)
 
 GENDERED = {"man": "p13", "woman": "p10", "none": "p41"}  # living: Pine, Ivy, Lovage
-COLOUR = {"man": "kaveri", "woman": "temple", "none": "unrecorded"}
+DECEASED = {"man": "a01", "woman": "a02"}
 HIDDEN = {"man": "man", "woman": "woman", "none": "gender not recorded"}
 ROLE_WORDS = re.compile(r"\b(Husband|Wife|Son|Daughter)\b")
 
@@ -424,155 +433,86 @@ def opening(html: str) -> str:
     return html[: html.index(">") + 1]
 
 
-def avatar(html: str) -> str:
-    found = re.search(r'<span[^>]*data-slot="avatar"[^>]*>', html)
-    assert found is not None, "no avatar"
-    return found.group(0)
+def leaf(html: str) -> str:
+    """The kind that a person's leaf shows, by the class that gives it its colour and its edge."""
+    found = re.search(r'<span class="leaf (man|woman|none)" aria-hidden="true">', html)
+    assert found is not None, "no leaf"
+    return found.group(1)
 
 
-def hidden(html: str) -> list[str]:
-    return [t.strip() for t in re.findall(r'<span class="sr-only">([^<]*)</span>', html)]
+def hidden(html: str) -> str:
+    """The words for a screen reader alone."""
+    found: list[str] = re.findall(r'<span class="unseen">([^<]*)</span>', html)
+    return " ".join(found)
 
 
-@pytest.mark.parametrize("name", ["family-tree.html", "family-tree/all.html"])
-def test_each_row_shows_its_gender_by_edge_ring_and_hidden_text(family: Path, name: str) -> None:
-    html = page(family, name)
-    for gender, person in GENDERED.items():
-        rows = cards(html, person)
-        assert rows, person
-        for row in rows:
-            assert f'data-gender="{gender}"' in opening(row), person
-            assert f"var(--color-{COLOUR[gender]})" in opening(row), person
-            ring = avatar(row)
-            if gender == "none":
-                assert "border-dashed" in ring, person
-                assert "border-unrecorded" in ring, person
-            else:
-                assert f"ring-{COLOUR[gender]}" in ring, person
-                assert f"bg-{gender}" not in ring, person
-            assert HIDDEN[gender] in hidden(row), person
+def says(gender: str, words: str) -> bool:
+    return re.search(rf"\b{HIDDEN[gender]}\b", words) is not None
 
 
-def test_the_unnamed_partner_is_not_recorded(family: Path) -> None:
-    rows = cards(page(family, "family-tree/all.html"), "p07")
-    assert rows
-    for row in rows:
-        assert 'data-gender="none"' in opening(row)
-
-
-def test_the_deceased_keep_their_avatar_and_gain_the_edge(family: Path) -> None:
-    html = page(family, "family-tree.html")
-    for person, gender in (("a01", "man"), ("a02", "woman")):
-        row = cards(html, person)[0]
-        assert f'data-gender="{gender}"' in opening(row)
-        assert f"var(--color-{COLOUR[gender]})" in opening(row)
-        assert f"bg-{gender}" in avatar(row)
-        assert not ROLE_WORDS.search(text(row)), person  # no role words for anyone (VG-14)
-
-
-def test_the_creator_keeps_the_gold_ring_and_gains_the_edge(family: Path) -> None:
-    row = cards(page(family, "family-tree.html"), CREATOR)[0]
-    assert 'data-gender="man"' in opening(row)
-    assert "var(--color-kaveri)" in opening(row)
-    assert "creator-ring" in avatar(row)
-
-
-def test_a_living_person_with_a_gender_carries_no_role_word(family: Path) -> None:
+def test_each_row_shows_its_gender_by_leaf_and_hidden_text(family: Path) -> None:
+    """The living, the deceased and the creator alike."""
     html = page(family, "family-tree/all.html")
-    for person in ("p13", "p10", CREATOR):
-        for row in cards(html, person):
-            assert not ROLE_WORDS.search(text(row)), person
+    people = [*GENDERED.items(), *DECEASED.items(), ("man", CREATOR)]
+    for gender, person in people:
+        own = [c for c in cards(html, person) if 'data-place="born-in"' in opening(c)]
+        assert own or gender == "woman", person
+        for card in cards(html, person):
+            assert f'data-gender="{gender}"' in opening(card), person
+            assert says(gender, hidden(card)), person
+            assert not ROLE_WORDS.search(text(card)), person
+            if 'class="with"' not in opening(card):
+                assert leaf(card) == gender, person
 
 
-def test_the_person_page_and_everyone_say_the_gender_to_screen_readers(family: Path) -> None:
+def test_the_unnamed_partner_is_not_recorded_and_has_no_letter(family: Path) -> None:
+    """Nobody unnamed is given a name, nor its first letter."""
+    rows_ = cards(page(family, "family-tree/all.html"), "p07")
+    assert rows_
+    assert all('data-gender="none"' in opening(row) for row in rows_)
+    entry = element(page(family, "people.html"), "data-entry", "p07")
+    assert re.search(r'<span class="leaf none" aria-hidden="true"></span>', entry)
+
+
+def test_the_person_page_and_both_lists_show_and_say_the_gender(family: Path) -> None:
+    lists = [("people.html", "data-entry"), ("families.html", "data-(?:member|joined)")]
     for gender, person in GENDERED.items():
-        header = element(page(family, f"people/{person}.html"), "data-slot", "card")
-        assert HIDDEN[gender] in hidden(header), person
-    everyone_page = page(family, "people.html")
-    for gender, person in GENDERED.items():
-        chip = re.search(rf'<a href="/people/{person}"[^>]*>.*?</a>', everyone_page, flags=re.S)
-        assert chip is not None, person
-        assert HIDDEN[gender] in hidden(chip.group(0)), person
+        band = page(family, f"people/{person}.html").split('class="sheet"')[0]
+        assert leaf(band) == gender, person
+        assert says(gender, hidden(band)), person
+        for name, attribute in lists:
+            html = page(family, name)
+            row = re.search(rf'<li\b[^>]*{attribute}="{person}".*?</li>', html, flags=re.S)
+            assert row is not None, (name, person)
+            assert leaf(row.group(0)) == gender, (name, person)
+            assert says(gender, hidden(row.group(0))), (name, person)
 
 
-INNER_RING = ("outline-temple", "-outline-offset-4")  # a thin second ring inside the red one
-
-
-def shape(ring: str) -> str:
-    """What an avatar's outline says without colour: a double, a dashed or a single ring."""
-    if all(c in ring for c in INNER_RING):
-        return "double"
-    assert "outline-" not in ring, ring
-    return "dashed" if "border-dashed" in ring else "single"
-
-
-SHAPE = {"man": "single", "woman": "double", "none": "dashed"}
-
-
-def test_a_woman_has_a_double_ring_a_man_a_single_one_and_not_recorded_a_dashed_one(
-    family: Path,
-) -> None:
-    """Told apart without colour too (SC 1.4.1), the deceased (a01, a02) as the living."""
-    people = GENDERED | {"deceased man": "a01", "deceased woman": "a02"}
-    for name in ("family-tree.html", "family-tree/all.html"):
-        html = page(family, name)
-        for gender, person in people.items():
-            for row in cards(html, person):
-                assert shape(avatar(row)) == SHAPE[gender.split()[-1]], (name, person)
-    everyone_page = page(family, "people.html")
-    for gender, person in GENDERED.items():
-        header = element(page(family, f"people/{person}.html"), "data-slot", "card")
-        assert shape(avatar(header)) == SHAPE[gender], person
-        chip = re.search(rf'<a href="/people/{person}"[^>]*>.*?</a>', everyone_page, flags=re.S)
-        assert chip is not None, person
-        assert shape(avatar(chip.group(0))) == SHAPE[gender], person
+def test_the_leaves_are_told_apart_without_colour(family: Path) -> None:
+    """SC 1.4.1: a man's leaf has one line round it, a woman's two, a dashed one for not
+    recorded."""
+    css = stylesheet(family)
+    assert re.search(r"\.leaf\{[^}]*border:[\d.]+px solid", css)
+    assert re.search(r"\.woman\{[^}]*border:\d+px double", css)
+    assert re.search(r"\.none\{[^}]*border-style:dashed", css)
+    assert not re.search(r"\.man\{[^}]*border", css)
 
 
 @pytest.mark.parametrize(
-    "name", ["family-tree.html", "family-tree/all.html", "people/p10.html", "people.html"]
+    "name",
+    [
+        "family-tree.html",
+        "family-tree/all.html",
+        "people/p10.html",
+        "people.html",
+        "families.html",
+    ],
 )
-def test_the_colour_legend_names_the_three(family: Path, name: str) -> None:
-    """Each word has a small avatar beside it with the ring of its kind: colour and shape."""
+def test_the_key_names_the_three(family: Path, name: str) -> None:
+    """Each word has a small leaf of its kind beside it: colour and shape."""
     legend = element(page(family, name), "data-legend", "gender")
     assert text(legend) == "Man Woman Not recorded"
-    marks = re.findall(r'<span[^>]*data-slot="avatar"[^>]*>', legend)
-    assert [next(c for c in COLOUR.values() if c in m) for m in marks] == list(COLOUR.values())
-    assert [shape(m) for m in marks] == list(SHAPE.values())
-
-
-def luminance(colour: str) -> float:
-    """WCAG 2.2's relative luminance of a #rgb or #rrggbb colour."""
-    hex6 = colour[1:] if len(colour) == 7 else "".join(c * 2 for c in colour[1:])
-    channels = [int(hex6[i : i + 2], 16) / 255 for i in (0, 2, 4)]
-    r, g, b = (c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in channels)
-    return 0.2126 * r + 0.7152 * g + 0.0722 * b
-
-
-def contrast(a: str, b: str) -> float:
-    high, low = sorted((luminance(a), luminance(b)), reverse=True)
-    return (high + 0.05) / (low + 0.05)
-
-
-def test_the_three_colours_pass_non_text_contrast_on_a_card(family: Path) -> None:
-    """WCAG 2.2 SC 1.4.11: a ring or an edge needs 3:1 against its card, in both schemes.
-
-    Every colour is written once as light-dark(light, dark). For the browsers the build still
-    serves, it writes each one as lightningcss's two variables, which color-scheme switches; the
-    built stylesheet is read for both values. tests/test_colour_contrast.py checks every other pair
-    from the source.
-    """
-    own, site = own_and_site_stylesheets(family)
-    found = re.findall(
-        r"--color-([a-z-]+):\s*var\(--lightningcss-light,\s*(#[0-9a-f]{3,6})\)\s*"
-        r"var\(--lightningcss-dark,\s*(#[0-9a-f]{3,6})\)",
-        site + own,
-    )
-    tokens = {name: (light, dark) for name, light, dark in found}
-    for scheme in (0, 1):
-        for name in COLOUR.values():
-            for ground in ("card", "sand"):
-                ratio = contrast(tokens[name][scheme], tokens[ground][scheme])
-                assert ratio >= 3, (name, ground, scheme)
+    assert re.findall(r'class="leaf ([a-z]+)"', legend) == ["man", "woman", "none"]
 
 
 # The reviewer's fixes of 2026-11-30 (the second addendum of the 2026-11-30 decision record)
@@ -584,7 +524,7 @@ THIS_YEAR = datetime.now(
 
 
 def all_family_pages(family: Path) -> list[str]:
-    names = [*TREE_PAGES, "people.html"]
+    names = [*TREE_PAGES, "people.html", "families.html"]
     names += [f"people/{p.name}" for p in sorted((family / "people").glob("*.html"))]
     return names
 
@@ -606,7 +546,7 @@ def test_no_role_words_on_any_row(family: Path, name: str) -> None:
 
 
 def test_no_role_words_on_any_person_page(family: Path) -> None:
-    for name in all_family_pages(family)[3:]:
+    for name in all_family_pages(family)[4:]:
         for row in rows(page(family, name)):
             assert not ROLE_WORDS.search(text(row)), (name, text(row))
 
@@ -637,12 +577,13 @@ def test_the_born_in_person_is_the_main_card_and_the_partner_joined(
     family: Path, name: str, born_in: str, joined: str, source: str | None
 ) -> None:
     html = couple(page(family, name), born_in)
-    main = element(html, "data-card", "born-in")
-    attached = element(html, "data-card", "joined")
-    assert f'data-person="{born_in}"' in main
-    assert f'data-person="{joined}"' not in main
-    assert f'data-person="{joined}"' in attached
-    assert "Joined the family" in text(attached)
+    main = element(html, "data-place", "born-in")
+    attached = element(html, "data-place", "joined")
+    assert f'data-person="{born_in}"' in opening(main)
+    assert f'data-person="{joined}"' in opening(attached)
+    # On the line both have a row; anywhere else the partner is one line under the other.
+    joins = "with Example" if 'class="with"' in opening(attached) else "Joined the family"
+    assert joins in text(attached)
     if source:
         assert f"from {source}" in text(attached)
     assert "Joined the family" not in text(main)
@@ -652,31 +593,28 @@ def test_in_a_partners_own_family_they_are_born_in(family: Path) -> None:
     """Pine joined the Alder family and was born into the Willow family, under his card."""
     html = page(family, "family-tree/all.html")
     willow = element(html, "data-family-branch", "willow")
-    assert 'data-person="p33"' in element(couple(willow, "p33"), "data-card", "born-in")
-    assert 'data-person="p34"' in element(couple(willow, "p33"), "data-card", "joined")
+    assert 'data-person="p33"' in opening(element(couple(willow, "p33"), "data-place", "born-in"))
+    assert 'data-person="p34"' in opening(element(couple(willow, "p33"), "data-place", "joined"))
     pine = element(willow, "data-person", "p13")
     assert 'data-place="born-in"' in opening(pine)
 
 
 def test_a_person_page_marks_the_partner_joined(family: Path) -> None:
-    garnet = element(page(family, "people/p04.html"), "data-section", "couple")
-    assert 'data-person="p05"' in element(garnet, "data-card", "joined")
+    garnet = element(page(family, "people/p04.html"), "data-section", "partner")
+    assert "Joined the family" in text(element(garnet, "data-person", "p05"))
     hazel = page(family, "people/p05.html")
-    with_partner = element(hazel, "data-section", "couple")
-    assert 'data-person="p04"' in element(with_partner, "data-card", "born-in")
-    assert 'data-person="p05"' in element(with_partner, "data-card", "joined")
-    assert "Joined Example Alder's family" in text(element(hazel, "data-slot", "card"))
+    garnet = element(element(hazel, "data-section", "partner"), "data-person", "p04")
+    assert "Joined the family" not in text(garnet)
+    assert "joined Example Alder's family" in text(hazel.split('class="sheet"')[0])
 
 
-def test_everyone_lists_each_partner_with_the_person_they_joined(family: Path) -> None:
-    html = page(family, "people.html")
+def test_the_list_by_family_puts_each_partner_under_the_person_they_joined(family: Path) -> None:
+    html = page(family, "families.html")
     alder = element(html, "data-family", "alder")
-    garnet = element(alder, "data-member", "p04")
-    assert 'href="/people/p05"' in element(garnet, "data-joined", "p05")
-    assert "joined" in text(element(garnet, "data-joined", "p05")).lower()
-    members = re.findall(r'data-member="([^"]+)"', alder)
-    for joined in ("p05", "p09", "a02"):
-        assert joined not in members
+    order = re.findall(r'data-(member|joined)="([^"]+)"', alder)
+    assert order[order.index(("member", "p04")) + 1] == ("joined", "p05")
+    assert text(element(alder, "data-joined", "p05")).endswith("partner")
+    assert not {"p05", "p09", "a02"} & {person for kind, person in order if kind == "member"}
     hawthorn = element(html, "data-family", "hawthorn")
     assert 'data-member="p05"' in hawthorn  # born into her own family
 
@@ -687,8 +625,8 @@ def test_counts_say_known_unless_the_list_is_complete(family: Path) -> None:
     counts = [
         text(c) for c in re.findall(r"<span[^>]*data-count[^>]*>.*?</span>", alder, flags=re.S)
     ]
-    assert counts[:3] == ["1", "2", "7 known"]  # Alder's list is complete; Cedar's is not
-    assert "More may not be recorded." in text(alder)
+    # Alder's list is complete; Cedar's is not.
+    assert counts[:2] == ["2 children", "7 known children"]
     poppy = text(element(element(html, "data-branch", "p30"), "data-slot", "branch-summary"))
     assert "1 child" in poppy  # Poppy's list is complete
     assert "known" not in poppy
@@ -696,46 +634,23 @@ def test_counts_say_known_unless_the_list_is_complete(family: Path) -> None:
 
 def test_a_person_page_counts_children_the_same_way(family: Path) -> None:
     alder = page(family, "people/a01.html")
-    assert "Their children · 2" in text(element(alder, "data-section", "children"))
-    assert "More may not be recorded." not in text(alder)
+    assert text(element(alder, "id", "children")) == "Their children 2"
     ivy = page(family, "people/p10.html")
-    assert "Their children · 2 known" in text(element(ivy, "data-section", "children"))
-    assert "More may not be recorded." in text(element(ivy, "data-section", "children"))
-    assert "Known children 2" in text(element(ivy, "data-section", "numbers"))
+    assert text(element(ivy, "id", "children")) == "Their children 2 known"
+    assert numbers(ivy)["known children"] == "2"
 
 
 def test_birth_years_show_the_actual_and_official_year_and_the_age(family: Path) -> None:
     html = page(family, "family-tree/all.html")
     quince = text(cards(html, "p14")[0])
-    assert f"Born 1993 · officially 1994 · turns {THIS_YEAR - 1993} this year" in quince
-    assert f"Born 1968 · turns {THIS_YEAR - 1968} this year" in text(cards(html, "p03")[0])
+    assert f"Born 1993, officially 1994, turns {THIS_YEAR - 1993} this year" in quince
+    assert f"Born 1968, turns {THIS_YEAR - 1968} this year" in text(cards(html, "p03")[0])
     assert "turns" not in text(cards(html, "a06")[0])  # the deceased
     assert "turns" not in text(cards(html, "a03")[0])  # an estimate
 
 
-NAME_LINK = re.compile(r'<a href="/people/[a-z0-9]+" class="([^"]*font-heading[^"]*)"')
-CONTROL = re.compile(r'<(?:summary\b[^>]*data-slot="branch-summary"|a\b[^>]*(?=>\s*See ))[^>]*>')
-
-
-@pytest.mark.parametrize("name", [*TREE_PAGES, "people/p10.html"])
-def test_name_links_and_branch_controls_are_big_enough_to_tap(family: Path, name: str) -> None:
-    """WCAG 2.2 SC 2.5.8: at least 24 by 24, 44 px tall on phones; the browser measures it."""
-    html = page(family, name)
-    for row in rows(html):
-        for classes in NAME_LINK.findall(row):
-            assert "min-h-11" in classes.split(), classes
-            assert "sm:min-h-6" in classes.split(), classes
-    controls = CONTROL.findall(html) if name in TREE_PAGES else []  # branches are on the tree
-    if name in TREE_PAGES:
-        assert controls
-    for control in controls:
-        assert "min-h-11" in control.split(), control
-        assert "sm:min-h-8" in control.split(), control
-
-
-@pytest.mark.parametrize("name", ["auth/sign-in.html", "auth/not-allowed.html"])
-def test_the_sign_in_pages_name_the_creator(family: Path, name: str) -> None:
-    words = text(page(family, name))
+def test_the_page_for_an_unknown_account_names_the_creator(family: Path) -> None:
+    words = text(page(family, "auth/not-allowed.html"))
     assert "the creator of the family tree" in words
     assert "keeper" not in words.lower()
 
@@ -780,15 +695,10 @@ def test_no_relation_line_where_none_can_be_worked_out(family: Path, person: str
 # The reviewer's second look (2026-11-30)
 
 
-def test_someone_without_a_partner_shows_their_card_without_a_heading(family: Path) -> None:
+def test_someone_without_a_partner_has_no_partner_section(family: Path) -> None:
     html = page(family, "people/p17.html")  # Tansy, no partner
-    assert "On their own" not in text(html)
-    alone = element(html, "data-section", "couple")
-    assert 'data-person="p17"' in alone
-    assert "<h2" not in alone
-    assert "With their partner" in text(
-        element(page(family, "people/p12.html"), "data-section", "couple")
-    )
+    assert 'data-section="partner"' not in html
+    assert text(element(page(family, "people/p12.html"), "id", "partner")) == "Partner"
 
 
 def test_brothers_and_sisters_are_left_out_when_there_are_none(family: Path) -> None:
@@ -798,29 +708,11 @@ def test_brothers_and_sisters_are_left_out_when_there_are_none(family: Path) -> 
 
 
 def test_brothers_and_sisters_say_known_unless_the_parents_list_is_complete(family: Path) -> None:
-    ivy = element(page(family, "people/p10.html"), "data-section", "siblings")
-    assert "Brothers and sisters · 6 known" in text(ivy)
-    assert "More may not be recorded." in text(ivy)
-    cedar = element(page(family, "people/a03.html"), "data-section", "siblings")
-    assert "Brothers and sisters · 1" in text(cedar)
-    assert "known" not in text(cedar)
-    numbers = text(element(page(family, "people/a03.html"), "data-section", "numbers"))
-    assert re.search(r"(?<!Known )Brothers and sisters 1\b", numbers)
-
-
-def test_the_family_bar_is_solid_and_sticks_only_below_a_one_row_header(family: Path) -> None:
-    """Under 640 px and from 1024 px the header is one row, 74 and 88 px tall with its 12 px offset
-    (measured); in between it wraps, so the bar scrolls with the page, never hiding under it."""
-    bar = element(page(family, "family-tree.html"), "aria-label", "Families on this page")
-    classes = re.search(r'class="([^"]*)"', bar)
-    assert classes is not None
-    names = classes.group(1).split()
-    for name in ("max-sm:sticky", "max-sm:top-[78px]", "lg:sticky", "lg:top-[96px]"):
-        assert name in names, name
-    # A plain "sticky" would win: the site's stylesheet makes .sticky too, same layer, later.
-    assert "sticky" not in names
-    own, _ = own_and_site_stylesheets(family)
-    assert re.search(r"\.family-bar\{[^}]*background:var\(--color-card\)", own)
+    ivy = page(family, "people/p10.html")
+    assert text(element(ivy, "id", "siblings")) == "Brothers and sisters 6 known"
+    cedar = page(family, "people/a03.html")
+    assert text(element(cedar, "id", "siblings")) == "Brothers and sisters 1"
+    assert numbers(cedar)["brother or sister"] == "1"
 
 
 def test_turns_n_this_year_never_breaks_across_lines(family: Path) -> None:
@@ -841,72 +733,33 @@ def defined_classes(css: str) -> set[str]:
 
 
 def test_every_class_on_a_family_page_is_defined_in_its_stylesheets(family: Path) -> None:
-    hooks = {"group/branch"}
-    for name in ("family-tree.html", "family-tree/all.html", "people/p12.html", "people.html"):
+    river = {"place-bank", "river"}  # the public home page's own names for two drawings
+    for name in [p.relative_to(family).as_posix() for p in family.rglob("*.html")]:
         html = page(family, name)
         css = "".join((family / sheet).read_text(encoding="utf-8") for sheet in stylesheets(html))
-        defined = defined_classes(css) | hooks
+        defined = defined_classes(css) | river
         used = {
             c for value in re.findall(r'class="([^"]*)"', html) for c in unescape(value).split()
         }
         assert sorted(used - defined) == [], name
 
 
-def own_and_site_stylesheets(family: Path) -> tuple[str, str]:
-    """The stylesheet only family pages load, and the site's own, from a family build."""
-    site = stylesheets(page(family, "index.html"))
-    own = [s for s in stylesheets(page(family, "family-tree.html")) if s not in site]
-    assert len(own) == 1, own
-    assert len(site) == 1, site
-    return (
-        (family / own[0]).read_text(encoding="utf-8"),
-        (family / site[0]).read_text(encoding="utf-8"),
-    )
-
-
-def layer_order(css: str) -> list[str]:
-    """The cascade layers in the order they first appear, which fixes their precedence."""
-    seen: list[str] = []
-    for m in re.finditer(r"@layer ([a-z, ]+)[;{]", css):
-        for name in m.group(1).replace(" ", "").split(","):
-            if name not in seen:
-                seen.append(name)
-    return seen
-
-
-def top_level_blocks(css: str) -> list[str]:
-    """The prelude of every block at the top of a stylesheet, such as "@layer utilities"."""
-    preludes: list[str] = []
-    depth, start = 0, 0
-    for i, char in enumerate(css):
-        if char == "{":
-            if depth == 0:
-                preludes.append(css[start:i].strip())
-            depth += 1
-        elif char == "}":
-            depth -= 1
-            start = i + 1 if depth == 0 else start
-        elif char == ";" and depth == 0:
-            start = i + 1
-    return preludes
-
-
-def test_the_family_stylesheet_sits_in_the_sites_own_layers(family: Path) -> None:
-    """Unlayered rules beat every layered one, so a family utility such as .flex would show the
-    phone menu on wide screens over the site's layered lg:hidden; and a layer's place is fixed
-    where it first appears, so the file states the site's order before anything else."""
-    own, site = own_and_site_stylesheets(family)
-    assert layer_order(own) == layer_order(site)
-    assert layer_order(own)[-1] == "utilities"
-    css = re.sub(r"/\*.*?\*/", "", own, flags=re.S)
-    outside = [p for p in top_level_blocks(css) if not p.startswith(("@layer", "@property"))]
-    assert outside == [], outside
+def stylesheet(family: Path) -> str:
+    """The one stylesheet that every page of the family site loads."""
+    sheets = {
+        sheet
+        for path in family.rglob("*.html")
+        for sheet in stylesheets(path.read_text(encoding="utf-8"))
+    }
+    assert len(sheets) == 1, sheets
+    return (family / sheets.pop()).read_text(encoding="utf-8")
 
 
 def test_every_public_page_links_only_the_sites_own_stylesheet(public: Path) -> None:
     """Importing a family component would put its stylesheet on a public page even unshown, so
-    public mode reaches family code only through "@tree-page". File names carry a hash of their
-    content, so the test compares each page with the home page's, never with a family build's."""
+    public mode reaches family code only through "@home" and "@page". File names carry a hash of
+    their content, so the test compares each page with the home page's, never with a family
+    build's."""
     site = stylesheets(page(public, "index.html"))
     assert len(site) == 1, site
     for path in public.rglob("*.html"):
@@ -953,30 +806,16 @@ def test_every_family_page_has_the_switch_posting_back_to_its_own_address(family
             assert buttons == [("device", "true"), ("light", "false"), ("dark", "false")], name
 
 
-def test_the_switch_on_phones_is_in_the_footer_only(family: Path) -> None:
-    """The owner chose the footer for phones: the header keeps one row, with no compact switch."""
+def test_the_switch_is_in_the_header_and_on_phones_in_the_menu(family: Path) -> None:
+    """One is shown at a time: the header keeps one row on a phone, with no compact switch."""
     html = page(family, "family-tree.html")
     places = re.findall(r'action="/prefs/theme"[^>]*data-place="([a-z]+)"', html)
-    assert sorted(places) == ["footer", "header"]
+    assert sorted(places) == ["header", "menu"]
 
 
 def test_a_public_page_has_no_switch(public: Path) -> None:
     for p in public.rglob("*.html"):
         assert "/prefs/theme" not in p.read_text(encoding="utf-8"), p.name
-
-
-def test_every_footer_link_is_a_44px_target_on_phones_and_24px_elsewhere(family: Path) -> None:
-    """WCAG 2.2 SC 2.5.8 asks at least 24 px; phones get 44. The public site's footer is its own,
-    measured in the browser by site/scripts/menu.mjs."""
-    for name in ("index.html", "family-tree.html", "privacy.html"):
-        nav = re.search(r'<nav id="site-nav".*?</nav>', page(family, name), re.S)
-        assert nav, name
-        links = re.findall(r"<a\b[^>]*>", nav.group(0))
-        assert len(links) >= 7, name
-        for link in links:
-            classes = re.search(r'class="([^"]*)"', link)
-            assert classes, (name, link)
-            assert {"min-h-11", "sm:min-h-6"} <= set(classes.group(1).split()), (name, link)
 
 
 # Tamil names: on the family site a person's Tamil name, where their record has one, shows
@@ -1021,7 +860,7 @@ def test_the_fixture_has_people_with_and_without_a_tamil_name() -> None:
 def test_a_tamil_name_shows_with_the_english_wherever_the_person_is_named(family: Path) -> None:
     trees = [page(family, "family-tree.html"), page(family, "family-tree/all.html")]
     people = page(family, "people.html")
-    a_to_z = element(people, "id", "a-to-z-list")
+    by_family = page(family, "families.html")
     for person, entry in tamil_names().items():
         name = both(entry)
         assert cards(trees[1], person), person
@@ -1029,14 +868,13 @@ def test_a_tamil_name_shows_with_the_english_wherever_the_person_is_named(family
             assert [c for c in cards(tree_page, person) if not name.search(c)] == [], person
         assert name.search(heading(page(family, f"people/{person}.html"))), person
         chips = [
-            c for attr in ("data-member", "data-joined") for c in elements(people, attr, person)
+            c for attr in ("data-member", "data-joined") for c in elements(by_family, attr, person)
         ]
         assert chips, person
         assert [c for c in chips if not name.search(c)] == [], person
-        assert links(a_to_z, person), person
-        assert [a for a in links(a_to_z, person) if not name.search(a)] == [], person
+        assert name.search(element(people, "data-entry", person)), person
     # The home preview shows the first family's second and third generations: a03 has a Tamil name.
-    preview = element(page(family, "index.html"), "id", "tree")
+    preview = element(page(family, "index.html"), "id", "family")
     assert both(everyone()["a03"]).search(preview)
 
 
@@ -1046,7 +884,7 @@ def test_a_person_without_a_tamil_name_shows_no_empty_element(family: Path) -> N
     assert [c for c in cards(tree_all, NO_TAMIL) if 'lang="ta"' in c] == []
     assert 'lang="ta"' not in heading(page(family, f"people/{NO_TAMIL}.html"))
     assert [a for a in links(page(family, "people.html"), NO_TAMIL) if 'lang="ta"' in a] == []
-    preview = element(page(family, "index.html"), "id", "tree")
+    preview = element(page(family, "index.html"), "id", "family")
     assert re.search(r"Example Dahlia\s*</p>", preview), "a04 has no Tamil name"
     for path in sorted(family.rglob("*.html")):
         html = path.read_text(encoding="utf-8")
@@ -1061,45 +899,88 @@ def test_every_tamil_word_on_the_family_site_is_inside_lang_ta(
         assert tamil_outside(path.read_text(encoding="utf-8")) == [], path.name
 
 
-STEP = re.compile(r"text-\(length:--step-(-?\d)\)")
-UNDER = "--step--1"  # the one size of a Tamil name under a card or chip name
+def size(css: str, token: str) -> tuple[float, float]:
+    """A type token's smallest and largest size, in rem."""
+    found = re.search(rf"--type-{token}:\s*clamp\(([\d.]+)rem,[^,]+,\s*([\d.]+)rem\)", css)
+    assert found is not None, token
+    return float(found.group(1)), float(found.group(2))
 
 
-def step(tag: str) -> int:
-    """The type-scale step a tag's classes set; the scale grows with each step at every width."""
-    found = STEP.findall(tag)
-    assert len(found) == 1, tag
-    return int(found[0])
+def test_a_name_is_larger_than_the_tamil_under_it_and_a_partners_smaller() -> None:
+    """Names large and the Tamil small under them (the owner, 2026-12-06), at every width."""
+    css = (ROOT / "site" / "src" / "family" / "family.css").read_text(encoding="utf-8")
+    for selector, token in ((".name-link", "person"), (".name-link .ta", "meta")):
+        rule = re.search(rf"^{re.escape(selector)} \{{(.*?)^\}}", css, flags=re.S | re.M)
+        assert rule is not None, selector
+        assert f"var(--type-{token})" in rule.group(1), selector
+    person, partner, tamil = (size(css, t) for t in ("person", "partner", "meta"))
+    for i in (0, 1):
+        assert person[i] > partner[i] > tamil[i]
 
 
-def names(html: str) -> list[tuple[str, str]]:
-    """Each element holding a name with a Tamil name under it: its opening tag and the Tamil's."""
-    pattern = r'(<(?:a|span|p)\b[^>]*>)[^<]*\s+(<span lang="ta"[^>]*>)'
-    return re.findall(pattern, html)
+# The river design (docs/decisions/2026-12-31-the-river-design-of-the-family-site.md)
 
 
-def test_a_name_is_larger_than_the_tamil_under_it_and_the_creator_largest(family: Path) -> None:
-    """Names show larger than today and the Tamil small under them (the owner, 2026-12-06)."""
-    people = page(family, "people.html")
-    places = {
-        "the tree": page(family, "family-tree.html") + page(family, "family-tree/all.html"),
-        "the Everyone chips": people.split('id="a-to-z-list"')[0],
-        "the A to Z list": element(people, "id", "a-to-z-list"),
-        "the home preview": element(page(family, "index.html"), "id", "tree"),
-    }
-    for where, html in places.items():
-        found = names(html)
-        assert found, where
-        for name, tamil in found:
-            assert f"text-(length:{UNDER})" in tamil, (where, tamil)
-            assert "leading-relaxed" in tamil, (where, tamil)
-            assert step(name) > step(tamil), (where, name)
-    tree = places["the tree"]
-    rows = re.findall(r'data-place="(born-in|joined)".*?<a\b([^>]*)>', tree, flags=re.S)
-    main = {step(a) for place, a in rows if place == "born-in"}
-    joined = {step(a) for place, a in rows if place == "joined"}
-    creator = step(re.findall(r"<a\b[^>]*>", cards(tree, CREATOR)[0])[0])
-    assert main
-    assert joined
-    assert creator > max(main), (creator, main)
-    assert min(main) > max(joined), (main, joined)
+def parents() -> dict[str, list[str]]:
+    """Each child's recorded parents, by the names a heading may say: a former partner without
+    consent is left out, and an unnamed one is "partner"."""
+    found: dict[str, list[str]] = {}
+
+    def walk(entry: Entry) -> None:
+        partner = entry.get("partner")
+        shown = [entry["en"]]
+        if partner and not (partner.get("former") and not partner.get("consent")):
+            named = partner.get("en") and not partner.get("unnamed")
+            shown.append(partner["en"] if named else "partner")
+        for child in entry.get("children", []):
+            found.setdefault(child["id"], shown)
+            walk(child)
+        if partner:
+            walk({"en": "", **partner})
+
+    for family in tree():
+        walk(family["root"])
+    return found
+
+
+def test_a_heading_names_the_recorded_parents_of_the_children_under_it(family: Path) -> None:
+    html = page(family, "family-tree/all.html")
+    recorded = parents()
+    seen = 0
+    for m in re.finditer(r"<(h[3-6])[^>]*>Children of (.*?)</\1>", html):
+        named = text(m.group(2)).split(" and ")
+        inside = element(html[html.index("<ol", m.end()) :], "role", "list")
+        children: list[str] = []
+        depth = 0  # of lists: a branch inside this one has its own heading
+        for tag in re.finditer(
+            r'<ol\b|</ol>|<li class="child.*?data-person="([^"]+)"', inside, re.S
+        ):
+            if tag.group(1) is None:
+                depth += -1 if tag.group(0) == "</ol>" else 1
+            elif depth == 1:
+                children.append(tag.group(1))
+        assert children, named
+        for child in children:
+            assert sorted(recorded[child]) == sorted(named), child
+        seen += len(children)
+    assert seen > 30
+
+
+def test_see_in_the_tree_leads_to_the_persons_own_card(family: Path) -> None:
+    """In the family they were born into; beside their partner for someone born into none."""
+    html = page(family, "family-tree/all.html")
+    for person in everyone():
+        link = re.search(
+            r'<a href="/family-tree/all#([^"]+)"[^>]*>See in the tree</a>',
+            page(family, f"people/{person}.html"),
+        )
+        if link is None:  # nested too deep for the tree
+            assert not cards(html, person), person
+            continue
+        assert html.count(f'id="{link.group(1)}"') == 1, person
+        landed = opening(element(html, "id", link.group(1)))
+        assert f'data-person="{person}"' in landed, person
+        born_in = [c for c in cards(html, person) if 'data-place="born-in"' in opening(c)]
+        assert ('data-place="born-in"' in landed) == bool(born_in), person
+    hazel = element(element(html, "id", "hawthorn"), "id", "person-p05")
+    assert "Example Hazel" in text(hazel)

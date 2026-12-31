@@ -1,5 +1,5 @@
-/* The public site's whole look (docs/decisions/2026-12-31-the-river-design.md): plain CSS, no Tailwind, so a page loads
-   only what it uses. The family site has its own, styles/global.css.
+/* The look of both sites (docs/decisions/2026-12-31-the-river-design.md): plain CSS. The public site loads this file alone;
+   the family site adds family/family.css (docs/decisions/2026-12-31-the-river-design-of-the-family-site.md).
 
    One length holds the drawing together: --u, one pixel of the picture it was drawn on. Banks, river, roots, photos, the
    Tamil word and the peacock are all sized in it, so they meet at every width. Two pictures were drawn:

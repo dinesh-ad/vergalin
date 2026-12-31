@@ -1,9 +1,7 @@
 ---
 // The privacy policy that the Google consent screens of both backup apps link to. Its text is the policy: change it only on purpose.
 import Page from "@page";
-import { family, own } from "../lib/look";
-
-const h2 = own("mt-8 text-(length:--step-2) font-semibold");
+import { SITE_MODE } from "astro:env/server";
 ---
 
 <Page
@@ -12,26 +10,26 @@ const h2 = own("mt-8 text-(length:--step-2) font-semibold");
   title="Privacy policy · Vergalin"
   description="How two private backup apps use Google Drive data, and how vergalin.com treats its visitors: no cookies, no tracking."
 >
-  <article class={family ? "mx-auto max-w-3xl px-4 py-10 [&_li]:mt-1 [&_ol]:list-decimal [&_ol]:ps-6 [&_p]:mt-3 [&_ul]:list-disc [&_ul]:ps-6" : "quiet"}>
-    <h1 class={own("text-4xl font-semibold")}>Privacy policy</h1>
-    <p class={own("text-muted")}>Effective <time datetime="2026-12-31">31 December 2026</time></p>
+  <article class="quiet">
+    <h1>Privacy policy</h1>
+    <p>Effective <time datetime="2026-12-31">31 December 2026</time></p>
 
-    <p class={own("text-(length:--step-0)")}>This policy covers two private backup apps of the same owner, and this website, vergalin.com. The first app, Vergalin Backup, is the family’s private backup tool. The second app keeps an encrypted backup of the owner’s notes.</p>
+    <p>This policy covers two private backup apps of the same owner, and this website, vergalin.com. The first app, Vergalin Backup, is the family’s private backup tool. The second app keeps an encrypted backup of the owner’s notes.</p>
 
     <section aria-labelledby="who">
-      <h2 id="who" class={h2}>Who uses the apps</h2>
+      <h2 id="who">Who uses the apps</h2>
       <p>Only one person uses the two apps: the family member who set them up. We do not offer them to anyone else.</p>
     </section>
 
     <section aria-labelledby="what">
-      <h2 id="what" class={h2}>What they read and write, and why</h2>
+      <h2 id="what">What they read and write, and why</h2>
       <p>Both apps read and write files only in that person’s own Google Drive.</p>
       <p>Vergalin Backup does so only to keep those files in sync with that person’s own computer.</p>
       <p>The second app does so only to store a backup of notes from that computer and to restore it. The notes are encrypted on the computer before they are sent. Google lets this app reach only files that it made itself or that this person opens with it, and no other file in the Google Drive.</p>
     </section>
 
     <section aria-labelledby="where">
-      <h2 id="where" class={h2}>Where the data goes</h2>
+      <h2 id="where">Where the data goes</h2>
       <p>Nowhere else. The files move only between that Google Drive and that computer.</p>
       <ul>
         <li>We run no server for the apps, and the apps put no copy anywhere else.</li>
@@ -42,17 +40,17 @@ const h2 = own("mt-8 text-(length:--step-2) font-semibold");
     </section>
 
     <section aria-labelledby="kept">
-      <h2 id="kept" class={h2}>How long the data is kept</h2>
+      <h2 id="kept">How long the data is kept</h2>
       <p>Vergalin Backup’s files stay in the Google Drive until that person deletes them, there or on the computer. The second app deletes old versions of its backup by itself and keeps a small number of daily, weekly and monthly ones. That person can delete all of it from the Google Drive at any time.</p>
     </section>
 
     <section aria-labelledby="token">
-      <h2 id="token" class={h2}>How the access is kept</h2>
+      <h2 id="token">How the access is kept</h2>
       <p>The access tokens that Google issues are stored only in encrypted form, and the apps use them only on that computer.</p>
     </section>
 
     <section aria-labelledby="revoke">
-      <h2 id="revoke" class={h2}>How to remove the access</h2>
+      <h2 id="revoke">How to remove the access</h2>
       <p>The access can be removed at any time in the Google Account:</p>
       <ol>
         <li>Go to the Google Account’s <a href="https://myaccount.google.com/linkedapps">linked apps page</a>.</li>
@@ -63,19 +61,19 @@ const h2 = own("mt-8 text-(length:--step-2) font-semibold");
     </section>
 
     <section aria-labelledby="limited-use">
-      <h2 id="limited-use" class={h2}>Google’s Limited Use requirements</h2>
+      <h2 id="limited-use">Google’s Limited Use requirements</h2>
       <p>Both apps’ use of information received from Google Workspace scopes will adhere to the <a href="https://developers.google.com/terms/api-services-user-data-policy">Google User Data Policy</a>, including the <a href="https://developers.google.com/terms/api-services-user-data-policy#additional_requirements_for_specific_api_scopes">Limited Use requirements</a>.</p>
     </section>
 
     <section aria-labelledby="site">
-      <h2 id="site" class={h2}>This website</h2>
+      <h2 id="site">This website</h2>
       <p>vergalin.com sets no cookies, runs no scripts and does no tracking or analytics.</p>
-      {!family && <p>It shows no family: no family tree, no names and no relationships. The family tree is on the family’s private site, and only relatives who sign in can see it.</p>}
+      {SITE_MODE === "public" && <p>It shows no family: no family tree, no names and no relationships. The family tree is on the family’s private site, and only relatives who sign in can see it.</p>}
       <p>The site’s host processes each request, including the visitor’s IP address, only to deliver the page.</p>
     </section>
 
     <section aria-labelledby="contact">
-      <h2 id="contact" class={h2}>Contact</h2>
+      <h2 id="contact">Contact</h2>
       <p>Write to the support email address shown on the app’s Google sign-in screen.</p>
     </section>
   </article>

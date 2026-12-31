@@ -77,22 +77,28 @@ function word(p: Person, a: number, b: number): string | null {
   return removed === 0 ? name : `${name} ${times[removed] ?? `${removed} times`} removed`;
 }
 
-/** The nearest common ancestor of `to` and `id`: how many generations each is below them, or null. */
-function degrees(to: string, id: string): [a: number, b: number] | null {
+/** A tie by blood: the nearest common ancestor, and how many generations each of the two is below them. */
+interface Tie {
+  top: string;
+  a: number;
+  b: number;
+}
+
+function nearest(to: string, id: string): Tie | null {
   const mine = ancestry(id);
   const theirs = ancestry(to);
-  let best: [number, number] | null = null;
-  for (const [ancestor, b] of mine) {
-    const a = theirs.get(ancestor);
-    if (a !== undefined && (best === null || a + b < best[0] + best[1])) best = [a, b];
+  let best: Tie | null = null;
+  for (const [top, b] of mine) {
+    const a = theirs.get(top);
+    if (a !== undefined && (best === null || a + b < best.a + best.b)) best = { top, a, b };
   }
   return best;
 }
 
 /** What `id` is to `to` by blood, or null. */
 function blood(id: string, to: string): string | null {
-  const best = degrees(to, id);
-  return best ? word(person(id), best[0], best[1]) : null;
+  const tie = nearest(to, id);
+  return tie ? word(person(id), tie.a, tie.b) : null;
 }
 
 /** "<Name>'s <relation>", "<Name>'s <relation>'s partner", or null when nothing can be worked out. */
@@ -118,7 +124,7 @@ export function relation(id: string): string | null {
 // reads as words joined by "'s": "Your cousin's partner's mother". Never "in-law": not everyone marries. A longer one
 // is hard to follow, so it reads "Family by partnership, through <family>", or "in your family" for the viewer's own.
 
-type Step = { to: string; partner: true } | { to: string; partner: false; a: number; b: number };
+type Step = { to: string; partner: true } | ({ to: string; partner: false } & Tie);
 
 /** The most possessive steps a line may have: "uncle's partner's niece" is three. With no two partner links running,
  * that is at most two of them. */
@@ -148,10 +154,10 @@ function search(from: string): Map<string, Step[]> {
         queue.push({ at: to, route: [...route, { to, partner: true }], cost: cost + 1_001_000 });
     if (last === undefined || last.partner)
       for (const to of people.keys()) {
-        const tie = to === at ? null : degrees(at, to);
+        const tie = to === at ? null : nearest(at, to);
         if (tie === null) continue;
-        const step = { to, partner: false as const, a: tie[0], b: tie[1] };
-        queue.push({ at: to, route: [...route, step], cost: cost + 1000 + tie[0] + tie[1] });
+        const step = { to, partner: false as const, ...tie };
+        queue.push({ at: to, route: [...route, step], cost: cost + 1000 + tie.a + tie.b });
       }
   }
   searched.set(from, best);
@@ -170,9 +176,17 @@ function route(from: string, to: string): Step[] | null {
       const target = stops[i] as string;
       return s.partner
         ? { to: target, partner: true }
-        : { to: target, partner: false, a: s.b, b: s.a };
+        : { to: target, partner: false, top: s.top, a: s.b, b: s.a };
     })
     .reverse();
+}
+
+/** A route in words, "partner's brother"; null when it has more possessive steps than a line may have. */
+function inWords(steps: Step[]): string | null {
+  const words = steps
+    .map((s) => (s.partner ? "partner" : word(person(s.to), s.a, s.b)))
+    .join("'s ");
+  return words.split("'s ").length <= MOST_STEPS ? words : null;
 }
 
 /** The family a route goes through: of those the person at its end belongs to, the nearest to its start. */
@@ -190,12 +204,62 @@ export function relationTo(viewer: string, id: string): string | null {
   if (viewer === id) return "This is you";
   const steps = route(viewer, id);
   if (steps === null) return null;
-  const words = steps
-    .map((s) => (s.partner ? "partner" : word(person(s.to), s.a, s.b)))
-    .join("'s ");
-  if (words.split("'s ").length <= MOST_STEPS) return `Your ${words}`;
+  const words = inWords(steps);
+  if (words) return `Your ${words}`;
   const family = through(viewer, steps, id);
   if (family === null) return null;
   const own = person(viewer).places.some((x) => x.id === family.id);
   return `Family by partnership, ${own ? "in your family" : `through ${family.title}`}`;
+}
+
+/** One person on the way from a viewer to someone else, and what they are to the person before them. */
+export interface Stop {
+  id: string;
+  words: string; // "your mother", "her brother", "his partner"
+}
+
+/** The links of one step: a partner, or the people a tie by blood passes, up to a parent, across to that parent's
+ * brother or sister, then down. */
+function links(from: string, step: Step): { id: string; what: string | null }[] {
+  if (step.partner) return [{ id: step.to, what: "partner" }];
+  // Each side, from the person up to the ancestor they share.
+  const climb = (start: string, height: number): string[] => {
+    const out = [start];
+    for (let left = height; left > 0; left--)
+      out.push(
+        person(out.at(-1) as string).parents.find(
+          (p) => ancestry(p).get(step.top) === left - 1,
+        ) as string,
+      );
+    return out;
+  };
+  const mine = climb(from, step.a);
+  const theirs = climb(step.to, step.b).reverse();
+  // Not over the shared parent: from one child of theirs to the other, "her brother".
+  const across = step.a > 0 && step.b > 0;
+  const link = (a: number, b: number) => (id: string) => ({ id, what: word(person(id), a, b) });
+  return [
+    ...mine.slice(1, across ? -1 : undefined).map(link(1, 0)),
+    ...(across ? theirs.slice(1, 2).map(link(1, 1)) : []),
+    ...theirs.slice(across ? 2 : 1).map(link(0, 1)),
+  ];
+}
+
+const whose = (p: Person): string => pick(p, ["his", "her", "their"]);
+
+/** The people between a viewer and someone else, along the very route that relationTo puts into words, so the two never
+ * disagree; null for someone one link away, and where that line names no steps. */
+export function path(viewer: string, id: string): Stop[] | null {
+  const steps = route(viewer, id);
+  if (steps === null || inWords(steps) === null) return null;
+  const out: Stop[] = [];
+  let at = viewer;
+  for (const step of steps) {
+    for (const { id: next, what } of links(at, step)) {
+      const before = out.at(-1);
+      out.push({ id: next, words: `${before ? whose(person(before.id)) : "your"} ${what}` });
+    }
+    at = step.to;
+  }
+  return out.length > 1 ? out : null;
 }

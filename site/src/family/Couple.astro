@@ -1,0 +1,40 @@
+---
+// One person, or a couple (the second addendum of docs/decisions/2026-11-30-family-mode-tree-and-person-pages.md). The
+// person born into the family comes first; their partner, who joined it, stands under them: a row of their own on the
+// creator's line and among someone's parents, one line everywhere else. A couple is a list named "Couple".
+import { besideAnchor, bornIn, onLine, ownAnchor, person } from "./model";
+import PartnerLine from "./PartnerLine.astro";
+import PersonRow from "./PersonRow.astro";
+
+interface Props {
+  id: string;
+  partner: string | null;
+  context?: "tree" | "person";
+  both?: boolean; // the partner has a row of their own, whatever the line
+}
+
+const { id, partner, context = "tree", both = false } = Astro.props;
+const [main, joined] = partner ? bornIn(id, partner) : [id, null];
+const line = onLine(main);
+const anchor = context === "tree" ? ownAnchor(main) : undefined;
+const beside = joined && context === "tree" ? besideAnchor(joined, main) : undefined;
+const ended = joined !== null && (person(main).former || person(joined).former);
+const look = `couple${line ? " line" : ""}`;
+---
+
+{
+  joined ? (
+    <ul class={look} role="list" aria-label="Couple" data-couple={main}>
+      <PersonRow as="li" id={main} anchor={anchor} context={context} />
+      {both || (line && context === "tree") ? (
+        <PersonRow as="li" id={joined} anchor={beside} joined under={{ ended }} context={context} />
+      ) : (
+        <PartnerLine id={joined} anchor={beside} ended={ended} context={context} />
+      )}
+    </ul>
+  ) : (
+    <div class={look}>
+      <PersonRow id={main} anchor={anchor} context={context} />
+    </div>
+  )
+}

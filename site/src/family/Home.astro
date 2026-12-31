@@ -1,0 +1,44 @@
+---
+// The family site's home page ("@home" in astro.config.mjs): the shared one, src/river/Home.astro, with a welcome for
+// each viewer and, where the public site invites to sign in, a small view of the tree.
+import peacockPhoneDark from "../river/art/peacock-phone-dark.svg";
+import peacockPhoneLight from "../river/art/peacock-phone-light.svg";
+import peacockWideDark from "../river/art/peacock-wide-dark.svg";
+import peacockWideLight from "../river/art/peacock-wide-light.svg";
+import { home } from "../content/home";
+import { type Lang, url } from "../i18n";
+import Home from "../river/Home.astro";
+import HomeTree from "./HomeTree.astro";
+import ViewerWelcome from "./ViewerWelcome.astro";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const s = home[lang];
+const tree = url(lang, "/family-tree");
+// One for each scheme; family.css shows the one that fits, as for the name (Wordmark.astro).
+const birds = [
+  { look: "on-light", wide: peacockWideLight, phone: peacockPhoneLight },
+  { look: "on-dark", wide: peacockWideDark, phone: peacockPhoneDark },
+];
+---
+
+<Home lang={lang} tree={tree}>
+  <ViewerWelcome slot="welcome" />
+  <Fragment slot="peacock">
+    {birds.map(({ look, wide, phone }) => (
+      <picture class={look}>
+        <source media="(min-width: 64em)" srcset={wide.src} width="1440" height="560" />
+        <img src={phone.src} width="390" height="330" loading="lazy" decoding="async" alt="" class="peacock-bird" />
+      </picture>
+    ))}
+  </Fragment>
+  <Fragment slot="family">
+    <h2 id="family-heading">{s.treeHeading}</h2>
+    <p>{s.treeNote}</p>
+    <HomeTree />
+    <a href={tree} class="button">{s.openTree}</a>
+  </Fragment>
+</Home>

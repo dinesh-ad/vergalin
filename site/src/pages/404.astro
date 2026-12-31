@@ -1,15 +1,14 @@
 ---
 // The host serves this page, with status 404, for every address that has no page.
 import Page from "@page";
-import { family, own } from "../lib/look";
 ---
 
 <Page lang="en" page={null} title="Page not found · Vergalin" description="There is no page at this address on vergalin.com.">
-  <div class={family ? "mx-auto grid max-w-4xl gap-10 px-5 py-16 sm:py-20" : "quiet"}>
-    <section aria-labelledby="en" class={own("min-w-0")}>
-      <h1 id="en" class={own("text-[clamp(30px,9vw,48px)] [overflow-wrap:anywhere]")}>Page not found</h1>
-      <p class={own("mt-4 text-muted")}>There is no page at this address.</p>
-      <p class={own("mt-4")}><a href="/">Go to the home page</a></p>
+  <div class="quiet">
+    <section aria-labelledby="en">
+      <h1 id="en">Page not found</h1>
+      <p>There is no page at this address.</p>
+      <p><a href="/">Go to the home page</a></p>
     </section>
   </div>
 </Page>

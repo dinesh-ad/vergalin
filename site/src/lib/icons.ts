@@ -1,12 +1,5 @@
-// The icons, drawn at build time: the favicon from src/assets/icon.svg, and the Apple touch icon from
-// public/logo-on-dark.svg centred on an opaque square of the logo's dark green.
+// Drawing an SVG as a PNG, and one PNG as a favicon.ico, at build time; src/river/icons.ts holds the drawings.
 import sharp from "sharp";
-import logoOnDark from "../../public/logo-on-dark.svg?raw";
-import icon from "../assets/icon.svg?raw";
-
-const FOREST = "#0e3326";
-const ICON_BOX = 64; // icon.svg is drawn in a 64 by 64 box
-const LOGO_BOX = { width: 390, height: 400 }; // logo-on-dark.svg's viewBox
 
 /** An SVG drawn at the given scale: sharp draws an SVG at 72 dpi by default. */
 function draw(svg: string, scale: number): ReturnType<typeof sharp> {
@@ -30,25 +23,6 @@ export async function svgPng(
   );
 }
 
-/** icon.svg as a size by size PNG; its corners stay clear. */
-export const iconPng = (size: number): Promise<Uint8Array<ArrayBuffer>> =>
-  svgPng(icon, ICON_BOX, size);
-
-/** The Apple touch icon: logo-on-dark.svg, `logo` pixels tall, centred on an opaque size by size square. */
-export async function touchIconPng(size: number, logo: number): Promise<Uint8Array<ArrayBuffer>> {
-  const drawing = await draw(logoOnDark, logo / LOGO_BOX.height)
-    .resize({ height: logo, fit: "contain", background: { r: 0, g: 0, b: 0, alpha: 0 } })
-    .png()
-    .toBuffer();
-  const square = sharp({ create: { width: size, height: size, channels: 3, background: FOREST } });
-  const png = await square
-    .composite([{ input: drawing, gravity: "centre" }])
-    .removeAlpha()
-    .png()
-    .toBuffer();
-  return bytes(png);
-}
-
 /** One PNG in an ICO container: a 6-byte header and one 16-byte directory entry before it. */
 export function ico(png: Uint8Array, size: number): Uint8Array<ArrayBuffer> {
   const out = new Uint8Array(22 + png.length);
@@ -64,5 +38,3 @@ export function ico(png: Uint8Array, size: number): Uint8Array<ArrayBuffer> {
   out.set(png, 22);
   return out;
 }
-
-export { icon };

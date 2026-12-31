@@ -1,19 +1,18 @@
 ---
-// Family mode's tree page, reached through astro.config.mjs's "@tree-page", so a public build never imports it or its
-// stylesheet (docs/decisions/2026-11-30-family-mode-tree-and-person-pages.md). A skip link; the ways on; a sticky bar
-// of every family in the data; then each family down the creator's line, every other branch closed. No script.
-import "./family.css";
+// Family mode's tree page (docs/decisions/2026-12-31-the-river-design-of-the-family-site.md): the ways on; the key and a
+// link to each family of the page; then each family down the creator's line, as a river with a side stream from the couple
+// on the line to each of their children, and to nobody else. Every other branch is closed. No script.
 import MarriageSign from "../components/MarriageSign.astro";
-import Page from "../layouts/Page.astro";
+import feathers from "./art/feathers.svg?no-inline";
 import Branch from "./Branch.astro";
+import Chevron from "./Chevron.astro";
 import GenderLegend from "./GenderLegend.astro";
-import ToViewer from "./ToViewer.astro";
+import { childCount, count, creator, familyList, families, generationWords, people, treeHref, viewers } from "./model";
+import Page from "./Page.astro";
+import Shore from "./Shore.astro";
 import ViewerWelcome from "./ViewerWelcome.astro";
-import { creator, familyList, families, people } from "./model";
-import Badge from "./ui/badge/Badge.astro";
 
 interface Props {
-  lang?: "en";
   all?: boolean;
 }
 
@@ -21,90 +20,64 @@ const { all = false } = Astro.props;
 const views = families();
 // A former partner is shown only with consent; the key names the sign with a break only when one is on the tree.
 const formerShown = [...people.values()].some((p) => p.former);
-const size = (id: string) => [...people.values()].filter((p) => p.places.some((x) => x.id === id)).length;
 const names = familyList.map((f) => f.title.replace(/'s family$/, ""));
 const listed = names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names.at(-1)}` : (names[0] ?? "");
-const toggle = all
-  ? { href: "/family-tree", text: "Close every branch" }
-  : { href: "/family-tree/all", text: "Open every branch" };
-const action = "inline-flex min-h-10 items-center gap-1.5 rounded-full px-4 py-2 text-(length:--step--1) font-semibold no-underline";
-const dot =
-  "relative mb-(--space-l) before:absolute before:top-1.5 before:-left-5 before:size-2.5 before:rounded-full before:border-2 before:border-tree-gold before:bg-card before:content-[''] last:before:bg-tree-gold";
+const toggle = all ? { href: "/family-tree", text: "Close all branches" } : { href: "/family-tree/all", text: "Open all branches" };
+// Someone nested too deep for the tree is led to their own page.
+const places = viewers.map((v) => {
+  const href = treeHref(v);
+  return { v, href: href ?? `/people/${v}`, text: href ? "Find me in the tree" : "Start from my page" };
+});
 ---
 
-<Page lang="en" page="/family-tree" title="Our family tree · Vergalin family tree" description={`The Vergalin family tree: the families of ${listed}.`}>
-  <div class="tree-page relative isolate">
-    <div class="mx-auto max-w-6xl px-(--space-s-m) pt-(--space-l-xl) pb-(--space-xl-2xl)">
-      <a href="#families" class="sr-only focus:not-sr-only focus:mb-3 focus:inline-block focus:rounded-full focus:bg-card focus:px-3 focus:py-1.5">Skip to the families</a>
-      <ViewerWelcome class="mb-(--space-m) text-(length:--step-0) text-lead" />
-      <p class="eyebrow text-kaveri">Family tree</p>
-      <h1 class="page-title mt-(--space-2xs) text-(length:--step-5) leading-[1.08]">Our family tree</h1>
-      <p class="measure mt-(--space-s) text-(length:--step-0) text-lead">
-        {people.size} people in {familyList.length} families. The gold thread follows the line down to {creator?.name ?? "the creator"}. Tap a name to see their family, or a branch to open it.
-      </p>
-      <p class="mt-(--space-m) flex flex-wrap gap-(--space-2xs)">
-        <a href={toggle.href} class={`${action} bg-primary text-on-red shadow-sm hover:bg-red-hover`}>{toggle.text}</a>
-        <a href="/people" class={`${action} bg-card text-ink ring-1 ring-tree-edge hover:ring-tree-gold`}>Everyone</a>
-        <ToViewer words="Start from" class={`${action} text-temple hover:bg-accent`} />
-      </p>
-      <nav aria-label="Families on this page" class="family-bar glass z-10 mt-(--space-m) flex flex-wrap gap-1.5 rounded-[24px] p-2 max-sm:sticky max-sm:top-[78px] lg:sticky lg:top-[96px]">
-        {views.map(({ id, title }) => (
-          <a href={`#${id}`} class={`${action} shrink-0 bg-card/70 text-ink ring-1 ring-tree-edge hover:bg-tag-soft hover:ring-tree-gold`}>{title}</a>
-        ))}
-      </nav>
-
-      <div id="families" class="grid scroll-mt-40 grid-cols-[minmax(0,1fr)] gap-x-(--space-xl-2xl) min-[1100px]:grid-cols-2">
-        {views.map((family) => (
-          <section id={family.id} aria-labelledby={`${family.id}-title`} class="scroll-mt-40">
-            <div class="mt-(--space-xl) mb-(--space-m) flex flex-wrap items-end gap-x-(--space-xs) gap-y-(--space-2xs)">
-              <h2 id={`${family.id}-title`} class="text-(length:--step-3) leading-tight">{family.title}</h2>
-              <span class="flex gap-1 pb-1">
-                <Badge variant="outline">{family.generations.length} generations shown</Badge>
-                <Badge variant="outline">{size(family.id)} people</Badge>
-              </span>
-            </div>
-            <div class="relative ps-[22px]">
-              <span class="absolute top-1.5 bottom-1.5 left-[7px] w-0.5 rounded-sm bg-linear-to-b from-thread-start to-thread-end" aria-hidden="true" />
-              {family.note && <p class="measure mb-(--space-m) rounded-xl border border-dashed border-note-border bg-card/50 px-(--space-s) py-(--space-xs) text-(length:--step--1) text-muted">{family.note}</p>}
-              <ol>
-                {family.generations.map((generation) => (
-                  <li class={dot}>
-                    <p class="mb-(--space-xs) flex flex-wrap items-center gap-2 text-(length:--step--2) font-semibold tracking-widest text-muted uppercase">
-                      {generation.label}
-                      <Badge class="tracking-normal normal-case"><span data-count>{generation.complete === false ? `${generation.members.length} known` : generation.members.length}</span></Badge>
-                    </p>
-                    {generation.complete === false && <p class="-mt-1 mb-(--space-xs) text-(length:--step--1) text-muted">More may not be recorded.</p>}
-                    <ol class="grid grid-cols-1 gap-(--space-xs-s)">
-                      {generation.members.map((member) => (
-                        <li><Branch member={member} open={all} /></li>
-                      ))}
-                    </ol>
-                  </li>
-                ))}
-              </ol>
-              {family.joins.length > 0 && (
-                <ul class="mt-(--space-2xs) grid gap-(--space-2xs)">
-                  {family.joins.map((join) => (
-                    <li><a href={join.href} data-join class="inline-flex items-center gap-1.5 rounded-full border border-tag-border bg-tag-soft px-3.5 py-1.5 text-(length:--step--1) font-semibold text-tree-tag no-underline hover:border-tree-gold">{join.text}<svg aria-hidden="true" viewBox="0 0 16 16" class="size-3.5"><path d="M6 3.5 10.5 8 6 12.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg></a></li>
-                  ))}
-                </ul>
-              )}
-            </div>
-          </section>
-        ))}
-      </div>
-      <p class="mt-(--space-xl) text-(length:--step--1) text-muted">Years marked "about" are estimates.</p>
-      <p class="mt-1 flex items-center gap-1.5 text-(length:--step--1) text-muted">
-        <MarriageSign label="Infinity sign" class="text-tree-tag" /> joins two partners.
-      </p>
-      {
-        formerShown && (
-          <p class="mt-1 flex items-center gap-1.5 text-(length:--step--1) text-muted">
-            <MarriageSign label="Infinity sign with a break" ended class="text-tree-tag" /> joins two former partners.
-          </p>
-        )
-      }
-      <GenderLegend />
+<Page lang="en" page="/family-tree" at="tree" title="Our family tree · Vergalin family tree" description={`The Vergalin family tree: the families of ${listed}.`}>
+  <a href="#families" class="skip-link">Skip to the families</a>
+  <div class="band">
+    <img src={feathers} width="900" height="470" alt="" class="feathers" />
+    <ViewerWelcome />
+    <h1>Our family tree</h1>
+    <p>{count(people.size, "person", "people")} in {count(familyList.length, "family", "families")}. Follow the river from parents to children. Tap a name to see their family.</p>
+    <div class="acts">
+      {creator && <a href={`/people/${creator.id}`} class="button" data-for-viewer="">Start from {creator.name}</a>}
+      {places.map(({ v, href, text }) => <a href={href} class="button" data-for-viewer={v} hidden>{text}</a>)}
+      <a href={toggle.href} class="ghost">{toggle.text}</a>
     </div>
+  </div>
+  <Shore />
+  <div class="tree">
+    <div class="tree-key">
+      <ul class="key" role="list" aria-label="What the signs mean">
+        {creator && <li><span class="swatch" aria-hidden="true"></span>The line down to {creator.name}</li>}
+        <li class="key-you"><span class="swatch" aria-hidden="true"></span>You</li>
+        <li><MarriageSign label="Infinity sign" />Partners</li>
+        {formerShown && <li><MarriageSign label="Infinity sign with a break" ended />Former partners</li>}
+      </ul>
+      <GenderLegend />
+      <nav aria-label="Families on this page" class="jump">
+        {views.map(({ id, title }) => <a href={`#${id}`}>{title}</a>)}
+      </nav>
+    </div>
+    <div id="families" class="families">
+      {views.map((family) => (
+        <section id={family.id} aria-labelledby={`${family.id}-title`} class="river-family">
+          <h2 id={`${family.id}-title`}>{family.title}</h2>
+          <p>{count(family.generations.length, "generation", "generations")} shown, {count(family.size, "person", "people")}</p>
+          {family.note && <p>{family.note}</p>}
+          {family.generations.map((g) => (
+            <>
+              <h3>{g.heading}</h3>
+              <p>{generationWords(g.number)}{g.complete !== null && <>, <span data-count>{childCount(g.members.length, g.complete)}</span></>}{g.oldestFirst && g.members.length > 1 && ", oldest first"}</p>
+              <ol role="list">{g.members.map((member) => <Branch member={member} open={all} />)}</ol>
+            </>
+          ))}
+          {family.joins.length > 0 && (
+            <ul role="list" class="joins">
+              {family.joins.map((join) => <li><a href={join.href} data-join class="more"><Chevron />{join.text}</a></li>)}
+            </ul>
+          )}
+        </section>
+      ))}
+    </div>
+    <p class="fine">Years marked "about" are estimates.</p>
   </div>
 </Page>

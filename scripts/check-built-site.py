@@ -1,15 +1,14 @@
 #!/usr/bin/env python3
-"""Check the built site: no script or inline style, every page names its language, little glass.
+"""Check the built site: no script or inline style, and every page names its language.
 
 The content security policy allows only the site's own stylesheet, images and fonts and no
 script, so a built page must hold no <script>, <style>, style attribute or on* event attribute,
 and the build must write no JavaScript file. Every page sets <html lang> to "en" or "ta", and
-every image has an alt attribute. No page has more than three elements of the class "glass" (the
-glass rules in docs/decisions/2026-11-29-the-rich-hero-and-glass.md). No page has a form, except
+every image has an alt attribute. No page has a form, except
 in a family mode build, which is the build with auth/sign-out.html: that page holds one sign-out
 form, posted to /auth/logout (docs/decisions/2026-11-29-family-sign-in-pages.md), and every page
 may hold the colour scheme switch, at most two forms posted to /prefs/theme, in its header and
-footer (docs/decisions/2026-12-01-space-glass-and-two-schemes.md). A public build holds none.
+menu (docs/decisions/2026-12-01-space-glass-and-two-schemes.md). A public build holds none.
 No page holds a full date, in its text or its attributes, but the privacy page's own date inside
 <time>: no one's birth date is ever shown, only a year (docs/invariants.md). Attributes that hold
 drawing, style or file data are not read as text. A finding never shows the date.
@@ -25,7 +24,6 @@ from privacy_patterns import FULL_DATE
 
 LANGS: Final = frozenset({"en", "ta"})
 SCRIPT_SUFFIXES: Final = frozenset({".js", ".mjs", ".cjs"})
-MOST_GLASS: Final = 3
 SIGN_OUT_PAGE: Final = Path("auth/sign-out.html")
 SIGN_OUT_FORM: Final = {"method": "post", "action": "/auth/logout"}
 SCHEME_FORM: Final = {"method": "post", "action": "/prefs/theme"}
@@ -51,7 +49,6 @@ class Page(HTMLParser):
         self.in_time = 0
         self.problems: list[str] = []
         self.lang: str | None = None
-        self.glass = 0
 
     @override
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
@@ -80,8 +77,6 @@ class Page(HTMLParser):
             self.problems.append(f"line {self.getpos()[0]}: an <img> without alt")
         if tag == "html":
             self.lang = dict(attrs).get("lang")
-        if "glass" in (dict(attrs).get("class") or "").split():
-            self.glass += 1
 
     @override
     def handle_endtag(self, tag: str) -> None:
@@ -112,8 +107,6 @@ def problems(built: Path) -> list[str]:
             found += [f"{name}: {problem}" for problem in page.problems]
             if page.lang not in LANGS:
                 found.append(f"{name}: <html lang> is {page.lang!r}, not en or ta")
-            if page.glass > MOST_GLASS:
-                found.append(f"{name}: {page.glass} glass elements, more than {MOST_GLASS}")
     return found
 
 
@@ -129,7 +122,6 @@ def main(argv: list[str]) -> int:
         return 1
     print(
         f"{argv[0]}: no script, no inline style, no full date, every page names its language,"
-        f" no page has more than {MOST_GLASS} glass elements,"
         " and no page has a form but the sign-out page and a family page's scheme switch"
     )
     return 0

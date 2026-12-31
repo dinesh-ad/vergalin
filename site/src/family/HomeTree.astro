@@ -1,0 +1,43 @@
+---
+// The home page's small view of the tree: the second generation's couple, a stream, and the third's. A photo stands in
+// the leaf where the record names one: "photo": "<id>.jpg" is site/src/assets/photos/<id>.jpg; null keeps it private.
+import { getImage } from "astro:assets";
+import type { ImageMetadata } from "astro";
+import MarriageSign from "../components/MarriageSign.astro";
+import { genderOf, genderWords, homeCouples, initial, label, person } from "./model";
+import TamilName from "./TamilName.astro";
+
+const SIZE = 100; // twice the leaf
+const photos = import.meta.glob<{ default: ImageMetadata }>("../assets/photos/*.jpg", { eager: true });
+
+async function row(id: string) {
+  const p = person(id);
+  if (!p.photo) return { p, photo: null };
+  const file = photos[`../assets/photos/${p.photo}`];
+  if (file === undefined) throw new Error(`family-tree.json: ${id} names a photo that is not there`);
+  const { src } = await getImage({ src: file.default, width: SIZE, height: SIZE, fit: "cover", format: "webp" });
+  return { p, photo: src };
+}
+
+const couples = await Promise.all(homeCouples().map((ids) => Promise.all(ids.map(row))));
+---
+
+<ol class="home-tree" role="list">
+  {couples.map((couple) => (
+    <li>
+      <ul class="couple line" role="list" aria-label={couple.length > 1 ? "Couple" : undefined}>
+        {couple.map(({ p, photo }, i) => (
+          <li class={i > 0 ? "person joined" : "person"}>
+            {i > 0 && <span class="joint"><MarriageSign ended={couple.some((x) => x.p.former)} /></span>}
+            <span class={`leaf ${genderOf(p)}`}>{photo ? <img src={photo} width={SIZE} height={SIZE} loading="lazy" alt={`Photo of ${label(p)}`} /> : <span aria-hidden="true">{initial(p)}</span>}</span>
+            <div>
+              <p class="name-link">{label(p)}<TamilName ta={p.ta} /></p>
+              <span class="unseen">{genderWords[genderOf(p)]}</span>
+              <p>{p.years}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </li>
+  ))}
+</ol>

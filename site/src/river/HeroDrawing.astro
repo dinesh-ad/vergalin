@@ -1,0 +1,38 @@
+---
+// The first screen's picture: the dam at dawn behind the two banks and the river, on the home page of both sites and on
+// the family site's sign-in pages. The photo's cut shows the right 69 % on the wide drawing, the right 54 % on the
+// phone's.
+import { home } from "../content/home";
+import dawn from "./art/mettur-dam-at-dawn-toned.webp";
+import { cut } from "./photo";
+import { phone, wide } from "./water";
+
+const dawnWide = await cut(dawn, 1326, [960, 1326]);
+const dawnPhone = await cut(dawn, 1040, [520, 780, 1040]);
+---
+
+<div class="hero-drawing">
+  <picture>
+    <source media="(min-width: 64em)" srcset={dawnWide.srcSet.attribute} sizes="(min-width: 90em) 1384px, 96vw" width="1326" height={dawn.height} />
+    <img
+      src={dawnPhone.src}
+      srcset={dawnPhone.srcSet.attribute}
+      sizes="(min-width: 46em) 667px, (min-width: 33em) 565px, 108vw"
+      width="1040"
+      height={dawn.height}
+      fetchpriority="high"
+      alt={home.en.damDawnAlt}
+      class="hero-photo"
+    />
+  </picture>
+  <svg class="drawing wide river" viewBox="-560 150 2560 1310" aria-hidden="true" focusable="false">
+    <path class="paper" fill-rule="evenodd" d={wide.photo} />
+    <path class="bank" d={wide.bank} />
+    <path class="flow" d={wide.river} />
+  </svg>
+  <svg class="drawing phone river" viewBox="-185 459 760 585" aria-hidden="true" focusable="false">
+    <path class="paper" fill-rule="evenodd" d={phone.photo} />
+    <path class="bank" d={phone.bank} />
+    <path class="flow" d={phone.river} />
+  </svg>
+</div>
