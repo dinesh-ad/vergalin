@@ -1,5 +1,5 @@
 ---
-// The privacy policy that Google's consent screen links to. Its text is the policy: change it only on purpose.
+// The privacy policy that the Google consent screens of both backup apps link to. Its text is the policy: change it only on purpose.
 import { SITE_MODE } from "astro:env/server";
 import Page from "../layouts/Page.astro";
 
@@ -12,38 +12,45 @@ const family = SITE_MODE === "family";
   lang="en"
   page="/privacy"
   title="Privacy policy · Vergalin"
-  description="How Vergalin Backup uses Google Drive data, and how vergalin.com treats its visitors: no cookies, no tracking."
+  description="How two private backup apps use Google Drive data, and how vergalin.com treats its visitors: no cookies, no tracking."
 >
   <article class="mx-auto max-w-3xl px-4 py-10 [&_li]:mt-1 [&_ol]:list-decimal [&_ol]:ps-6 [&_p]:mt-3 [&_ul]:list-disc [&_ul]:ps-6">
     <h1 class="text-4xl font-semibold">Privacy policy</h1>
-    <p class="text-muted">Effective <time datetime="2026-11-27">27 November 2026</time></p>
+    <p class="text-muted">Effective <time datetime="2026-12-31">31 December 2026</time></p>
 
-    <p class="text-(length:--step-0)">This policy covers Vergalin Backup, the family’s private backup tool, and this website, vergalin.com.</p>
+    <p class="text-(length:--step-0)">This policy covers two private backup apps of the same owner, and this website, vergalin.com. The first app, Vergalin Backup, is the family’s private backup tool. The second app keeps an encrypted backup of the owner’s notes.</p>
 
     <section aria-labelledby="who">
-      <h2 id="who" class={h2}>Who uses Vergalin Backup</h2>
-      <p>Only one person uses Vergalin Backup: the family member who set it up. We do not offer it to anyone else.</p>
+      <h2 id="who" class={h2}>Who uses the apps</h2>
+      <p>Only one person uses the two apps: the family member who set them up. We do not offer them to anyone else.</p>
     </section>
 
     <section aria-labelledby="what">
-      <h2 id="what" class={h2}>What it reads and writes, and why</h2>
-      <p>Vergalin Backup reads and writes files only in that person’s own Google Drive. It does so only to keep those files in sync with that person’s own computer.</p>
+      <h2 id="what" class={h2}>What they read and write, and why</h2>
+      <p>Both apps read and write files only in that person’s own Google Drive.</p>
+      <p>Vergalin Backup does so only to keep those files in sync with that person’s own computer.</p>
+      <p>The second app does so only to store a backup of notes from that computer and to restore it. The notes are encrypted on the computer before they are sent. Google lets this app reach only files that it made itself or that this person opens with it, and no other file in the Google Drive.</p>
     </section>
 
     <section aria-labelledby="where">
       <h2 id="where" class={h2}>Where the data goes</h2>
       <p>Nowhere else. The files move only between that Google Drive and that computer.</p>
       <ul>
-        <li>We run no server for the tool, and no copy is kept anywhere else.</li>
+        <li>We run no server for the apps, and the apps put no copy anywhere else.</li>
         <li>We share no data with any third party.</li>
         <li>We do not use the data for advertising, and we do not sell it.</li>
         <li>We do not use the data to train artificial intelligence or machine learning models.</li>
       </ul>
     </section>
 
+    <section aria-labelledby="kept">
+      <h2 id="kept" class={h2}>How long the data is kept</h2>
+      <p>Vergalin Backup’s files stay in the Google Drive until that person deletes them, there or on the computer. The second app deletes old versions of its backup by itself and keeps a small number of daily, weekly and monthly ones. That person can delete all of it from the Google Drive at any time.</p>
+    </section>
+
     <section aria-labelledby="token">
       <h2 id="token" class={h2}>How the access is kept</h2>
-      <p>The access token that Google issues stays on that computer, stored encrypted.</p>
+      <p>The access tokens that Google issues are stored only in encrypted form, and the apps use them only on that computer.</p>
     </section>
 
     <section aria-labelledby="revoke">
@@ -51,15 +58,15 @@ const family = SITE_MODE === "family";
       <p>The access can be removed at any time in the Google Account:</p>
       <ol>
         <li>Go to the Google Account’s <a href="https://myaccount.google.com/linkedapps">linked apps page</a>.</li>
-        <li>Select <strong>Access to your Google Account</strong>, then select Vergalin Backup.</li>
+        <li>Select <strong>Access to your Google Account</strong>, then select the app.</li>
         <li>Select <strong>Remove access</strong>, then <strong>Confirm</strong>.</li>
       </ol>
-      <p>Once the access is removed, Vergalin Backup can no longer reach the Google Drive.</p>
+      <p>Once the access is removed, that app can no longer reach the Google Drive. The files already there stay until that person deletes them.</p>
     </section>
 
     <section aria-labelledby="limited-use">
       <h2 id="limited-use" class={h2}>Google’s Limited Use requirements</h2>
-      <p>The use of information received from Google Workspace scopes will adhere to the <a href="https://developers.google.com/terms/api-services-user-data-policy">Google User Data Policy</a>, including the <a href="https://developers.google.com/terms/api-services-user-data-policy#additional_requirements_for_specific_api_scopes">Limited Use requirements</a>.</p>
+      <p>Both apps’ use of information received from Google Workspace scopes will adhere to the <a href="https://developers.google.com/terms/api-services-user-data-policy">Google User Data Policy</a>, including the <a href="https://developers.google.com/terms/api-services-user-data-policy#additional_requirements_for_specific_api_scopes">Limited Use requirements</a>.</p>
     </section>
 
     <section aria-labelledby="site">
@@ -71,7 +78,7 @@ const family = SITE_MODE === "family";
 
     <section aria-labelledby="contact">
       <h2 id="contact" class={h2}>Contact</h2>
-      <p>Write to the support email address shown on Vergalin Backup’s Google sign-in screen.</p>
+      <p>Write to the support email address shown on the app’s Google sign-in screen.</p>
     </section>
   </article>
 </Page>

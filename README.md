@@ -31,7 +31,8 @@
 
 Vergalin, <span lang="ta">வேர்களின்</span>, means "of the roots". It is our family's genealogy. This repository holds
 its website, vergalin.com:
-what our name means, the land we come from, and the privacy policy of Vergalin Backup, the family's private backup tool.
+what our name means, the land we come from, and the privacy policy of our two private backup apps, Vergalin Backup and
+one for notes.
 It shows no family: the family tree is on the family's private site, where relatives sign in. The site is built from
 `site/`.
 
