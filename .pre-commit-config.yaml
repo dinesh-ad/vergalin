@@ -161,7 +161,7 @@ repos:
       - id: uv-lock
         name: uv.lock matches pyproject.toml and holds only versions 7 days old
         language: unsupported
-        entry: uv lock --check
+        entry: uv lock --check --refresh
         files: ^(pyproject\.toml|uv\.lock)$
         pass_filenames: false
         stages: [pre-commit]

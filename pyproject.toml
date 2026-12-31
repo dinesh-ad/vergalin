@@ -4,8 +4,9 @@ version = "0.0.0"
 description = "The checks of the vergalin.com site; nothing here is installed or shipped."
 license = "LicenseRef-AllRightsReserved"
 license-files = ["LICENSE"]
-# The feature release of .python-version; tests/test_python_version.py keeps them in step.
-requires-python = ">=3.14,<3.15"
+# The feature release of .python-version, from the oldest patch that is accepted; tests/test_python_version.py keeps
+# them in step.
+requires-python = ">=3.14.10,<3.15"
 dependencies = []
 
 [dependency-groups]
