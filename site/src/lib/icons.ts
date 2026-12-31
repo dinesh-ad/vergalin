@@ -16,15 +16,23 @@ function draw(svg: string, scale: number): ReturnType<typeof sharp> {
 /** A copy on its own ArrayBuffer, as a Response body needs. */
 const bytes = (data: Uint8Array): Uint8Array<ArrayBuffer> => new Uint8Array(data);
 
-/** icon.svg as a size by size PNG, drawn at that size rather than scaled from another; its corners stay clear. */
-export async function iconPng(size: number): Promise<Uint8Array<ArrayBuffer>> {
+/** A square SVG, drawn in a box by box square, as a size by size PNG, drawn at that size rather than scaled. */
+export async function svgPng(
+  svg: string,
+  box: number,
+  size: number,
+): Promise<Uint8Array<ArrayBuffer>> {
   return bytes(
-    await draw(icon, size / ICON_BOX)
+    await draw(svg, size / box)
       .resize(size, size)
       .png()
       .toBuffer(),
   );
 }
+
+/** icon.svg as a size by size PNG; its corners stay clear. */
+export const iconPng = (size: number): Promise<Uint8Array<ArrayBuffer>> =>
+  svgPng(icon, ICON_BOX, size);
 
 /** The Apple touch icon: logo-on-dark.svg, `logo` pixels tall, centred on an opaque size by size square. */
 export async function touchIconPng(size: number, logo: number): Promise<Uint8Array<ArrayBuffer>> {

@@ -1,12 +1,14 @@
-"""Every colour pair the site shows, scored from the tokens in global.css, in both schemes.
+"""Every colour pair the site shows, scored from the stylesheets' tokens, in both schemes.
 
-Each colour in site/src/styles/global.css is written once as light-dark(light, dark)
-(docs/decisions/2026-12-01-space-glass-and-two-schemes.md). This test reads those values, resolves
-var() and light-dark(), and computes the WCAG contrast ratio of each pair below in the light and in
-the dark scheme: text needs 4.5:1 (WCAG 2.2 SC 1.4.3), and a ring, an edge that carries meaning or
-a focus ring needs 3:1 (SC 1.4.11). A translucent colour (the glass, the light button) is laid
-over each ground it floats on, and the pair is scored against the result. Rendered pages are still
-measured in Chrome for the decision record; this test keeps the tokens honest between those checks.
+Each colour is written once as light-dark(light, dark), in the family site's
+site/src/styles/global.css (docs/decisions/2026-12-01-space-glass-and-two-schemes.md) and in the
+public site's site/src/river/river.css (docs/decisions/2026-12-31-the-river-design.md). This test
+reads those values, resolves var() and light-dark(), and computes the WCAG contrast ratio of each
+pair below in the light and in the dark scheme: text needs 4.5:1 (WCAG 2.2 SC 1.4.3), and a ring,
+an edge that carries meaning or a focus ring needs 3:1 (SC 1.4.11). A translucent colour (the
+glass, the light button) is laid over each ground it floats on, and the pair is scored against the
+result. Rendered pages are still measured in Chrome for the decision record; this test keeps the
+tokens honest between those checks.
 """
 
 import re
@@ -16,6 +18,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 CSS = ROOT / "site" / "src" / "styles" / "global.css"
+RIVER = ROOT / "site" / "src" / "river" / "river.css"
 SCHEMES = ("light", "dark")
 
 type Rgba = tuple[float, float, float, float]
@@ -71,11 +74,29 @@ NON_TEXT: list[tuple[str, str | list[str]]] = [
     ("ring", [*PAGE, "hero-top", "hero-bottom"]),
 ]
 
+# The public site: the page, the soft bank under the district, and the dark bank.
+RIVER_TEXT: list[tuple[str, str | list[str]]] = [
+    ("ink", ["page", "soft"]),
+    ("text", ["page", "soft"]),
+    ("link", ["page", "soft"]),
+    ("on-bank", ["bank"]),
+    # The menu's Tamil name, and a link of the bank under the pointer.
+    ("sand", ["bank"]),
+    # The button, and the button under the pointer.
+    ("on-sand", ["sand", "on-bank"]),
+]
+# The focus ring on the page, on the bank, and around a button on the bank; the menu button's sign.
+RIVER_NON_TEXT: list[tuple[str, str | list[str]]] = [
+    ("ink", ["page", "soft"]),
+    ("sand", ["bank"]),
+    ("on-bank", ["bank"]),
+]
+
 
 def theme(css: str) -> dict[str, str]:
-    """The --color-* declarations of the @theme block, by name without the prefix."""
-    block = re.search(r"@theme[^{]*\{(.*?)\n\}", css, re.S)
-    assert block, "global.css has no @theme block"
+    """The --color-* declarations of the first @theme or :root block that has any, by name."""
+    block = re.search(r"(?:@theme[^{]*|:root )\{([^}]*--color-.*?)\n\}", css, re.S)
+    assert block, "the stylesheet has no block of colours"
     return dict(re.findall(r"--color-([a-z0-9-]+):\s*([^;]+);", block.group(1)))
 
 
@@ -148,6 +169,11 @@ def tokens() -> dict[str, str]:
     return theme(CSS.read_text(encoding="utf-8"))
 
 
+@pytest.fixture(scope="module")
+def river() -> dict[str, str]:
+    return theme(RIVER.read_text(encoding="utf-8"))
+
+
 def test_every_colour_is_written_once_for_both_schemes(tokens: dict[str, str]) -> None:
     """Each token reads in both schemes; the page follows the device unless the switch fixes it."""
     for name in tokens:
@@ -174,6 +200,24 @@ def test_rings_and_focus_keep_three_to_one(
     tokens: dict[str, str], scheme: str, mark: str, ground: str
 ) -> None:
     got = ratio(colour(mark, scheme, tokens), colour(ground, scheme, tokens))
+    assert got >= 3, f"{mark} on {ground} in {scheme}: {got:.2f}"
+
+
+@pytest.mark.parametrize("scheme", SCHEMES)
+@pytest.mark.parametrize(("words", "ground"), pairs(RIVER_TEXT))
+def test_the_public_sites_text_keeps_aa(
+    river: dict[str, str], scheme: str, words: str, ground: str
+) -> None:
+    got = ratio(colour(words, scheme, river), colour(ground, scheme, river))
+    assert got >= 4.5, f"{words} on {ground} in {scheme}: {got:.2f}"
+
+
+@pytest.mark.parametrize("scheme", SCHEMES)
+@pytest.mark.parametrize(("mark", "ground"), pairs(RIVER_NON_TEXT))
+def test_the_public_sites_focus_keeps_three_to_one(
+    river: dict[str, str], scheme: str, mark: str, ground: str
+) -> None:
+    got = ratio(colour(mark, scheme, river), colour(ground, scheme, river))
     assert got >= 3, f"{mark} on {ground} in {scheme}: {got:.2f}"
 
 

@@ -301,37 +301,6 @@ def test_family_mode_pages_carry_the_label_and_two_sign_out_links(family: Path) 
         assert LABEL in page, name
 
 
-def classes(html: str) -> set[str]:
-    return {c for found in re.findall(r'class="([^"]*)"', html) for c in found.split()}
-
-
-def test_the_family_header_and_footer_use_only_classes_the_pages_already_use(
-    public: Path, family: Path
-) -> None:
-    """Tailwind writes a class into the one stylesheet whenever any source names it, so a new class
-    in family mode's header or footer would change the public build's stylesheet too. A class may
-    come from a page of either build, or from any other source Tailwind reads in both modes. The
-    colour scheme switch is left out: a public build never imports it ("@scheme-switch"), and its
-    classes are its own scoped styles, on family pages only."""
-    frame = re.compile(r"<header.*?</header>|<footer.*?</footer>", re.DOTALL)
-    switch = re.compile(r'<form method="post" action="/prefs/theme".*?</form>', re.DOTALL)
-    family_pages = {
-        n: switch.sub("", p) for n, p in pages(family).items() if not n.startswith("auth/")
-    }
-    used = set().union(*(classes(p) for p in pages(public).values()))
-    used |= set().union(*(classes(frame.sub("", p)) for p in family_pages.values()))
-    src = ROOT / "site" / "src"
-    css = (src / "styles" / "global.css").read_text(encoding="utf-8")
-    for inline in re.findall(r'@source inline\("([^"]*)"\)', css):
-        used |= set(inline.split())
-    for source in src.rglob("*"):
-        markup = source.parent.name == "family" or source == src / "layouts" / "Page.astro"
-        if source.suffix in {".astro", ".ts"} and not markup:
-            used |= set(re.findall(r"[^\s\"'`{}]+", source.read_text(encoding="utf-8")))
-    for name, page in family_pages.items():
-        assert sorted(classes("".join(frame.findall(page))) - used) == [], name
-
-
 def test_the_family_build_passes_the_built_site_check(family: Path) -> None:
     code, output = site_check(family)
     assert code == 0, output
@@ -362,8 +331,8 @@ def test_only_the_public_privacy_pages_say_the_site_shows_no_family(
 TAMIL = re.compile(r"[஀-௿]")
 PLACES = [("Tamil Nadu", "தமிழ்நாடு"), ("Salem district", "சேலம் மாவட்டம்")]
 # The SHA-256 of each place name, in English and in Tamil, that the public site must not
-# carry: it names only Salem district, Tamil Nadu. Digests, so this public file does not
-# name them either; check one with `printf %s <word> | sha256sum`.
+# carry: it names only Salem district, Tamil Nadu, but for one line (the test below). Digests,
+# so this public file does not name them either; check one with `printf %s <word> | sha256sum`.
 UNNAMED_PLACES = frozenset(
     {
         "1328c00426879e6846d714b6bea0067b41e1eef1091248a1cf985362cc24196d",
@@ -407,7 +376,11 @@ def test_every_tamil_word_is_inside_lang_ta(
 
 
 def test_the_public_build_names_only_salem_district(public: Path) -> None:
-    """No built file names a place in the district but the district and the Mettur Dam."""
+    """No built file names a place in the district but the district and the Mettur Dam, and one
+    place more in one line of the home page, once and nowhere else (docs/invariants.md)."""
+    source = (ROOT / "site" / "src" / "content" / "home.ts").read_text(encoding="utf-8")
+    allowed = re.search(r'^    peacocks: "([^"]+)",$', source, re.MULTILINE)
+    assert allowed is not None
     texts = {}
     for path in sorted(public.rglob("*")):
         if path.is_file():
@@ -416,6 +389,8 @@ def test_the_public_build_names_only_salem_district(public: Path) -> None:
             except UnicodeDecodeError:
                 continue
     assert "index.html" in texts
+    assert texts["index.html"].count(allowed[1]) == 1
+    texts["index.html"] = texts["index.html"].replace(allowed[1], "")
     for name, text in texts.items():
         digests = {hashlib.sha256(w.encode()).hexdigest() for w in WORD.findall(text)}
         assert not digests & UNNAMED_PLACES, name

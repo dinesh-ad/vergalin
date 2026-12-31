@@ -1,0 +1,196 @@
+---
+// The public site's home page ("@home" in astro.config.mjs): a river between two banks that becomes roots, as drawn
+// (docs/decisions/2026-12-31-the-river-design.md). Its words are content/home.ts's; its lines are water.ts's; how the two
+// drawings, for 1440 and for 390 px, meet every other width is in river.css.
+import type { ImageMetadata } from "astro";
+import { getImage, Picture } from "astro:assets";
+import cassava from "../assets/highlight-cassava.webp";
+import mangoes from "../assets/highlight-mangoes.webp";
+import steelPlant from "../assets/highlight-steel-plant.webp";
+import yercaud from "../assets/highlight-yercaud.webp";
+import gatesOpen from "../assets/mettur-dam-gates-open.webp";
+import PhotoCredits from "../components/PhotoCredits.astro";
+import Sources from "../components/Sources.astro";
+import { home } from "../content/home";
+import { type Lang, url } from "../i18n";
+import dawn from "./art/mettur-dam-at-dawn-toned.webp";
+import phoneDark from "./art/peacock-phone-dark.svg";
+import phoneLight from "./art/peacock-phone-light.svg";
+import wideDark from "./art/peacock-wide-dark.svg";
+import wideLight from "./art/peacock-wide-light.svg";
+import Page from "./Page.astro";
+import { phone, wide } from "./water";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const s = home[lang];
+const photos = { mangoes, steelPlant, cassava, yercaud };
+const known = s.highlights.filter((item) => item.photo !== null);
+const dam = s.highlights.find((item) => item.photo === null);
+
+// A photo cut from the left to the part its bank ever shows. The first screen's: the right 69 % on the wide drawing, the
+// right 54 % on the phone's. The second one, on phones: the right 67 %.
+const cut = (src: ImageMetadata, width: number, widths: number[]) =>
+  getImage({ src, width, height: src.height, widths, fit: "cover", position: "right", format: "webp" });
+const dawnWide = await cut(dawn, 1326, [960, 1326]);
+const dawnPhone = await cut(dawn, 1040, [520, 780, 1040]);
+const gatesPhone = await cut(gatesOpen, 1290, [480, 960, 1290]);
+const gates = await getImage({ src: gatesOpen, widths: [960, 1280, 1760, 1935], format: "webp" });
+const wideScreen = "(min-width: 64em)";
+const dark = "(prefers-color-scheme: dark)";
+---
+
+<Page lang={lang} page="/" title={s.title} description={s.description}>
+  <div class="water">
+    <section class="hero" aria-labelledby="hero">
+      <div class="hero-words">
+        <h1 id="hero">{s.hero}</h1>
+        <p>{s.lead}</p>
+        <a href={url(lang, "/", "family")} class="button">{s.seeTree}</a>
+        <a href={url(lang, "/", "place")} class="hero-more">{s.seePlace}</a>
+      </div>
+      <div class="hero-drawing">
+        <picture>
+          <source media={wideScreen} srcset={dawnWide.srcSet.attribute} sizes="(min-width: 90em) 1384px, 96vw" width="1326" height={dawn.height} />
+          <img
+            src={dawnPhone.src}
+            srcset={dawnPhone.srcSet.attribute}
+            sizes="(min-width: 46em) 667px, (min-width: 33em) 565px, 108vw"
+            width="1040"
+            height={dawn.height}
+            fetchpriority="high"
+            alt={s.damDawnAlt}
+            class="hero-photo"
+          />
+        </picture>
+        <svg class="drawing wide river" viewBox="-560 150 2560 1310" aria-hidden="true" focusable="false">
+          <path class="paper" fill-rule="evenodd" d={wide.photo} />
+          <path class="bank" d={wide.bank} />
+          <path class="flow" d={wide.river} />
+        </svg>
+        <svg class="drawing phone river" viewBox="-185 459 760 585" aria-hidden="true" focusable="false">
+          <path class="paper" fill-rule="evenodd" d={phone.photo} />
+          <path class="bank" d={phone.bank} />
+          <path class="flow" d={phone.river} />
+        </svg>
+      </div>
+    </section>
+
+    <section id="name" class="name" aria-labelledby="name-heading">
+      <!-- Decoration: the word is as wide as the roots leave room for, so it cannot double when zoomed. The same word
+           stands in the text below, and doubles there. -->
+      <div class="name-word" lang="ta" aria-hidden="true">{s.nameText.name}</div>
+      <h2 id="name-heading">{s.nameHeading}</h2>
+      <p>{s.nameText.before}<span lang="ta">{s.nameText.name}</span>{s.nameText.sound}<span lang="ta">{s.nameText.root}</span>{s.nameText.after}</p>
+    </section>
+  </div>
+
+  <section id="place" class="place" aria-labelledby="place-heading">
+    <div class="place-drawing">
+      <picture>
+        <source media="(max-width: 32.99em)" srcset={gatesPhone.srcSet.attribute} sizes="122vw" width="1290" height={gatesOpen.height} />
+        <img
+          src={gates.src}
+          srcset={gates.srcSet.attribute}
+          sizes="(min-width: 90em) 1760px, (min-width: 64em) 122vw, (min-width: 46em) 1080px, 964px"
+          width={gatesOpen.width}
+          height={gatesOpen.height}
+          loading="lazy"
+          decoding="async"
+          alt={s.damGatesAlt}
+          class="place-photo"
+        />
+      </picture>
+      <svg class="drawing wide place-bank" viewBox="-560 0 2560 760" aria-hidden="true" focusable="false">
+        <path class="paper" fill-rule="evenodd" d="M550-10H2330V770H550ZM700 60C860 22 1160 74 1440 30C1600 5 1800 40 2000 14H2330V660H2000C1800 690 1600 640 1440 672C1220 716 1010 664 742 706C700 600 596 520 612 396C626 270 742 210 700 60Z" />
+      </svg>
+      <svg class="drawing phone place-bank" viewBox="-185 0 760 300" aria-hidden="true" focusable="false">
+        <path class="paper" fill-rule="evenodd" d="M-300-10H700V350H-300ZM-190 28C-130 16-60 37 0 26C110 6 250 44 390 14C440 3 520 20 580 10V262C520 276 450 253 390 268C270 298 120 262 0 286C-60 298-130 276-190 288Z" />
+      </svg>
+    </div>
+    <div class="place-words">
+      <h2 id="place-heading">{s.placeHeading}</h2>
+      <p class="place-names">
+        <span>{s.origin[0]} · <span lang="ta">{s.origin[1]}</span></span>
+        <span>{s.placeTag[0]} · <span lang="ta">{s.placeTag[1]}</span></span>
+      </p>
+      <p>{s.placeText}</p>
+      <h3>{dam?.name}</h3>
+      <p class="small">{dam?.text}</p>
+    </div>
+  </section>
+
+  <section class="peacock">
+    <p class="peacock-line">{s.peacocks}</p>
+    <div class="peacock-drawing">
+      <svg class="drawing wide peacock-bank" viewBox="-560 0 2560 560" aria-hidden="true" focusable="false">
+        <path d="M2 502C-190 512-380 480-560 496V560H2ZM1438 418C1630 447 1810 410 2000 432V560H1438Z" />
+      </svg>
+      <svg class="drawing phone peacock-bank" viewBox="-185 0 760 330" aria-hidden="true" focusable="false">
+        <path d="M1 230.1C-60 236-130 222-190 232V330H1ZM389 231.6C440 237.6 520 226 580 236V330H389Z" />
+      </svg>
+      <picture>
+        <source media={`${wideScreen} and ${dark}`} srcset={wideDark.src} width="1440" height="560" />
+        <source media={wideScreen} srcset={wideLight.src} width="1440" height="560" />
+        <source media={dark} srcset={phoneDark.src} width="390" height="330" />
+        <img src={phoneLight.src} width="390" height="330" loading="lazy" decoding="async" alt="" class="peacock-bird" />
+      </picture>
+    </div>
+  </section>
+
+  <section id="district" class="district" aria-labelledby="district-heading">
+    <h2 id="district-heading">{s.knownFor}</h2>
+    <ul>
+      {known.map((item) => (
+        <li>
+          {item.photo && (
+            <Picture
+              src={photos[item.photo]}
+              widths={[160, 240, 320]}
+              sizes="(min-width: 64em) 104px, 76px"
+              formats={["webp"]}
+              fallbackFormat="webp"
+              loading="lazy"
+              decoding="async"
+              alt={item.alt}
+              class="district-photo"
+            />
+          )}
+          <div>
+            <h3>{item.name}</h3>
+            <p class="small">{item.text}</p>
+          </div>
+        </li>
+      ))}
+    </ul>
+    <p class="fine">
+      <Sources lang={lang} />
+    </p>
+    <p class="fine">
+      <PhotoCredits lang={lang} />
+    </p>
+  </section>
+
+  <section id="family" class="family" aria-labelledby="family-heading">
+    <svg class="drawing wide family-wave" viewBox="-560 0 2560 90" aria-hidden="true" focusable="false">
+      <path d="M-560 0H2000V46C1800 70 1600 27 1440 52C1180 92 960 26 700 44C440 62 220 20 0 62C-150 91-350 40-560 60Z" />
+    </svg>
+    <svg class="drawing phone family-wave" viewBox="-185 0 760 44" aria-hidden="true" focusable="false">
+      <path d="M-190 0H580V20C520 30 440 11 390 24C310 44 250 14 180 22C110 30 60 10 0 30C-50 47-120 20-190 30Z" />
+    </svg>
+    <h2 id="family-heading">{s.privateHeading}</h2>
+    <p>{s.privateNote}</p>
+    <a href={s.familySite} class="button">{s.signIn}</a>
+  </section>
+
+  <section id="backup" class="backup" aria-labelledby="backup-heading">
+    <div>
+      <h2 id="backup-heading">Vergalin Backup</h2>
+      <p>{s.backupText}</p>
+    </div>
+    <p class="backup-more"><a href={url(lang, "/privacy")}>{s.backupLink}</a></p>
+  </section>
+</Page>

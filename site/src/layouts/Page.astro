@@ -1,15 +1,16 @@
 ---
-// Every page: the head, a skip link to main (the first thing a keyboard reaches), the floating glass header, and the
-// footer with every page. The site is in English; under the wordmark, its Tamil name வேர்களின் is shown inside lang="ta"
+// Every page of the family site ("@page" in astro.config.mjs; the public site has its own, src/river/Page.astro): the
+// head, a skip link to main (the first thing a keyboard reaches), the floating glass header, and the footer with every
+// page. The site is in English; under the wordmark, its Tamil name வேர்களின் is shown inside lang="ta"
 // (docs/decisions/2026-12-05-an-english-site-with-tamil-names.md). Below 640 px the header is one row: the logo, the
 // wordmark and a Menu link down to the footer's list of pages (no details/summary:
-// docs/decisions/2026-11-29-the-family-tree-on-phones.md); below 375 px its padding and wordmark are a little smaller. Family mode adds a "Family" label to the wordmark, a Sign out link, last in the header
-// and in the footer's list (docs/decisions/2026-11-29-family-sign-in-pages.md), and the colour scheme switch beside it
-// ("@scheme-switch", which writes nothing in a public build). Every page follows the device's light or dark scheme; the
-// header's logo follows the page's (docs/decisions/2026-12-01-space-glass-and-two-schemes.md).
-import { SITE_MODE } from "astro:env/server";
-import SchemeSwitch from "@scheme-switch";
+// docs/decisions/2026-11-29-the-family-tree-on-phones.md); below 375 px its padding and wordmark are a little smaller.
+// A "Family" label stands beside the wordmark, Sign out is last in the header and in the footer's list
+// (docs/decisions/2026-11-29-family-sign-in-pages.md), with the colour scheme switch beside it. Every page follows the
+// device's light or dark scheme; the header's logo follows the page's
+// (docs/decisions/2026-12-01-space-glass-and-two-schemes.md).
 import "../styles/global.css";
+import SchemeSwitch from "../family/SchemeSwitch.astro";
 import { type Lang, layout, type Page, url } from "../i18n";
 
 interface Props {
@@ -22,7 +23,6 @@ interface Props {
 const { lang, page, title, description } = Astro.props;
 const s = layout[lang];
 const site = "https://vergalin.com";
-const family = SITE_MODE === "family";
 // The footer's links: 44 px tall targets on phones, at least 24 px from 640 px (WCAG 2.2 SC 2.5.8 asks 24).
 const footLink = "inline-flex min-h-11 items-center sm:min-h-6";
 const label = "eyebrow rounded-full border border-tree-gold bg-card px-2 py-1 leading-none text-tree-tag";
@@ -30,8 +30,7 @@ const label = "eyebrow rounded-full border border-tree-gold bg-card px-2 py-1 le
 // keeps its colour, so its contrast is unchanged.
 const current =
   "aria-[current=page]:underline aria-[current=page]:decoration-tree-gold aria-[current=page]:decoration-2 aria-[current=page]:underline-offset-[6px]";
-// The family tree: family mode's page; on the public site, the home page's invitation to sign in on the family site.
-const treeHref = family ? url(lang, "/family-tree") : url(lang, "/", "family");
+const treeHref = url(lang, "/family-tree");
 ---
 
 <!doctype html>
@@ -42,8 +41,7 @@ const treeHref = family ? url(lang, "/family-tree") : url(lang, "/", "family");
     <meta name="color-scheme" content="light dark" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    {SITE_MODE === "family" && <meta name="robots" content="noindex, nofollow" />}
-    {SITE_MODE !== "family" && page === null && <meta name="robots" content="noindex" />}
+    <meta name="robots" content="noindex, nofollow" />
     {page !== null && <link rel="canonical" href={site + url(lang, page)} />}
     {page !== null && <link rel="alternate" hreflang="en" href={site + url("en", page)} />}
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
@@ -57,12 +55,12 @@ const treeHref = family ? url(lang, "/family-tree") : url(lang, "/", "family");
         <a href={url(lang, "/")} class="flex min-w-0 items-center gap-2 text-ink no-underline sm:gap-3">
           <img src="/logo.svg" width="390" height="400" alt="" class="logo-light h-[33px] w-auto sm:h-[46px] md:h-[58px]" />
           <img src="/logo-on-dark.svg" width="390" height="400" alt="" class="logo-dark h-[33px] w-auto sm:h-[46px] md:h-[58px]" />
-          <span class={family ? "flex flex-col items-start" : "flex flex-col"}>
+          <span class="flex flex-col items-start">
             <span class="wordmark text-[17px] leading-none max-[375px]:text-[15px] sm:text-[21px] md:text-[26px]" lang="en">Vergalin</span>
             <span class="mt-1 text-xs leading-tight text-lead sm:text-[13px]" lang="ta">வேர்களின்</span>
-            {family && <span class={`mt-1 sm:hidden ${label}`} lang="en">Family</span>}
+            <span class={`mt-1 sm:hidden ${label}`} lang="en">Family</span>
           </span>
-          {family && <span class={`hidden sm:flex ${label}`} lang="en">Family</span>}
+          <span class={`hidden sm:flex ${label}`} lang="en">Family</span>
         </a>
         <nav aria-label={s.nav} class="ms-auto hidden flex-wrap items-center gap-x-6 gap-y-2 text-(length:--step--1) sm:flex">
           <a href={url(lang, "/", "name")} class="text-ink no-underline hover:underline">{s.name}</a>
@@ -72,7 +70,7 @@ const treeHref = family ? url(lang, "/family-tree") : url(lang, "/", "family");
             class={`text-ink no-underline hover:underline ${current}`}
             aria-current={page === "/family-tree" ? "page" : undefined}>{s.tree}</a
           >
-          {family && <a href="/auth/sign-out" lang="en" class="text-ink no-underline hover:underline">Sign out</a>}
+          <a href="/auth/sign-out" lang="en" class="text-ink no-underline hover:underline">Sign out</a>
           <SchemeSwitch place="header" />
         </nav>
         <span class="ms-auto flex shrink-0 items-center gap-1.5 sm:hidden">
@@ -106,8 +104,8 @@ const treeHref = family ? url(lang, "/family-tree") : url(lang, "/", "family");
           <li><a class={footLink} href={url(lang, "/privacy")} aria-current={page === "/privacy" ? "page" : undefined}>{s.privacy}</a></li>
           <li><a class={footLink} href={url(lang, "/", "backup")} lang="en">{s.backup}</a></li>
           <li><a class={footLink} href="#top">{s.top}</a></li>
-          {family && <li><a class={footLink} href="/auth/sign-out" lang="en">Sign out</a></li>}
-          {family && <li class="sm:hidden"><SchemeSwitch place="footer" /></li>}
+          <li><a class={footLink} href="/auth/sign-out" lang="en">Sign out</a></li>
+          <li class="sm:hidden"><SchemeSwitch place="footer" /></li>
         </ul>
       </nav>
       <p class="mt-(--space-m) border-t pt-(--space-m)">{s.copyright}</p>

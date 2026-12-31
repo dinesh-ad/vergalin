@@ -25,6 +25,7 @@ export const layout = {
       "Through the year we celebrate together: the harvest, the new year, and the festivals of everyone around us.",
     copyright: "© 2026 The Vergalin family",
     privacy: "Privacy",
+    privacyPolicy: "Privacy policy",
     backup: "Vergalin Backup",
   },
 } as const;

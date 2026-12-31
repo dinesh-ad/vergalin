@@ -1,5 +1,5 @@
 // Static files only: every page is HTML at build time, with no client script (no island has a client directive).
-import { existsSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import tailwindcss from "@tailwindcss/vite";
 import { defineConfig, envField } from "astro/config";
@@ -31,52 +31,45 @@ const signInPages = {
       injectRoute({ pattern: "/people", entrypoint: "./src/family/people.astro" });
       injectRoute({ pattern: "/people/[id]", entrypoint: "./src/family/person.astro" });
     },
-    // public/_redirects sends the public site's old tree addresses to the family site; the family site serves the tree
-    // itself, so its build writes its own lines: the old Tamil addresses go to the English pages.
+  },
+};
+
+// The two looks: the public site's river (docs/decisions/2026-12-31-the-river-design.md) in src/river/, and the family
+// site's own in src/components/ and src/layouts/. Each mode takes its home page, its frame with the stylesheet, and its
+// icons from its own look, so neither build holds a file of the other's.
+const look = (river, own) => new URL(family ? own : river, import.meta.url).pathname;
+
+// The host's two files. A build copies its publicDir as it is: the family site's is public/, the public site's holds
+// only its fonts and their licences and takes _headers and _redirects from public/. That _redirects sends the old tree
+// addresses to the family site; the family site serves the tree itself, so its build writes its own lines.
+const hostFiles = {
+  name: "host-files",
+  hooks: {
     "astro:build:done": ({ dir }) => {
-      if (process.env.SITE_MODE !== "family") return;
-      writeFileSync(
-        new URL("_redirects", dir),
-        "# The family tree has only an English page; its old Tamil address goes there.\n/ta/family-tree /family-tree 301\n" +
-          "# The site is in English: the old Tamil pages' addresses go to the English pages.\n/ta / 301\n/ta/privacy /privacy 301\n",
-      );
+      if (family) {
+        writeFileSync(
+          new URL("_redirects", dir),
+          "# The family tree has only an English page; its old Tamil address goes there.\n/ta/family-tree /family-tree 301\n" +
+            "# The site is in English: the old Tamil pages' addresses go to the English pages.\n/ta / 301\n/ta/privacy /privacy 301\n",
+        );
+        return;
+      }
+      for (const file of ["_headers", "_redirects"]) {
+        copyFileSync(new URL(`public/${file}`, import.meta.url), new URL(file, dir));
+      }
     },
   },
 };
 
-// The home page's family tree section, chosen by mode, so a public page never imports the tree: family mode's preview,
-// or the public site's invitation to sign in on the family site.
-const homeTree = new URL(
-  family ? "src/components/HomeTree.astro" : "src/components/HomeInvitation.astro",
-  import.meta.url,
-).pathname;
-
-// The colour scheme switch, family mode only: the public site follows the device and holds no form, so a public page
-// gets a component that writes nothing (docs/decisions/2026-12-01-space-glass-and-two-schemes.md).
-const schemeSwitch = new URL(
-  process.env.SITE_MODE === "family"
-    ? "src/family/SchemeSwitch.astro"
-    : "src/components/NoSchemeSwitch.astro",
-  import.meta.url,
-).pathname;
-
-// The home page's welcome for a signed-in relative, family mode only, the same way
-// (docs/decisions/2026-12-02-every-relative-sees-the-tree-from-their-own-place.md).
-const viewerWelcome = new URL(
-  process.env.SITE_MODE === "family"
-    ? "src/family/ViewerWelcome.astro"
-    : "src/components/NoViewerWelcome.astro",
-  import.meta.url,
-).pathname;
-
 export default defineConfig({
   site: "https://vergalin.com",
   output: "static",
+  publicDir: family ? "./public" : "./src/river/public",
   // /privacy and /ta keep the form of today's addresses: the host serves privacy.html and ta.html without a slash.
   trailingSlash: "never",
   build: { format: "file", inlineStylesheets: "never" },
   devToolbar: { enabled: false },
-  integrations: [signInPages],
+  integrations: [signInPages, hostFiles],
   // SITE_MODE: "public" (the default, what this repository deploys) or "family" (living people's names and birth
   // years, and noindex on every page). Any other value fails the build.
   env: {
@@ -95,9 +88,9 @@ export default defineConfig({
       alias: {
         // Public mode imports no tree, so the alias then points at nothing.
         "@tree-data": treeData ?? "/no-tree-in-a-public-build.json",
-        "@home-tree": homeTree,
-        "@scheme-switch": schemeSwitch,
-        "@viewer-welcome": viewerWelcome,
+        "@home": look("src/river/Home.astro", "src/components/Home.astro"),
+        "@page": look("src/river/Page.astro", "src/layouts/Page.astro"),
+        "@icons": look("src/river/icons.ts", "src/lib/icons.ts"),
       },
     },
     // Tailwind 4's own browser floor, so the minifier keeps the -webkit-backdrop-filter that Safari before 18 needs.

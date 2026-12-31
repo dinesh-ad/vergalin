@@ -2,8 +2,7 @@
 // A short line at the top of the home and tree pages for each viewer, hidden until the host picks
 // (docs/decisions/2026-12-02-every-relative-sees-the-tree-from-their-own-place.md). In English on the Tamil home page
 // too, as Sign out is. On the home page it uses only classes the site's own stylesheet already has, so the page loads no
-// other. Only family pages reach this file (astro.config.mjs's "@viewer-welcome"); a public build gets
-// NoViewerWelcome.astro, which writes nothing.
+// other. Only the family site's home page uses it.
 import { viewerPlace, viewers } from "./model";
 
 interface Props {

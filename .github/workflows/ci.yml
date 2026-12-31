@@ -158,7 +158,7 @@ jobs:
             if printf '%s\n' "$changed" | grep -qE '^(site/|tests/test_accessibility\.py$|tests/fixtures/(accessibility|tree)/|\.nvmrc$|\.github/workflows/ci\.yml$)'; then
               site=true
             fi
-            if printf '%s\n' "$changed" | grep -qE '^(site/scripts/(accessibility|serve-dist)\.mjs$|site/package\.json$|site/pnpm-lock\.yaml$|tests/test_accessibility\.py$|tests/fixtures/accessibility/|tests/conftest\.py$|\.nvmrc$|\.python-version$|\.github/workflows/ci\.yml$|pyproject\.toml$|uv\.lock$)'; then
+            if printf '%s\n' "$changed" | grep -qE '^(site/scripts/(accessibility|chrome|serve-dist)\.mjs$|site/package\.json$|site/pnpm-lock\.yaml$|tests/test_accessibility\.py$|tests/fixtures/accessibility/|tests/conftest\.py$|\.nvmrc$|\.python-version$|\.github/workflows/ci\.yml$|pyproject\.toml$|uv\.lock$)'; then
               checker=true
             fi
             echo "The site's checks: $site. The checker's own tests: $checker."
@@ -199,6 +199,10 @@ jobs:
         if: steps.scope.outputs.site == 'true'
         working-directory: site
         run: corepack pnpm run accessibility dist
+      - name: The public site's menu and footer
+        if: steps.scope.outputs.site == 'true'
+        working-directory: site
+        run: corepack pnpm run menu dist
       # Person pages: every check on the first of each kind in the tree file; the others are the same template.
       - name: Family mode
         if: steps.scope.outputs.site == 'true'

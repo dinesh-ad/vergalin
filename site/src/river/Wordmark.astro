@@ -1,0 +1,10 @@
+---
+// The name as drawn: the maintainer's two files, one for each scheme, with one spoken name.
+import onDark from "./art/wordmark-on-dark.svg";
+import onLight from "./art/wordmark-on-light.svg";
+---
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset={onDark.src} />
+  <img src={onLight.src} width="500" height="80" alt="Vergalin" class="wordmark" />
+</picture>

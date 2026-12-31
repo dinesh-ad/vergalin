@@ -965,19 +965,11 @@ def test_a_public_page_has_no_switch(public: Path) -> None:
         assert "/prefs/theme" not in p.read_text(encoding="utf-8"), p.name
 
 
-@pytest.mark.parametrize("mode", ["family", "public"])
-def test_every_footer_link_is_a_44px_target_on_phones_and_24px_elsewhere(
-    family: Path, public: Path, mode: str
-) -> None:
-    """WCAG 2.2 SC 2.5.8 asks at least 24 px; phones get 44. Both builds share the footer."""
-    out = family if mode == "family" else public
-    names = (
-        ("index.html", "family-tree.html", "privacy.html")
-        if mode == "family"
-        else ("index.html", "privacy.html")
-    )
-    for name in names:
-        nav = re.search(r'<nav id="site-nav".*?</nav>', page(out, name), re.S)
+def test_every_footer_link_is_a_44px_target_on_phones_and_24px_elsewhere(family: Path) -> None:
+    """WCAG 2.2 SC 2.5.8 asks at least 24 px; phones get 44. The public site's footer is its own,
+    measured in the browser by site/scripts/menu.mjs."""
+    for name in ("index.html", "family-tree.html", "privacy.html"):
+        nav = re.search(r'<nav id="site-nav".*?</nav>', page(family, name), re.S)
         assert nav, name
         links = re.findall(r"<a\b[^>]*>", nav.group(0))
         assert len(links) >= 7, name

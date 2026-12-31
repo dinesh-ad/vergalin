@@ -1,11 +1,9 @@
 ---
 // The privacy policy that the Google consent screens of both backup apps link to. Its text is the policy: change it only on purpose.
-import { SITE_MODE } from "astro:env/server";
-import Page from "../layouts/Page.astro";
+import Page from "@page";
+import { family, own } from "../lib/look";
 
-const h2 = "mt-8 text-(length:--step-2) font-semibold";
-// The public site shows no family; the family site, which shows the tree, does not say so.
-const family = SITE_MODE === "family";
+const h2 = own("mt-8 text-(length:--step-2) font-semibold");
 ---
 
 <Page
@@ -14,11 +12,11 @@ const family = SITE_MODE === "family";
   title="Privacy policy · Vergalin"
   description="How two private backup apps use Google Drive data, and how vergalin.com treats its visitors: no cookies, no tracking."
 >
-  <article class="mx-auto max-w-3xl px-4 py-10 [&_li]:mt-1 [&_ol]:list-decimal [&_ol]:ps-6 [&_p]:mt-3 [&_ul]:list-disc [&_ul]:ps-6">
-    <h1 class="text-4xl font-semibold">Privacy policy</h1>
-    <p class="text-muted">Effective <time datetime="2026-12-31">31 December 2026</time></p>
+  <article class={family ? "mx-auto max-w-3xl px-4 py-10 [&_li]:mt-1 [&_ol]:list-decimal [&_ol]:ps-6 [&_p]:mt-3 [&_ul]:list-disc [&_ul]:ps-6" : "quiet"}>
+    <h1 class={own("text-4xl font-semibold")}>Privacy policy</h1>
+    <p class={own("text-muted")}>Effective <time datetime="2026-12-31">31 December 2026</time></p>
 
-    <p class="text-(length:--step-0)">This policy covers two private backup apps of the same owner, and this website, vergalin.com. The first app, Vergalin Backup, is the family’s private backup tool. The second app keeps an encrypted backup of the owner’s notes.</p>
+    <p class={own("text-(length:--step-0)")}>This policy covers two private backup apps of the same owner, and this website, vergalin.com. The first app, Vergalin Backup, is the family’s private backup tool. The second app keeps an encrypted backup of the owner’s notes.</p>
 
     <section aria-labelledby="who">
       <h2 id="who" class={h2}>Who uses the apps</h2>
