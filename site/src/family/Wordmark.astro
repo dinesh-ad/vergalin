@@ -1,0 +1,9 @@
+---
+// The name on the family site: both of the maintainer's files, one shown. The public site's <picture> asks the device
+// alone, and the switch may fix a scheme against it, so here family.css shows the one that fits; the other is not
+// shown, not spoken and, being lazy, not loaded.
+import onDark from "../river/art/wordmark-on-dark.svg";
+import onLight from "../river/art/wordmark-on-light.svg";
+---
+
+<img src={onLight.src} width="500" height="80" loading="lazy" alt="Vergalin" class="wordmark on-light" /><img src={onDark.src} width="500" height="80" loading="lazy" alt="Vergalin" class="wordmark on-dark" />

@@ -1,7 +1,8 @@
 # A measured accessibility baseline
 
 Date: 2026-12-05
-Status: accepted; its Tamil skip link words and Tamil keyboard group are superseded by [An English site, with Tamil only for names and places](2026-12-05-an-english-site-with-tamil-names.md)
+Status: accepted; its Tamil skip link words and Tamil keyboard group are superseded by [An English site, with Tamil only for names and places](2026-12-05-an-english-site-with-tamil-names.md); the skip link's look and its place in `global.css` by
+[The river design of the family site](2026-12-31-the-river-design-of-the-family-site.md)
 
 ## Context
 

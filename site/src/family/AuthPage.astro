@@ -1,26 +1,28 @@
 ---
-// Family mode's sign-in pages (docs/decisions/2026-11-29-family-sign-in-pages.md): one centred glass card over the
-// home page's light, with the logo and the "Family" label, one heading, a sentence or two, one action and at most
-// one quieter link. No site nav (the visitor may not be signed in), no script, no comment, English only. Tailwind
-// does not read this folder (global.css), so only classes the rest of the site already uses work here; the rest of
-// the look is the scoped style below. The colour scheme switch sits under the card, never on its glass; the page and
-// its logo follow the scheme (docs/decisions/2026-12-01-space-glass-and-two-schemes.md).
-import "../styles/global.css";
+// Family mode's sign-in pages (docs/decisions/2026-11-29-family-sign-in-pages.md), in the river's look
+// (docs/decisions/2026-12-31-the-river-design-of-the-family-site.md): the name and "Family", then the home page's first
+// screen with one heading, a sentence or two, one action and at most one quieter link. No way around and no menu (the
+// visitor may not be signed in), no script, English only. The colour scheme switch stands once, last in the page: in the
+// header's corner on a computer, under the picture on a phone.
+import "../river/river.css";
+import "./family.css";
+import HeroDrawing from "../river/HeroDrawing.astro";
 import mark from "./google-mark.png";
 import SchemeSwitch from "./SchemeSwitch.astro";
+import Wordmark from "./Wordmark.astro";
 
 interface Props {
   heading: string;
+  title?: string; // the browser's title, where the heading alone would not say what the page is
   description: string;
   text: string;
-  // "google": Google's sign-in button; "link": the red button; "sign-out": the form that signs out, by POST.
+  // "google": Google's sign-in button; "link": a button; "sign-out": the form that signs out, by POST.
   action: { kind: "google" | "link" | "sign-out"; label: string; href?: string };
   note?: string;
   secondary?: { label: string; href: string };
 }
 
-const { heading, description, text, action, note, secondary } = Astro.props;
-const red = "btn-red inline-flex items-center gap-3 rounded-full px-7 py-3.5 text-[17px] font-medium no-underline";
+const { heading, title = heading, description, text, action, note, secondary } = Astro.props;
 ---
 
 <!doctype html>
@@ -29,179 +31,34 @@ const red = "btn-red inline-flex items-center gap-3 rounded-full px-7 py-3.5 tex
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light dark" />
-    <title>{heading} · Vergalin family</title>
+    <title>{title} · Vergalin family</title>
     <meta name="description" content={description} />
     <meta name="robots" content="noindex, nofollow" />
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" href="/icon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
   </head>
-  <body class="flex min-h-screen flex-col">
+  <body class="gate">
     <a href="#main" class="skip-link">Skip to content</a>
-    <main id="main" class="hero flex-1">
-      <span class="hero-sky" aria-hidden="true"></span>
-      <span class="hero-sphere -bottom-[200px] -left-[150px] size-[340px]" aria-hidden="true"></span>
-      <span class="hero-spot top-[10%] left-[70%] size-[70px]" aria-hidden="true"></span>
-      <section class="glass card" aria-labelledby="heading">
-        <p class="brand">
-          <img src="/logo.svg" width="390" height="400" alt="" class="logo logo-light" />
-          <img src="/logo-on-dark.svg" width="390" height="400" alt="" class="logo logo-dark" />
-          <span class="wordmark name">Vergalin</span>
-          <span class="eyebrow label">Family</span>
-        </p>
-        <h1 id="heading">{heading}</h1>
-        <p class="text">{text}</p>
-        <div class="action">
+    <header class="top"><span class="top-name"><Wordmark /></span><span class="family-tag">Family</span></header>
+    <main id="main">
+      <section class="hero" aria-labelledby="heading">
+        <div class="hero-words">
+          <h1 id="heading" class={heading.length > 20 ? "sentence" : undefined}>{heading}</h1>
+          <p>{text}</p>
           {
             action.kind === "google" && (
-              <a href={action.href} class="google">
-                <span class="google-mark">
-                  <img src={mark.src} width="40" height="40" alt="" />
-                </span>
-                <span>{action.label}</span>
-              </a>
+              <a href={action.href} class="google"><span><img src={mark.src} width="40" height="40" alt="" /></span>{action.label}</a>
             )
           }
-          {action.kind === "link" && <a href={action.href} class={red}>{action.label}</a>}
-          {
-            action.kind === "sign-out" && (
-              <form method="post" action="/auth/logout">
-                <button type="submit" class={red}>{action.label}</button>
-              </form>
-            )
-          }
+          {action.kind === "link" && <a href={action.href} class="button">{action.label}</a>}
+          {action.kind === "sign-out" && <form method="post" action="/auth/logout"><button type="submit" class="button">{action.label}</button></form>}
+          {note && <p class="fine">{note}</p>}
+          {secondary && <p><a href={secondary.href}>{secondary.label}</a></p>}
         </div>
-        {note && <p class="note">{note}</p>}
-        {secondary && <p class="secondary"><a href={secondary.href}>{secondary.label}</a></p>}
+        <HeroDrawing />
       </section>
-      <SchemeSwitch place="page" />
     </main>
+    <SchemeSwitch place="page" />
   </body>
 </html>
-
-<style>
-  /* The light and the sphere stay inside the page, so it never scrolls past the card. */
-  main {
-    display: grid;
-    grid-template-columns: minmax(0, 460px);
-    place-content: center;
-    justify-items: center;
-    gap: var(--space-m);
-    padding: var(--space-l) var(--space-s) var(--space-xl);
-    overflow: clip;
-  }
-
-  .card {
-    width: 100%;
-    max-width: 460px;
-    padding: var(--space-l) var(--space-m);
-    border-radius: 32px;
-    text-align: center;
-  }
-
-  .brand {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: center;
-    gap: 8px 10px;
-  }
-
-  .logo {
-    width: auto;
-    height: 46px;
-  }
-
-  .name {
-    font-size: 21px;
-    line-height: 1;
-  }
-
-  /* The same label as the header's: gold words on cream in a gold outline. */
-  .label {
-    padding: 4px 8px;
-    border: 1px solid var(--color-tree-gold);
-    border-radius: 999px;
-    background: var(--color-card);
-    color: var(--color-tree-tag);
-    line-height: 1;
-  }
-
-  h1 {
-    margin-top: var(--space-m);
-    font-size: var(--step-3);
-    text-wrap: balance;
-  }
-
-  .text {
-    margin-top: var(--space-xs);
-    color: var(--color-lead);
-  }
-
-  .action {
-    margin-top: var(--space-l);
-  }
-
-  button {
-    cursor: pointer;
-  }
-
-  /* Google's light button (https://developers.google.com/identity/branding-guidelines): white, a #747775 rule,
-     #1F1F1F words, 12 px before the "G", 10 px after it and 12 px after the words. The "G" is Google's own file,
-     unchanged: its 40 px square shows only its middle 20 px, where the mark is. */
-  .google {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    min-height: 44px;
-    padding: 0 12px;
-    border: 1px solid #747775;
-    border-radius: 999px;
-    background: #fff;
-    color: #1f1f1f;
-    font-weight: 500;
-    text-decoration: none;
-  }
-
-  .google:hover {
-    box-shadow: 0 1px 3px rgb(60 64 67 / 0.3);
-  }
-
-  .google-mark {
-    flex: none;
-    width: 20px;
-    height: 20px;
-    overflow: hidden;
-  }
-
-  .google-mark img {
-    display: block;
-    max-width: none;
-    width: 40px;
-    height: 40px;
-    margin: -10px;
-  }
-
-  .note {
-    margin-top: var(--space-s);
-    color: var(--color-muted);
-    font-size: var(--step--1);
-  }
-
-  .secondary {
-    margin-top: var(--space-xs);
-    font-size: var(--step--1);
-  }
-
-  .secondary a {
-    display: inline-block;
-    padding: 10px 4px;
-  }
-
-  @media (min-width: 640px) {
-    .card {
-      padding: var(--space-xl) var(--space-l);
-      border-radius: 40px;
-    }
-  }
-</style>

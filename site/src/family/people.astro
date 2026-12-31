@@ -1,104 +1,46 @@
 ---
-// Everyone, two taps from anywhere (docs/decisions/2026-11-30-family-mode-tree-and-person-pages.md): a letter index,
-// then each family by generation, then A to Z. No script, so no search box; the browser's find works on the page.
-// In each family, a generation lists the people born into it; a partner who joined sits under the person they joined,
-// never as a member of that generation (the second addendum).
-import "./family.css";
-import Page from "../layouts/Page.astro";
+// Everyone by name, at /people (docs/decisions/2026-12-31-the-river-design-of-the-family-site.md): each person once, with
+// their years and families, the unnamed at the end; an index of letters. No search box: the browser's find works on the
+// page. How someone relates to the viewer stands on their own page: here it would be too many bytes a viewer.
+import EntryName from "./EntryName.astro";
+import EveryoneBand from "./EveryoneBand.astro";
 import GenderLegend from "./GenderLegend.astro";
-import ToViewer from "./ToViewer.astro";
-import TamilName from "./TamilName.astro";
-import You from "./You.astro";
-import { familyList, genderOf, genderWords, initial, label, people, person, type Person, roster, tone } from "./model";
-import Avatar from "./ui/avatar/Avatar.astro";
-import AvatarFallback from "./ui/avatar/AvatarFallback.astro";
-import Badge from "./ui/badge/Badge.astro";
-import Card from "./ui/card/Card.astro";
+import Leaf from "./Leaf.astro";
+import { count, initial, label, people, type Person } from "./model";
+import Page from "./Page.astro";
 
-const all = [...people.values()];
-const byFamily = familyList.map((f) => {
-  const generations = roster(f.id);
-  const size = generations.reduce((n, [, list]) => n + list.reduce((m, x) => m + 1 + x.joined.length, 0), 0);
-  return { ...f, generations, size };
-});
-const named = all.filter((p) => p.name).sort((a, b) => (a.name ?? "").localeCompare(b.name ?? ""));
-const first = (p: Person) => (p.name ?? "").charAt(0).toUpperCase();
-const letters = [...new Set(named.map(first))];
-const chip =
-  "inline-flex items-center gap-2 rounded-full border border-tree-edge bg-card min-h-11 py-1 ps-1 pe-3.5 text-(length:--step--1) text-ink no-underline shadow-(--shadow-paper) sm:min-h-10 hover:border-tree-gold hover:bg-tag-soft";
-// A name in a chip or the A to Z list is in the heading font, larger than the chip's other words, with any Tamil name
-// small under it (the owner, 2026-12-06).
-const chipName = "min-w-0 font-heading text-(length:--step-0) leading-tight wrap-anywhere";
-const heading = "mb-(--space-xs) flex items-center gap-2 text-(length:--step--2) font-semibold tracking-widest text-muted uppercase";
-const button = "inline-flex min-h-10 items-center rounded-full px-4 py-2 text-(length:--step--1) font-semibold no-underline";
+const all = [...people.values()].sort((a, b) => label(a).localeCompare(label(b), "en"));
+const letter = (p: Person) => initial(p).toUpperCase();
+const letters = [...new Set(all.filter((p) => p.name).map(letter))];
+const unnamed = all.filter((p) => !p.name);
+const groups = [
+  ...letters.map((l) => ({ id: `letter-${l}`, title: l, list: all.filter((p) => p.name && letter(p) === l) })),
+  ...(unnamed.length > 0 ? [{ id: "unnamed", title: "Not named", list: unnamed }] : []),
+];
 ---
 
-<Page lang="en" page="/family-tree" title="Everyone · Vergalin family tree" description="Everyone in the Vergalin family tree, by family and from A to Z.">
-  <div class="tree-page relative isolate">
-    <div class="mx-auto max-w-6xl px-(--space-s-m) pt-(--space-l-xl) pb-(--space-xl-2xl)">
-      <p class="eyebrow text-kaveri">Family tree</p>
-      <h1 class="page-title mt-(--space-2xs) text-(length:--step-5) leading-[1.08]">Everyone</h1>
-      <p class="measure mt-(--space-s) text-(length:--step-0) text-lead">{all.length} people in {familyList.length} families. Tap a name to see their family.</p>
-      <p class="mt-(--space-m) flex flex-wrap gap-(--space-2xs)">
-        <a href="/family-tree" class={`${button} bg-primary text-on-red shadow-sm hover:bg-red-hover`}>Back to the family tree</a>
-        <ToViewer words="Back to" class={`${button} bg-card text-ink ring-1 ring-tree-edge hover:ring-tree-gold`} />
-      </p>
-      <nav aria-label="Letters" class="mt-(--space-l) flex flex-wrap gap-1.5">
-        {letters.map((l) => <a href={`#letter-${l}`} class="grid size-11 place-items-center rounded-xl border border-tree-edge bg-card text-(length:--step--1) font-semibold text-ink no-underline hover:border-tree-gold hover:bg-tag-soft">{l}</a>)}
-      </nav>
-
-      <div data-section="by-family" class="mt-(--space-xl) grid gap-(--space-m) min-[1100px]:grid-cols-3">
-        {byFamily.map((f) => (
-          <Card class="p-(--space-s-m)" data-family={f.id}>
-            <h2 class="mb-(--space-s) flex items-center gap-2 text-(length:--step-2)">{f.title}<Badge variant="outline">{f.size}</Badge></h2>
-            {f.generations.map(([n, list]) => (
-              <div class="mb-(--space-s)">
-                <h3 class={heading}>Generation {n}</h3>
-                <ul class="flex flex-wrap items-start gap-(--space-2xs)">
-                  {list.map((m) => (
-                    <li data-member={m.id} class="grid gap-1">
-                      <a href={`/people/${m.id}`} class={chip}>
-                        <Avatar tone={tone(person(m.id))} size="sm"><AvatarFallback>{initial(person(m.id))}</AvatarFallback></Avatar>
-                        <span class={`${chipName} ${person(m.id).unnamed ? "italic" : ""}`}>{label(person(m.id))}<TamilName ta={person(m.id).ta} /></span>
-                        <span class="sr-only">{genderWords[genderOf(person(m.id))]}</span>
-                        <You id={m.id} />
-                      </a>
-                      {m.joined.map((j) => (
-                        <ul class="ms-5"><li data-joined={j}>
-                          <a href={`/people/${j}`} class={`${chip} border-dashed bg-card/60 text-(length:--step--1)`}>
-                            <Avatar tone={tone(person(j))} size="sm"><AvatarFallback>{initial(person(j))}</AvatarFallback></Avatar>
-                            <span class={`${chipName} ${person(j).unnamed ? "italic" : ""}`}>{label(person(j))}<TamilName ta={person(j).ta} /></span>
-                            <span class="sr-only">{genderWords[genderOf(person(j))]}</span>
-                            <You id={j} />
-                            <span class="rounded-full bg-sand/70 px-1.5 text-(length:--step--2) font-semibold text-lead">joined</span>
-                          </a>
-                        </li></ul>
-                      ))}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </Card>
-        ))}
-      </div>
-
-      <section aria-labelledby="a-to-z" class="mt-(--space-2xl)">
-        <h2 id="a-to-z" class="mb-(--space-m) text-(length:--step-3)">A to Z</h2>
-        <div id="a-to-z-list" class="grid gap-x-(--space-xl) gap-y-(--space-l) sm:grid-cols-2 min-[1100px]:grid-cols-4">
-          {letters.map((l) => (
-            <div id={`letter-${l}`} class="scroll-mt-28">
-              <h3 class="mb-(--space-2xs) border-b border-tree-edge pb-1 font-heading text-(length:--step-2) font-semibold text-tree-tag">{l}</h3>
-              <ul class="grid gap-1.5">
-                {named.filter((p) => first(p) === l).map((p) => (
-                  <li><a href={`/people/${p.id}`} class={`inline-flex min-h-6 max-w-full font-heading wrap-anywhere text-(length:--step-1) leading-tight text-ink no-underline hover:underline ${p.ta ? "flex-col items-start justify-center" : "items-center"}`}>{p.name}<TamilName ta={p.ta} /></a> <span class="text-(length:--step--1) text-muted">{p.years}</span> <You id={p.id} /></li>
-                ))}
-              </ul>
-            </div>
+<Page lang="en" page="/family-tree" at="everyone" title="Everyone by name · Vergalin family tree" description="Everyone in the Vergalin family tree, from A to Z.">
+  <EveryoneBand by="name">{count(people.size, "person", "people")}. Each person is here once, also when they belong to two families.</EveryoneBand>
+  <div class="sheet">
+    <nav aria-label="Letters" class="letters">
+      {letters.map((l) => <a href={`#letter-${l}`}>{l}</a>)}
+      {unnamed.length > 0 && <a href="#unnamed">Not named</a>}
+    </nav>
+    {groups.map(({ id, title, list }) => (
+      <section id={id} aria-labelledby={`${id}-title`} class="letter">
+        <h2 id={`${id}-title`}>{title}</h2>
+        <ul role="list">
+          {list.map((p) => (
+            <li class="entry" data-entry={p.id}>
+              <Leaf id={p.id} />
+              <EntryName id={p.id} />
+              <span>{p.years}</span>
+              <span>{p.places.map((x) => x.title).join(" and ")}</span>
+            </li>
           ))}
-        </div>
+        </ul>
       </section>
-      <div class="mt-(--space-xl)"><GenderLegend /></div>
-    </div>
+    ))}
+    <GenderLegend />
   </div>
 </Page>

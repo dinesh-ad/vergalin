@@ -14,12 +14,8 @@
     "menu": "node scripts/menu.mjs"
   },
   "dependencies": {
-    "@tailwindcss/vite": "4.3.5",
     "astro": "7.4.13",
-    "class-variance-authority": "0.7.1",
-    "cn": "0.5.2",
-    "sharp": "0.35.6",
-    "tailwindcss": "4.3.5"
+    "sharp": "0.35.6"
   },
   "devDependencies": {
     "@astrojs/check": "0.9.12",

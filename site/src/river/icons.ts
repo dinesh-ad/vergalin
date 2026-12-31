@@ -1,4 +1,4 @@
-// The public site's icons, drawn at build time: the V of the name (art/v.svg, and art/v-small.svg for 32 px and less) in
+// Both sites' icons, drawn at build time: the V of the name (art/v.svg, and art/v-small.svg for 32 px and less) in
 // the light words' colour on a tile of the dark bank, so it shows in a light and in a dark tab bar.
 import { svgPng } from "../lib/icons";
 import full from "./art/v.svg?raw";

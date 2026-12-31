@@ -1,17 +1,15 @@
 ---
-// What the gender colours mean (docs/decisions/2026-11-30-family-mode-tree-and-person-pages.md, the addendum): a
-// small avatar of each kind with its word, on every family page that shows the colours. It repeats the avatars'
-// shapes as well as their colours: a single ring for a man, a double ring for a woman, a dashed ring for "not
-// recorded", so the three are told apart without colour too.
-import Avatar from "./ui/avatar/Avatar.astro";
+// What the leaves' colours and edges mean, on every family page that shows them
+// (docs/decisions/2026-11-30-family-mode-tree-and-person-pages.md, the addendum).
+import type { Gender } from "./model";
 
-const items = [
-  { word: "Man", tone: "living-man" },
-  { word: "Woman", tone: "living-woman" },
-  { word: "Not recorded", tone: "unrecorded" },
-] as const;
+const items: { word: string; gender: Gender }[] = [
+  { word: "Man", gender: "man" },
+  { word: "Woman", gender: "woman" },
+  { word: "Not recorded", gender: "none" },
+];
 ---
 
-<ul data-legend="gender" aria-label="What the colours mean" class="mt-1 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-(length:--step--1) text-muted">
-  {items.map((i) => <li class="flex items-center gap-2"><Avatar size="xs" tone={i.tone} />{i.word}</li>)}
+<ul data-legend="gender" role="list" aria-label="What the colours mean" class="key">
+  {items.map((i) => <li><span class={`leaf ${i.gender}`} aria-hidden="true"></span>{i.word}</li>)}
 </ul>

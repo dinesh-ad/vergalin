@@ -1,0 +1,46 @@
+---
+// Everyone by family, at /families (docs/decisions/2026-12-31-the-river-design-of-the-family-site.md): in each family a
+// generation lists the people born into it; a partner who joined stands under the person they joined, never as a member
+// of that generation. Someone who belongs to two families is in both.
+import EntryName from "./EntryName.astro";
+import EveryoneBand from "./EveryoneBand.astro";
+import GenderLegend from "./GenderLegend.astro";
+import Leaf from "./Leaf.astro";
+import { count, familyList, generationWords, people, person, roster } from "./model";
+import Page from "./Page.astro";
+
+const lists = familyList.map((f) => ({ ...f, generations: roster(f.id) }));
+---
+
+<Page lang="en" page="/family-tree" at="everyone" title="Everyone by family · Vergalin family tree" description="Everyone in the Vergalin family tree, by family and generation.">
+  <EveryoneBand by="family">{count(people.size, "person", "people")} in {count(familyList.length, "family", "families")}, from the oldest generation down.</EveryoneBand>
+  <div class="sheet">
+    <nav aria-label="Families" class="jump">{lists.map((f) => <a href={`#family-${f.id}`}>{f.title}</a>)}</nav>
+    <div class="lists">
+      {lists.map((f) => (
+        <section id={`family-${f.id}`} aria-labelledby={`${f.id}-title`} data-family={f.id}>
+          <h2 id={`${f.id}-title`}>{f.title}</h2>
+          <p>{count(f.size, "person", "people")}</p>
+          {f.generations.map(([n, rows]) => (
+            <>
+              <h3>{generationWords(n)}</h3>
+              <ul role="list">
+                {rows.map(({ id, joined }) => {
+                  const p = person(id);
+                  return (
+                    <li class={joined ? "entry joined" : "entry"} data-member={joined ? undefined : id} data-joined={joined ? id : undefined}>
+                      <Leaf id={id} />
+                      <EntryName id={id} />
+                      <span>{joined ? (p.former ? "former partner" : "partner") : p.years.split(", ")[0]}</span>
+                    </li>
+                  );
+                })}
+              </ul>
+            </>
+          ))}
+        </section>
+      ))}
+    </div>
+    <GenderLegend />
+  </div>
+</Page>

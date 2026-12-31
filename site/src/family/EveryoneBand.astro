@@ -1,0 +1,24 @@
+---
+// The dark band of the two lists of everyone, with the way from the one to the other.
+import Shore from "./Shore.astro";
+import ToViewer from "./ToViewer.astro";
+
+interface Props {
+  by: "name" | "family";
+}
+
+const { by } = Astro.props;
+---
+
+<div class="band">
+  <h1>Everyone</h1>
+  <p><slot /></p>
+  <div class="acts">
+    <nav class="views" aria-label="Order">
+      <a href="/people" aria-current={by === "name" ? "page" : undefined}>By name</a>
+      <a href="/families" aria-current={by === "family" ? "page" : undefined}>By family</a>
+    </nav>
+    <ToViewer />
+  </div>
+</div>
+<Shore />

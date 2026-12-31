@@ -49,8 +49,11 @@ def test_a_stripped_image_passes(throwaway: Path, run: Run, kind: str) -> None:
 
 
 def test_the_committed_images_pass(run: Run) -> None:
-    images = sorted(p for p in ROOT.rglob("*") if p.suffix.lower() in {".jpg", ".png", ".webp"})
-    images = [p for p in images if ".venv" not in p.parts and "node_modules" not in p.parts]
+    """git names them: the folder also holds the pictures of a build that runs beside this test."""
+    kinds = [f":(icase)*.{kind}" for kind in ("jpg", "png", "webp")]
+    listed = run("git", "-C", ROOT, "ls-files", "-z", "--", *kinds)
+    assert listed.returncode == 0, listed.stderr
+    images = [ROOT / name for name in listed.stdout.split("\0") if name]
     assert images, "no image found"
     assert check(run, *images)[0] == 0
 

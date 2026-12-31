@@ -4,11 +4,9 @@
   "exclude": ["dist"],
   "compilerOptions": {
     "paths": {
-      "@/*": ["./src/*"],
       "@tree-data": ["../tests/fixtures/tree/family-tree.json"],
       "@home": ["./src/river/Home.astro"],
-      "@page": ["./src/river/Page.astro"],
-      "@icons": ["./src/river/icons.ts"]
+      "@page": ["./src/river/Page.astro"]
     },
     "strict": true,
     "noUncheckedIndexedAccess": true,

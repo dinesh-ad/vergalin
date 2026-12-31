@@ -208,6 +208,10 @@ jobs:
         if: steps.scope.outputs.site == 'true'
         working-directory: site
         run: corepack pnpm run accessibility .astro/family-dist --tree ../tests/fixtures/tree/family-mode.json
+      - name: Family mode's menu, footer, bar and colour schemes
+        if: steps.scope.outputs.site == 'true'
+        working-directory: site
+        run: corepack pnpm run menu .astro/family-dist
 
   # Known vulnerabilities in the locked dependencies (OSV-Scanner, tests/test_osv_scanner_workflow.py). A pull request
   # is scanned only when it changes a lockfile, its exceptions (osv-scanner.toml) or an OSV workflow, since the scan fails

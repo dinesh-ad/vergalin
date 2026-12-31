@@ -1,42 +1,1718 @@
-/* Family mode's own stylesheet: only family pages import it, so the public stylesheet never changes
-   (docs/decisions/2026-11-30-family-mode-tree-and-person-pages.md). It reads the site's theme without writing it
-   again, and makes utilities only from the files below, which global.css's scan leaves out.
-   - The site's layer order comes first: this file loads before global.css, and a layer's place is fixed where it
-     first appears. Its utilities sit in the site's own "utilities" layer: unlayered, they would beat every layered
-     rule, such as the header's lg:hidden.
-   - Each folder is named on its own: a "**" glob left src/family/ui/ out, silently.
-   tests/test_family_mode_pages.py checks both. */
-@layer theme, base, components, utilities;
-@import "tailwindcss/utilities" layer(utilities) source(none);
-@reference "../styles/global.css";
-@source "./*.astro";
-@source "./ui/avatar/*.astro";
-@source "./ui/badge/*.astro";
-@source "./ui/breadcrumb/*.astro";
-@source "./ui/card/*.astro";
-@source "./ui/separator/*.astro";
+/* What the family site adds to the shared look, river/river.css, which every page loads before it
+   (docs/decisions/2026-12-31-the-river-design-of-the-family-site.md): the way around, the tree, the person's page, the
+   lists of everyone and the sign-in pages. The public site loads nothing of it.
 
-/* The family bar keeps the glass rim and shadow on a solid card, so the cards scrolling under it never show through.
-   It sticks just below the header only where the header is one row (TreePage.astro), with max-sm: and lg: only: a
-   plain "sticky" would win over them, since the site's stylesheet makes .sticky too, in the same layer, and loads
-   after this one. */
-@layer utilities {
-  .family-bar {
-    background: var(--color-card);
+   A page is a dark band with a wave below it, and a sheet of the page's own colour. Both begin --edge from the side. */
+
+/* Every letter of people's Tamil names: river.css's fonts hold only the letters of the public pages. */
+@font-face {
+  font-family: "Noto Serif Tamil";
+  src: url("/fonts/noto-serif-tamil-v2.004-tamil.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+  unicode-range: U+0B80-0BFF, U+200C-200D;
+}
+
+:root {
+  --color-man: light-dark(#10605c, #6cc7ba);
+  --color-woman: light-dark(#9a4560, #eaa3b6);
+  --color-unrecorded: light-dark(#465c62, #a5b8b8);
+  --color-line: light-dark(#faf0db, #1d3f42); /* the ground of the creator's line */
+  --color-line-edge: light-dark(
+    #b08436,
+    #a08c5a
+  ); /* its edge, which says the same without the ground */
+  --color-card: light-dark(#fffdf7, #0c3038);
+  --color-here: light-dark(#f3d9ab, #423f22); /* the row that a link led to */
+
+  --type-title: clamp(2.15rem, 1.67rem + 2.4vw, 3.7rem);
+  --type-section: clamp(1.7rem, 1.6rem + 0.5vw, 2rem);
+  --type-group: clamp(1.4rem, 1.36rem + 0.2vw, 1.5rem);
+  --type-person: clamp(1.35rem, 1.3rem + 0.25vw, 1.5rem);
+  --type-partner: clamp(1.2rem, 1.18rem + 0.1vw, 1.25rem);
+  --type-meta: clamp(1rem, 0.98rem + 0.1vw, 1.06rem);
+  --type-number: clamp(2rem, 1.7rem + 1.5vw, 3.2rem);
+
+  --edge: max(18px, min(4vw, 40px), (100% - 1180px) / 2);
+  --bar: 0px; /* the height that the bar at the bottom covers */
+}
+
+/* The switch fixes one scheme with data-scheme on <html>, also against the device's own: light-dark() follows
+   color-scheme; pictures in two versions and dimmed photos follow the rules below. */
+:root[data-scheme="light"] {
+  color-scheme: light;
+}
+
+:root[data-scheme="dark"] {
+  color-scheme: dark;
+}
+
+.on-dark {
+  display: none;
+}
+
+@media (prefers-color-scheme: dark) {
+  .on-light {
+    display: none;
+  }
+
+  .on-dark {
+    display: block;
   }
 }
 
-/* Print: every branch open where ::details-content is supported (Baseline 2025); /family-tree/all prints in full
-   everywhere. The family bar does not follow the paper. */
-@layer utilities {
-  @media print {
-    details::details-content {
-      content-visibility: visible;
-      display: block;
-    }
+:root[data-scheme="light"] .on-dark,
+:root[data-scheme="dark"] .on-light {
+  display: none;
+}
 
-    .family-bar {
-      position: static;
-    }
+:root[data-scheme="light"] .on-light,
+:root[data-scheme="dark"] .on-dark {
+  display: block;
+}
+
+:root[data-scheme="light"] :is(.hero-photo, .place-photo, .district-photo) {
+  opacity: 1;
+}
+
+@media not (prefers-contrast: more) {
+  :root[data-scheme="dark"] :is(.hero-photo, .place-photo, .district-photo) {
+    opacity: 0.86;
+  }
+}
+
+ol,
+dl,
+dd {
+  margin: 0;
+}
+
+ol[role="list"],
+ul[role="list"] {
+  padding: 0;
+  list-style: none;
+}
+
+.ta {
+  font-family: "Noto Serif Tamil", serif;
+  letter-spacing: 0;
+}
+
+/* The host shows a viewer their own parts by taking "hidden" away, so whatever has it stays unseen, whatever its display. */
+[hidden] {
+  /* biome-ignore lint/complexity/noImportantStyles: a part with a display of its own would show every viewer's version */
+  display: none !important;
+}
+
+/* Words for a screen reader alone. */
+.unseen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* The header: lower than the public one, and above the page, since the bar at the bottom is part of it. */
+.top {
+  z-index: 3;
+  justify-content: flex-start;
+  gap: 12px;
+}
+
+.skip-link:focus {
+  z-index: 4;
+}
+
+body:has(.band) .top {
+  padding-inline: var(--edge);
+}
+
+body:has(.band) .bottom {
+  margin-inline: var(--edge);
+}
+
+.family-tag {
+  margin-top: 6px;
+  padding-left: 12px;
+  border-left: 1px solid var(--color-flow);
+  color: var(--color-ink);
+  font:
+    500 var(--type-group) / 1 "Arima",
+    serif;
+}
+
+.menu-button {
+  margin-left: auto;
+}
+
+.icons {
+  position: absolute;
+}
+
+.tabs svg,
+.more path,
+.switch path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.top-end {
+  display: none;
+}
+
+.menu .switch {
+  margin-top: 26px;
+}
+
+.menu-privacy {
+  margin-top: auto;
+}
+
+/* The way around: a bar at the bottom of a phone, in the header of a computer. */
+.tabs {
+  position: fixed;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  left: 50%;
+  translate: -50%;
+  display: flex;
+  padding: 4px;
+  border: 1.5px solid var(--color-bank-line);
+  border-radius: 30px;
+  background: var(--color-bank);
+  color: var(--color-on-bank);
+  --ring: var(--color-sand);
+}
+
+.tabs a,
+.views a {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 clamp(11px, 3.6vw, 18px);
+  border-radius: 24px;
+  color: inherit;
+  font-size: var(--type-meta);
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.tabs svg {
+  width: 20px;
+  height: 20px;
+}
+
+:is(.tabs, .views) a[aria-current] {
+  background: var(--color-sand);
+  color: var(--color-on-sand);
+  font-weight: 600;
+}
+
+/* On one's own page the mark is on "You" alone. */
+.tabs:has([aria-current="page"]:not([hidden])) [aria-current="true"] {
+  background: none;
+  color: inherit;
+  font-weight: 500;
+}
+
+@media (max-width: 63.99em) {
+  :root:has(.tabs) {
+    --bar: 5rem;
+    scroll-padding-bottom: calc(var(--bar) + 1rem);
+  }
+
+  .bottom {
+    padding-bottom: calc(var(--bar) + 1rem);
+  }
+}
+
+/* The mark glides from one page's tab to the next one's, where the browser can; the page itself changes at once. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+
+  .tabs [aria-current]:not([hidden]) {
+    view-transition-name: mark;
+  }
+
+  .tabs:has([aria-current="page"]:not([hidden])) [aria-current="true"] {
+    view-transition-name: none;
+  }
+
+  ::view-transition-old(root) {
+    display: none;
+  }
+
+  ::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+  }
+
+  ::view-transition-group(mark) {
+    animation-duration: 260ms;
+  }
+}
+
+/* The colour scheme switch: three buttons on a quiet ground, the chosen one ringed. */
+.switch > div {
+  display: inline-grid;
+  grid-template-columns: repeat(3, auto);
+  padding: 3px;
+  border-radius: 30px;
+  background: var(--color-soft);
+  --ring: var(--color-ink);
+}
+
+.switch button {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 clamp(9px, 3vw, 16px);
+  border: 0;
+  border-radius: 30px;
+  background: none;
+  color: var(--color-text);
+  font:
+    500 var(--type-meta) / 1 "Mukta Malar",
+    sans-serif;
+  cursor: pointer;
+}
+
+.switch button[aria-pressed="true"] {
+  background: var(--color-page);
+  color: var(--color-ink);
+  font-weight: 600;
+  box-shadow: 0 0 0 1.5px var(--color-flow);
+}
+
+.switch button:hover {
+  color: var(--color-link);
+}
+
+/* The dark band and its wave. */
+.band {
+  position: relative;
+  display: flow-root;
+  isolation: isolate;
+  overflow: clip;
+  padding: 34px var(--edge) 26px;
+  background: var(--color-bank);
+  color: var(--color-on-bank);
+  --ring: var(--color-sand);
+}
+
+.band h1 {
+  color: inherit;
+  font-size: var(--type-title);
+}
+
+.hi {
+  max-width: 33rem;
+  margin-bottom: 12px;
+  color: var(--color-sand);
+  font-weight: 500;
+}
+
+.acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  margin-top: 24px;
+}
+
+.acts .button,
+.ghost {
+  min-height: 50px;
+  padding: 0.4rem 18px;
+  font-size: var(--type-meta);
+}
+
+.acts .button {
+  align-self: auto;
+  --ring: var(--color-on-bank);
+}
+
+.ghost {
+  display: flex;
+  align-items: center;
+  border: 1.5px solid color-mix(in srgb, var(--color-on-bank) 55%, transparent);
+  border-radius: 30px;
+  color: inherit;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.feathers {
+  position: absolute;
+  z-index: -1;
+  right: 0;
+  bottom: -6px;
+  width: 100%;
+  height: 240px;
+  object-fit: cover;
+  object-position: 50% 100%;
+  opacity: 0.36;
+  -webkit-mask: linear-gradient(#000 50%, transparent 96%);
+  mask: linear-gradient(#000 50%, transparent 96%);
+}
+
+.shore {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 46px;
+  margin: -1px 0 -46px;
+  fill: var(--color-bank);
+}
+
+.tree,
+.sheet {
+  padding: 72px var(--edge) 60px;
+}
+
+/* A leaf: one line round it for a man, two for a woman, a dashed one when not recorded. */
+.leaf {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 50px;
+  height: 50px;
+  border: 2.5px solid var(--leaf);
+  border-radius: 50% 50% 50% 12%;
+  background: color-mix(in srgb, var(--leaf) 13%, var(--color-page));
+  color: var(--leaf);
+  font:
+    500 1.4rem / 1 "Arima",
+    serif;
+}
+
+.man {
+  --leaf: var(--color-man);
+}
+
+.woman {
+  --leaf: var(--color-woman);
+  border: 6px double var(--leaf);
+}
+
+.none {
+  --leaf: var(--color-unrecorded);
+  border-style: dashed;
+}
+
+.leaf img {
+  border-radius: inherit;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* A person's row, alone or in a couple. */
+.person {
+  position: relative;
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  padding: 14px 16px;
+}
+
+.person > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.person p,
+.with,
+.entry {
+  font-size: var(--type-meta);
+  line-height: 1.45;
+}
+
+[data-from],
+.with a {
+  color: var(--color-ink);
+  font-weight: 500;
+}
+
+.name-link {
+  display: inline-block;
+  max-width: 100%;
+  padding-block: 4px;
+  color: var(--color-ink);
+  font:
+    500 var(--type-person) / 1.2 "Arima",
+    serif;
+  letter-spacing: -0.015em;
+  overflow-wrap: anywhere;
+  text-decoration: none;
+}
+
+.person p.name-link {
+  font-size: var(--type-person);
+  line-height: 1.2;
+}
+
+a.name-link:hover {
+  text-decoration: underline;
+}
+
+/* A finger needs 44 px: the link reaches over the space round the name, which stays where it is. */
+@media (max-width: 63.99em) {
+  a.name-link {
+    margin-block: -8px;
+    padding-block: 12px;
+  }
+}
+
+.name-link .ta {
+  display: block;
+  color: var(--color-text);
+  font-size: var(--type-meta);
+  font-weight: 400;
+  line-height: 1.7;
+}
+
+.creator {
+  color: var(--color-ink);
+  font-weight: 600;
+}
+
+.you {
+  flex: none;
+  padding: 3px 11px;
+  border-radius: 20px;
+  background: var(--color-ink);
+  color: var(--color-page);
+  font-size: var(--type-fine);
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+:is(.person, .with, .entry):has(> .you:not([hidden]), > span > .you:not([hidden])) {
+  border-radius: 18px;
+  background: linear-gradient(
+    90deg,
+    var(--color-flow) 4px,
+    color-mix(in srgb, var(--color-flow) 30%, transparent) 4px,
+    transparent 75%
+  );
+}
+
+.line {
+  border-radius: 26px 26px 26px 10px;
+  background: var(--color-line);
+  box-shadow: 0 0 0 1.5px var(--color-line-edge);
+}
+
+.joined .leaf {
+  width: 40px;
+  height: 40px;
+  font-size: 1.1rem;
+}
+
+.person.joined {
+  margin-left: 44px;
+  border-top: 1px solid var(--color-line-edge);
+}
+
+.joined .name-link {
+  font-size: var(--type-partner);
+}
+
+.joint {
+  position: absolute;
+  top: -15px;
+  left: -31px;
+  padding: 3px;
+  border-radius: 50%;
+  background: var(--color-page);
+  color: var(--color-ink);
+  box-shadow: 0 0 0 1px var(--color-line-edge);
+}
+
+.joint .sign {
+  width: 22px;
+  height: 22px;
+}
+
+.with {
+  position: relative;
+  display: flex;
+  gap: 9px;
+  align-items: flex-start;
+  margin: 0 0 4px 66px;
+  padding: 4px 8px;
+  overflow-wrap: anywhere;
+}
+
+.with > div {
+  min-width: 0;
+}
+
+.with .sign {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin-top: 0.15em;
+  color: var(--color-link);
+}
+
+.with .ta {
+  margin-left: 0.2em;
+  font-weight: 400;
+}
+
+/* Where a link to a person ends: their own row, on sand, with a thick line round it and a word, so that it shows
+   without colour too. */
+:is(.person, .with):target {
+  scroll-margin-top: 30vh;
+  border-radius: 18px;
+  outline: 3px solid var(--color-ink);
+  outline-offset: 2px;
+  background: var(--color-here);
+}
+
+.with:target {
+  padding-top: 14px;
+}
+
+:is(.person, .with):target::after {
+  content: "Here";
+  position: absolute;
+  top: -17px;
+  right: 18px;
+  padding: 3px 11px;
+  border: 2px solid var(--color-ink);
+  border-radius: 20px;
+  background: var(--color-sand);
+  color: var(--color-on-sand);
+  font-size: var(--type-fine);
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+/* The tree: a river down each family and a side stream to each child of the couple on the line. */
+.tree {
+  clip-path: inset(
+    0 0 -100vmax
+  ); /* the rivers begin far above their families: cut off here, under the wave */
+}
+
+.key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  font-size: var(--type-meta);
+  line-height: 1.4;
+}
+
+.key li {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+}
+
+.key .leaf {
+  width: 24px;
+  height: 24px;
+}
+
+.key .woman {
+  border-width: 5px;
+}
+
+.swatch {
+  width: 26px;
+  height: 20px;
+  border-radius: 8px 8px 8px 3px;
+  background: var(--color-line);
+  box-shadow: 0 0 0 1.5px var(--color-line-edge);
+}
+
+.key-you .swatch {
+  background: linear-gradient(
+    90deg,
+    var(--color-flow) 4px,
+    color-mix(in srgb, var(--color-flow) 30%, transparent) 4px,
+    transparent
+  );
+  box-shadow: none;
+}
+
+body:not(:has(.you:not([hidden]))) .key-you {
+  display: none;
+}
+
+.tree-key {
+  position: relative;
+  z-index: 1; /* over the river */
+  display: grid;
+  gap: 12px;
+  margin: 0 0 34px var(--gutter);
+}
+
+.jump {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 22px;
+}
+
+.jump a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 500;
+}
+
+.tree {
+  --gutter: 66px; /* a family's page beside its river */
+  --river: 0px; /* where the river begins in it */
+  --stream: calc(var(--gutter) - var(--river) - 19px); /* from the river's middle to a child */
+}
+
+.families {
+  display: grid;
+  gap: 56px;
+  align-items: start;
+}
+
+.river-family {
+  position: relative;
+  min-width: 0;
+  padding-left: var(--gutter);
+  scroll-margin-top: 20px;
+}
+
+.river-family::before {
+  content: "";
+  position: absolute;
+  top: -56px;
+  bottom: 0;
+  left: var(--river);
+  width: 40px;
+  background: var(--color-flow);
+  -webkit-mask: url("./art/river.svg?no-inline") top / 40px 480px repeat-y;
+  mask: url("./art/river.svg?no-inline") top / 40px 480px repeat-y;
+}
+
+.river-family:first-child::before {
+  top: -100rem;
+}
+
+.river-family h2 {
+  font-size: var(--type-section);
+}
+
+.river-family > p {
+  margin-top: 4px;
+  font-size: var(--type-meta);
+  line-height: 1.4;
+}
+
+.river-family h3 {
+  margin-top: 30px;
+  font-size: var(--type-group);
+  line-height: 1.2;
+}
+
+.river-family > ol {
+  display: grid;
+  gap: 14px;
+  margin-top: 16px;
+}
+
+.child {
+  position: relative;
+  min-width: 0;
+}
+
+.stream::before {
+  content: "";
+  position: absolute;
+  top: -6px;
+  left: calc(-1 * var(--stream));
+  width: var(--stream);
+  height: 44px;
+  border: solid var(--color-flow);
+  border-width: 0 0 2.5px 2.5px;
+  border-radius: 0 0 0 30px;
+  -webkit-mask: linear-gradient(transparent, #000 45%);
+  mask: linear-gradient(transparent, #000 45%); /* no end shows where it leaves the river */
+}
+
+.stream.main::before {
+  height: 47px;
+  border-width: 0 0 7px 7px;
+}
+
+.more {
+  display: inline-flex;
+  gap: 9px;
+  align-items: center;
+  max-width: 100%;
+  min-height: 44px;
+  padding: 6px 16px 6px 12px;
+  border-radius: 24px;
+  background: var(--color-soft);
+  color: var(--color-ink);
+  font-size: var(--type-meta);
+  line-height: 1.3;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  list-style: none;
+}
+
+.more::-webkit-details-marker {
+  display: none;
+}
+
+.more:hover {
+  text-decoration: underline;
+}
+
+.more b,
+a.more {
+  font-weight: 500;
+}
+
+.more svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  color: var(--color-link);
+}
+
+details[open] > .more svg {
+  rotate: 90deg;
+}
+
+.child > details,
+.child > .more {
+  margin: 6px 0 4px 74px;
+}
+
+.main > details,
+.main > .more {
+  margin-left: 14px;
+}
+
+.inside {
+  margin: 10px 0 12px 14px;
+  padding-left: 14px;
+  border-left: 2px solid var(--color-hairline);
+}
+
+.inside :is(h4, h5, h6) {
+  margin: 14px 0 4px;
+  color: var(--color-ink);
+  font:
+    500 var(--type-partner) / 1.3 "Arima",
+    serif;
+}
+
+.inside .person {
+  padding: 8px 10px;
+}
+
+.inside .leaf {
+  width: 42px;
+  height: 42px;
+  font-size: 1.15rem;
+}
+
+.inside .with {
+  margin-left: 58px;
+}
+
+.inside .child > details,
+.inside .child > .more {
+  margin-left: 10px;
+}
+
+/* Room for the word "Here", in the gap between two rows. */
+.inside .person:target,
+.with:target {
+  margin-top: 20px;
+}
+
+.joins {
+  margin-top: 22px;
+}
+
+.tree > .fine {
+  margin-top: 40px;
+}
+
+/* A person's page. */
+.band:has(.crumbs) {
+  padding-top: 14px;
+}
+
+.crumbs {
+  margin-bottom: 10px;
+}
+
+.crumbs ol {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.crumbs li + li::before {
+  content: "/" / "";
+  margin-inline: 10px;
+}
+
+.crumbs a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: inherit;
+  font-size: var(--type-meta);
+}
+
+.head {
+  display: grid;
+}
+
+.who {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+}
+
+.who > div {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.who > .leaf {
+  width: 88px;
+  height: 88px;
+  background: var(--color-page);
+  font-size: 2.5rem;
+}
+
+.who > .woman {
+  border-width: 7px;
+}
+
+.who h1 {
+  overflow-wrap: anywhere;
+}
+
+.who p {
+  margin-top: 4px;
+}
+
+.who h1 .ta {
+  display: block;
+  margin-top: 4px;
+  font-size: var(--type-group);
+  line-height: 1.7;
+}
+
+/* Below the two ways on, which so stand on a phone's first screen; the numbers after it. */
+.facts {
+  order: 1;
+  margin-top: 16px;
+}
+
+.band .kin {
+  color: var(--color-sand);
+  font:
+    500 var(--type-group) / 1.3 "Arima",
+    serif;
+}
+
+.numbers {
+  order: 2;
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  gap: 20px;
+  justify-content: start;
+  margin-top: 22px;
+}
+
+.numbers div {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  max-width: 8rem;
+}
+
+.numbers dt {
+  font-size: var(--type-meta);
+  line-height: 1.3;
+}
+
+.numbers dd {
+  color: var(--color-sand);
+  font:
+    500 var(--type-number) / 1.1 "Arima",
+    serif;
+}
+
+.sheet h2 {
+  font-size: var(--type-section);
+}
+
+.sheet h2 small {
+  color: var(--color-text);
+  font:
+    400 var(--type-meta) / 1 "Mukta Malar",
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+}
+
+.path {
+  margin-bottom: 40px;
+  padding: 20px 22px;
+  border-radius: 26px 26px 26px 10px;
+  background: var(--color-soft);
+}
+
+.path h2 {
+  font-size: var(--type-group);
+}
+
+/* Each step a unit of its own, with a piece of the river between it and the next. */
+.path ol {
+  display: flex;
+  flex-direction: column;
+  margin-top: 12px;
+}
+
+.path b {
+  color: var(--color-ink);
+  font:
+    500 var(--type-partner) / 1.2 "Arima",
+    serif;
+}
+
+.near {
+  display: grid;
+  gap: 32px 48px;
+  margin-bottom: 40px;
+}
+
+.near section {
+  min-width: 0;
+}
+
+:is(.near, .children) .couple:not(.line) {
+  border-radius: 26px 26px 26px 10px;
+  background: var(--color-card);
+  box-shadow: 0 0 0 1px var(--color-hairline);
+}
+
+.near ol,
+.children {
+  display: grid;
+  gap: 12px;
+}
+
+.near .couple + .couple {
+  margin-top: 12px;
+}
+
+.near .person.joined {
+  margin-left: 0;
+}
+
+.near .joint {
+  left: 24px;
+}
+
+.children .with {
+  margin: 0 16px;
+  padding: 10px 0 14px;
+  border-top: 1px solid var(--color-hairline);
+}
+
+.children .line .with {
+  border-color: var(--color-line-edge);
+}
+
+.sheet > .key {
+  margin-top: 40px;
+}
+
+/* Everyone, by name and by family. */
+.views {
+  display: flex;
+  padding: 4px;
+  border-radius: 30px;
+  background: color-mix(in srgb, var(--color-page) 14%, transparent);
+}
+
+.letters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-bottom: 26px;
+}
+
+.letters a {
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding-inline: 10px;
+  border-radius: 22px 22px 22px 7px;
+  background: var(--color-soft);
+  color: var(--color-ink);
+  font:
+    500 var(--type-partner) / 1 "Arima",
+    serif;
+  text-decoration: none;
+}
+
+.letter,
+.lists section {
+  scroll-margin-top: 20px;
+}
+
+.letter {
+  margin-bottom: 26px;
+}
+
+.letter h2 {
+  padding-bottom: 6px;
+  border-bottom: 2px solid var(--color-flow);
+  color: var(--color-link);
+}
+
+.entry {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0 14px;
+  align-items: center;
+  padding: 9px 4px;
+  border-bottom: 1px solid var(--color-hairline);
+}
+
+.entry > * {
+  min-width: 0;
+}
+
+.entry .leaf {
+  width: 44px;
+  height: 44px;
+  font-size: 1.2rem;
+  grid-row: span 3;
+}
+
+.entry .name-link .ta {
+  display: inline-block;
+}
+
+.entry .you {
+  display: inline-block;
+  margin-left: 10px;
+}
+
+.lists {
+  display: grid;
+  gap: 48px;
+  margin-top: 26px;
+}
+
+.lists section {
+  min-width: 0;
+}
+
+.lists h2 + p {
+  margin-top: 4px;
+  font-size: var(--type-meta);
+}
+
+.lists h3 {
+  margin-top: 26px;
+  font-size: var(--type-partner);
+}
+
+.lists .entry {
+  grid-template-columns: auto 1fr auto;
+  padding-inline: 0;
+}
+
+.lists .entry .leaf {
+  width: 38px;
+  height: 38px;
+  font-size: 1.05rem;
+  grid-row: auto;
+}
+
+.lists .entry > :last-child {
+  max-width: 6rem;
+  text-align: right;
+}
+
+.lists .joined {
+  margin-left: 28px;
+}
+
+.lists .joined .leaf {
+  width: 32px;
+  height: 32px;
+  font-size: 0.95rem;
+}
+
+/* The home page's small tree, on the dark bank. */
+.home-tree {
+  display: grid;
+  justify-items: center;
+  width: 100%;
+  color: var(--color-text);
+  text-align: left;
+}
+
+.home-tree > li {
+  width: min(100%, 26rem);
+}
+
+.home-tree > li + li::before {
+  content: "";
+  display: block;
+  width: 7px;
+  height: 36px;
+  margin-inline: auto;
+  background: #4db0a3;
+}
+
+/* The sign-in pages: the home page's first screen as high as the window. */
+.gate {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  overflow-x: clip;
+}
+
+.gate main {
+  flex: 1;
+  display: flex;
+  overflow: clip;
+}
+
+.gate .hero {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+}
+
+.gate .hero-words h1 {
+  max-width: 4.4em;
+  font-size: clamp(3.4rem, 3rem + 2vw, 4.4rem);
+  line-height: 0.95;
+}
+
+.gate .hero-words h1.sentence {
+  max-width: none;
+  font-size: var(--type-title);
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+}
+
+.gate p a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: inherit;
+}
+
+.gate .hero-words form {
+  display: contents; /* its button stands in the column like the other pages' links */
+}
+
+.gate .hero-words button {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.gate .hero-drawing {
+  height: calc(415 * var(--u));
+  overflow: clip;
+}
+
+.gate .switch {
+  position: relative;
+  z-index: 1;
+  padding: 18px var(--side) 22px;
+  background: var(--color-page);
+  text-align: center;
+}
+
+/* Google's light button (https://developers.google.com/identity/branding-guidelines): white, a #747775 rule, #1F1F1F
+   words, 12 px before the "G", 10 px after it and 12 px after the words. The "G" is Google's own file, unchanged: its
+   40 px square shows only its middle 20 px, where the mark is. */
+.gate .hero-words > .google {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  align-self: flex-start;
+  min-height: 48px;
+  padding: 0 12px;
+  border: 1px solid #747775;
+  border-radius: 30px;
+  background: #fff;
+  box-shadow: none;
+  color: #1f1f1f;
+  font-size: var(--type-button);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.gate .hero-words > .google:hover {
+  text-decoration: underline;
+}
+
+.google span {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  overflow: hidden;
+}
+
+.google img {
+  width: 40px;
+  max-width: none;
+  height: 40px;
+  margin: -10px;
+}
+
+/* The exceptions to the rules above. */
+:is(.tabs, .views, .letters) a:hover {
+  text-decoration: underline;
+}
+
+.sheet h2 + * {
+  margin-top: 14px;
+}
+
+.letter h2 + ul {
+  margin-top: 0;
+}
+
+.band h1 + p {
+  max-width: 33rem;
+  margin-top: 14px;
+}
+
+.band :is(.views, .crumbs) a:not([aria-current]):hover,
+.ghost:hover {
+  color: var(--color-sand);
+}
+
+.path li + li {
+  position: relative;
+  padding-top: 24px;
+}
+
+.path li + li::before {
+  content: "";
+  position: absolute;
+  top: 4px;
+  left: 12px;
+  width: 3px;
+  height: 18px;
+  background: var(--color-flow);
+}
+
+.home-tree .person p {
+  color: inherit;
+}
+
+@media (max-width: 24em) {
+  .top-name .wordmark {
+    width: 160px;
+  }
+
+  .top {
+    gap: 9px;
+  }
+
+  .menu-button {
+    margin-right: -6px;
+  }
+
+  .tree {
+    --gutter: 50px;
+    --river: -6px;
+  }
+
+  .who {
+    gap: 12px;
+  }
+
+  .who > .leaf {
+    width: 56px;
+    height: 56px;
+    font-size: 1.6rem;
+  }
+
+  .who > .woman {
+    border-width: 6px;
+  }
+
+  .who h1 {
+    font-size: 1.95rem;
+  }
+
+  .who + .acts {
+    margin-top: 16px;
+  }
+}
+
+@media (max-width: 39.99em) {
+  .person {
+    gap: 11px;
+    padding-inline: 12px;
+  }
+
+  .person.joined {
+    margin-left: 26px;
+  }
+
+  .with {
+    margin-left: 4px;
+  }
+
+  .child > details,
+  .child > .more {
+    margin-left: 0;
+  }
+
+  .inside {
+    margin-left: 4px;
+    padding-left: 10px;
+  }
+
+  .inside .with {
+    margin-left: 2px;
+  }
+
+  .inside .child > details,
+  .inside .child > .more {
+    margin-left: 4px;
+  }
+
+  .inside .inside .leaf {
+    width: 34px;
+    height: 34px;
+    font-size: 1rem;
+  }
+
+  .inside .inside .person {
+    gap: 8px;
+    padding-inline: 4px;
+  }
+
+  .who.long {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .long h1 {
+    font-size: 1.95rem;
+  }
+
+  .long h1 .ta {
+    font-size: 1.2rem;
+  }
+}
+
+@media (min-width: 40em) {
+  .children {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px 26px;
+  }
+
+  .near ol {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .lists {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .path ol {
+    flex-flow: row wrap;
+    gap: 10px 0;
+  }
+
+  .path li + li {
+    padding: 0 0 0 58px;
+  }
+
+  .path li + li::before {
+    top: calc(50% - 1.5px);
+    left: 12px;
+    width: 34px;
+    height: 3px;
+  }
+}
+
+@media (min-width: 64em) {
+  body:not(.gate) {
+    --top: 112px;
+  }
+
+  body:not(.gate) .top-name .wordmark {
+    width: clamp(200px, 20.8vw, 300px);
+    margin-top: 9px;
+  }
+
+  .family-tag {
+    margin-top: 0;
+    padding-block: 8px;
+    font-size: var(--type-tamil);
+  }
+
+  .tabs {
+    position: static;
+    translate: none;
+    margin-left: auto;
+    border-color: transparent;
+    background: var(--color-soft);
+    color: var(--color-ink);
+    --ring: var(--color-ink);
+  }
+
+  .top-end {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+  }
+
+  .top-end > a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--color-ink);
+    font-size: var(--type-meta);
+    font-weight: 500;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .top-end > a:hover {
+    text-decoration: underline;
+  }
+
+  .top-end .switch button {
+    min-width: 38px;
+    min-height: 38px;
+    padding: 0;
+  }
+
+  .band {
+    padding-block: 40px 26px;
+  }
+
+  .band:has(.crumbs) {
+    padding-top: 24px;
+  }
+
+  .feathers {
+    width: min(880px, 62%);
+    height: auto;
+    opacity: 0.62;
+  }
+
+  .shore {
+    height: 64px;
+    margin-bottom: -64px;
+  }
+
+  .tree,
+  .sheet {
+    padding-top: 98px;
+  }
+
+  /* No wider than the first family, so that the second one's river runs free. */
+  .tree-key {
+    max-width: calc(50% - 96px);
+  }
+
+  .families {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 60px;
+  }
+
+  .river-family:nth-child(2)::before {
+    top: -100rem;
+  }
+
+  .head {
+    grid-template-columns: 1fr auto;
+    gap: 0 40px;
+    align-items: center;
+  }
+
+  .head .facts {
+    order: 0;
+    margin: 4px 0 0 154px; /* under the name: the leaf and the gap */
+  }
+
+  .head .acts {
+    grid-row: 3;
+  }
+
+  .who {
+    gap: 26px;
+  }
+
+  .who > .leaf {
+    width: 128px;
+    height: 128px;
+    font-size: 3.7rem;
+  }
+
+  .numbers {
+    grid-area: 1 / 2 / span 2;
+    gap: 44px;
+    margin: 0;
+  }
+
+  .near {
+    grid-template-columns: 1.15fr 1.15fr 1fr;
+  }
+
+  .near ol {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .children,
+  .lists {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .letter .entry {
+    grid-template-columns: auto minmax(0, 1.5fr) minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: 18px;
+  }
+
+  .letter .entry .leaf {
+    grid-row: auto;
+  }
+
+  /* The welcome needs room above the home page's heading: the drawing gives the words a fixed height. */
+  .hero-words:has(.hi) {
+    gap: calc(14 * var(--u));
+    padding-top: calc(34 * var(--u));
+  }
+
+  .hero-words .hi {
+    max-width: calc(470 * var(--u));
+    font-size: var(--type-meta);
+  }
+
+  .hero-words:has(.hi) h1 {
+    font-size: calc(120 * var(--u));
+  }
+
+  .gate .family-tag {
+    margin-left: calc(10 * var(--u));
+    padding-left: calc(24 * var(--u));
+  }
+
+  .gate .hero-drawing {
+    height: auto;
+  }
+
+  .gate .hero-words {
+    gap: calc(24 * var(--u));
+    padding-block: calc(92 * var(--u)) 60px;
+  }
+
+  .gate .hero-words h1 {
+    font-size: min(6.4rem, 104 * var(--u));
+  }
+
+  .gate .hero-words h1.sentence {
+    max-width: calc(440 * var(--u));
+    font-size: min(3.4rem, 56 * var(--u));
+  }
+
+  .gate .switch {
+    position: absolute;
+    top: 0;
+    right: var(--side);
+    z-index: 3;
+    display: grid;
+    align-items: center;
+    height: var(--top);
+    padding: 0;
+    background: none;
+  }
+}
+
+/* A browser without popovers shows the menu as a list (river.css), without its button; here that button is Sign out. */
+@supports not selector(:popover-open) {
+  .menu .button {
+    display: flex;
+  }
+}
+
+/* On paper: no bar over the rows, and every branch open, where the browser can. */
+@media print {
+  .tabs {
+    display: none;
+  }
+
+  .bottom {
+    padding-bottom: 0;
+  }
+
+  details::details-content {
+    display: block;
+    content-visibility: visible;
+  }
+}
+
+/* The visitor's own colours: they take every ground away, so what a ground says gets a line. */
+@media (forced-colors: active) {
+  .river-family::before,
+  .path li + li::before,
+  .home-tree > li + li::before {
+    background: CanvasText;
+  }
+
+  .tabs,
+  .swatch,
+  .you,
+  .line,
+  .more,
+  .joint,
+  .views {
+    border: 1px solid CanvasText;
+  }
+
+  :is(.tabs, .views) a[aria-current],
+  .switch button[aria-pressed="true"] {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+
+  .ghost {
+    border-color: ButtonText;
+  }
+
+  .shore {
+    fill: Canvas;
   }
 }

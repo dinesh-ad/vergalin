@@ -33,14 +33,14 @@ From the repository root, unless the command starts with `cd deploy` or `cd site
 | Preview the site without the host's headers | `cd site && corepack pnpm run preview`, then open http://localhost:4321 |
 | Check every built page's accessibility | build it, then `cd site && corepack pnpm run accessibility dist` (needs Chrome; `CHROME` names another) |
 | Check family mode's accessibility, on the made-up tree | `cd site && SITE_MODE=family TREE_DATA=../tests/fixtures/tree/family-mode.json corepack pnpm exec astro build --outDir .astro/family-dist && corepack pnpm run accessibility .astro/family-dist --tree ../tests/fixtures/tree/family-mode.json` |
-| Check the public site's menu and footer | build it, then `cd site && corepack pnpm run menu dist` (needs Chrome) |
+| Check a built site's menu and footer, and family mode's bar, tap heights and fixed schemes | build it, then `cd site && corepack pnpm run menu dist` or, for family mode, `corepack pnpm run menu .astro/family-dist` (needs Chrome) |
 | Run the accessibility checker's own tests | `uv run --locked pytest -q -m browser` (needs Chrome) |
 | Move playwright-core to a release that supports a newer Chrome | `cd site && corepack pnpm add -D --save-exact playwright-core@<version>`, the newest release at least 7 days old whose Chromium (its `browsers.json`) is at least Chrome's major version; pnpm refuses a newer one; then run the three rows above |
 | Check the live site against a build of what is deployed | `uv run --locked python -B scripts/check-live-site.py site/dist https://vergalin.com` (the deploy runs it after each deploy) |
 | Remake the README's pictures in `docs/images/` | `cd site && corepack pnpm run readme-images` (needs Chrome; `CHROME` names another) |
 | Check the Python lockfile's ages | `uv lock --check --refresh`; when it fails, `uv lock --refresh` mends the lockfile, and plain `uv lock` may not |
 | Check the site's lockfile ages | `cd site && corepack pnpm install --frozen-lockfile --lockfile-only` |
-| Remake the site's fonts | download the releases and the two single fonts that `scripts/make-fonts.py` names, then `uv run --locked python -B scripts/make-fonts.py <Lora zip> <Source Sans 3 VF zip> <Noto Serif Tamil zip> <Cinzel-Regular.ttf> <Arima-Medium.ttf> <Mukta zip> <Indigo zip>` |
+| Remake the site's fonts | download the releases and the single font that `scripts/make-fonts.py` names, then `uv run --locked python -B scripts/make-fonts.py <Noto Serif Tamil zip> <Arima-Medium.ttf> <Mukta zip> <Indigo zip>` |
 
 The hooks need `uv`, `gitleaks`, `lychee` and `exiftool` on PATH, libmagic for `reuse`, and Node 24 with corepack and
 the site's tools installed for `Biome (site)`, which runs at commit when a file under `site/` changes; the preview needs
@@ -85,22 +85,19 @@ done
 
 | Path | Holds |
 |---|---|
-| `site/` | The site: Astro pages, components and styles in `src/`, `_headers` and the family site's fonts in `public/`, built into `site/dist/` |
-| `site/src/river/` | The public site's look: its home page, frame, stylesheet and icons, the drawing's lines (`water.ts`), and in `public/` its fonts, the folder a public build copies as it is ([record](docs/decisions/2026-12-31-the-river-design.md)) |
+| `site/` | The site: Astro pages, components and styles in `src/`, `_headers` and the family site's own font in `public/`, built into `site/dist/` |
+| `site/src/river/` | The look of both sites: the home page, frame, stylesheet and icons, the drawing's lines (`water.ts`), and in `public/` its fonts, the folder each build copies as it is ([record](docs/decisions/2026-12-31-the-river-design.md)) |
 | `site/src/river/art/` | The maintainer's drawings: the name for light and dark grounds, its V for the icons (`v-small.svg` for 32 px and less), the peacock in four files, and the dam at dawn in the look's colours |
-| `site/src/components/`, `site/src/layouts/`, `site/src/lib/icons.ts` | The family site's home page, frame and icons; the public site takes the lines of sources and photo credits and the PNG and ICO writers from here |
-| `site/src/lib/look.ts` | The family look's classes for the two pages both sites build from one file, the privacy policy and the 404 |
-| `site/public/logo.svg`, `site/public/logo-on-dark.svg`, `site/src/assets/icon.svg` | The family site's logo, the maintainer's, traced from the family's own artwork: for light grounds, for dark grounds, and the browser tab; the favicon and the Apple touch icon are drawn from them at build time |
-| `site/src/lib/tree.ts` | Family mode's home preview of the tree, read from the tree file `TREE_DATA` names (see Family tree data) |
-| `site/src/assets/mettur-dam-at-dawn.webp`, `site/src/assets/mettur-dam-gates-open.webp` | Two pictures of the Mettur Dam supplied by the owner, 1935 px wide with no metadata: the family site's place banner, and the dam with its gates open, on both sites |
+| `site/src/components/`, `site/src/lib/icons.ts` | The lines of sources and photo credits, the couple sign, and the PNG and ICO writers |
+| `site/src/assets/mettur-dam-gates-open.webp` | A picture of the Mettur Dam with its gates open, supplied by the owner, 1935 px wide with no metadata |
 | `site/src/assets/highlight-*.webp` | The district highlights' small photos from Wikimedia Commons, 320 px square with no metadata; each one's author and licence are in `REUSE.toml` and credited on the page |
 | `site/scripts/readme-images.mjs`, `docs/images/` | Remakes the README's pictures from the built site; the pictures |
 | `site/scripts/serve-dist.mjs` | Serves a built folder as the host does, with its `/*` headers; the pictures and the two browser checks use it |
 | `site/scripts/chrome.mjs` | Where the browser checks find Chrome |
-| `site/scripts/menu.mjs` | The check of the public site's menu and footer, by finger and keyboard |
+| `site/scripts/menu.mjs` | The check of the menu and the footer, by finger and keyboard, and on the family site of the bar, the tap heights and the fixed schemes |
 | `site/scripts/accessibility.mjs`, `tests/test_accessibility.py` | The accessibility checks of every built page, and their tests (see Accessibility) |
 | `scripts/check-live-site.py`, `tests/test_check_live_site.py` | The check of the live site after every deploy, and its tests |
-| `tests/test_type_scale.py` | Every type step of both looks still doubles by 500% zoom |
+| `tests/test_type_scale.py` | Every size of letters in both stylesheets still doubles by 500% zoom |
 | `scripts/make-fonts.py`, `scripts/check-built-site.py` | Make the site's font subsets; check the built files |
 | the `.jsonc` file at the root | The host's settings: files only, no script, the 404 page |
 | `deploy/` | The tool that previews and uploads the site, pinned in `pnpm-lock.yaml`; the age and install-script rules in `pnpm-workspace.yaml` |
@@ -114,9 +111,8 @@ done
 | `tests/` | The tests of the checks, the gate and the copy |
 | `.gitleaks.toml` | The leak rules; its last link allowlist holds the hosts this site links to |
 | `REUSE.toml`, `LICENSES/` | Each file's copyright and licence |
-| `site/src/family/` | Family mode only: the sign-in pages, the colour scheme switch (`SchemeSwitch.astro`), and the tree, person and Everyone pages with their model (`model.ts`) and stylesheet |
-| `site/src/styles/global.css`, `tests/test_colour_contrast.py` | The family site's colours (light and dark, with `light-dark()`), fluid type and space scale, and glass; the test that scores every colour pair of both looks in both schemes |
-| `site/src/family/ui/` | bejamas/ui's Card, Badge, Avatar, Separator and Breadcrumb, copied by hand and restyled (`REUSE.toml`) |
+| `site/src/family/` | Family mode only: what its frame and home page add to the shared ones (`Page.astro`, `Home.astro`), the sign-in pages, the colour scheme switch (`SchemeSwitch.astro`), the tree, person and two Everyone pages with their model (`model.ts`), who is what to whom (`kinship.ts`) and the stylesheet ([record](docs/decisions/2026-12-31-the-river-design-of-the-family-site.md)); in `art/` the maintainer's two drawings for it, the peacock's feathers and the river |
+| `site/src/river/river.css`, `site/src/family/family.css`, `tests/test_colour_contrast.py` | The colours (light and dark, with `light-dark()`) and sizes of both sites, and what only the family site has; the test that scores every colour pair in both schemes |
 | `tests/fixtures/tree/`, `tests/fixtures/public-build.sha256` | The made-up trees the build tests use, who everyone is to each viewer (`viewers-kinship.txt`) and the creator's view before viewers (`creator-view.json`); the public build's manifest |
 | `docs/decisions/` | Why each decision was made |
 | `docs/invariants.md` | The rules family mode's tree must keep, each with its test |
@@ -160,9 +156,9 @@ The build reads two settings from the environment
   there. The public build reads no tree. A missing file fails the build.
 
 Family mode also adds five sign-in pages under `/auth/` (sign in, not on the list, sign-in did not finish, sign out,
-signed out), a "Family" label beside the wordmark, Sign out, last in the header and in the footer's list, and the
-colour scheme switch (Device, Light, Dark) beside Sign out: in the header from 640 px, in the footer on phones, and
-under the card on the sign-in pages. Signing out is a form sent by POST from `/auth/sign-out`; the switch is a form on
+signed out), a "Family" label beside the name, the way around (Tree, Everyone, You), Sign out, and the colour scheme switch
+(Device, Light, Dark): both in the header on a computer and in the menu on a phone, and the switch once on the sign-in
+pages. Signing out is a form sent by POST from `/auth/sign-out`; the switch is a form on
 every family page, sent by POST to `/prefs/theme` with the page's own address as `back`. The built-site check allows
 these forms only in a family build. The host that serves a family build runs the sign-in itself: it serves those pages
 without a session, accepts the sign-out and the switch only by POST from the site's own origin, keeps the chosen
@@ -170,15 +166,16 @@ scheme in a cookie and marks each page with it, and sends the headers that
 [docs/decisions/2026-11-29-family-sign-in-pages.md](docs/decisions/2026-11-29-family-sign-in-pages.md) lists, with
 `form-action 'self'` on every family page
 ([docs/decisions/2026-12-01-space-glass-and-two-schemes.md](docs/decisions/2026-12-01-space-glass-and-two-schemes.md)).
-The two sites have their own home page, frame and icons, chosen by the `@home`, `@page` and `@icons` aliases in
-`astro.config.mjs`, so the switch and the family's styles never reach a public page, nor the river a family page
-([docs/decisions/2026-12-31-the-river-design.md](docs/decisions/2026-12-31-the-river-design.md)). Their words stand
-once, in `content/home.ts`, `i18n.ts`, `privacy.astro` and `404.astro`.
+Both sites have one look, in `site/src/river/`. The `@home` and `@page` aliases in `astro.config.mjs` lead to its home page
+and frame in a public build, and in a family build to the ones in `site/src/family/`, which fill the slots of the shared
+ones. Nothing in `river/` may import from `family/`, so the switch and the family's styles never reach a public page
+([docs/decisions/2026-12-31-the-river-design-of-the-family-site.md](docs/decisions/2026-12-31-the-river-design-of-the-family-site.md)).
+Their words stand once, in `content/home.ts`, `i18n.ts`, `privacy.astro` and `404.astro`.
 
 Family mode's tree has its own pages and components in `site/src/family/`
 ([docs/decisions/2026-11-30-family-mode-tree-and-person-pages.md](docs/decisions/2026-11-30-family-mode-tree-and-person-pages.md)):
-the tree page (through the `@tree-page` alias in `astro.config.mjs`), `/family-tree/all` with every branch open,
-`/people/<id>` per person, and `/people` for everyone. Its data needs, beyond the public format:
+the tree page, `/family-tree/all` with every branch open, `/people/<id>` per person, and everyone by name (`/people`) and by
+family (`/families`); `astro.config.mjs` adds them in family mode. Its data needs, beyond the public format:
 
 - an `id` on everyone, the living too: stable and never reused, since addresses use it. One person in two families,
   a child in one and a partner with `from` in another, carries one id in both;
@@ -207,8 +204,10 @@ another:
 Anything in family mode that depends on who is looking uses them (`You.astro`, `ToViewer.astro`, `OwnWords.astro`,
 `ViewerWelcome.astro`); no mark goes on a sign-in page. A change to the words changes `viewers-kinship.txt` by hand, from the drawn tree.
 
-Family mode's stylesheet, `site/src/family/family.css`, names each folder it scans and keeps the site's layers; a new
-folder under `site/src/family/` needs its own `@source` line. The rules and their tests: [docs/invariants.md](docs/invariants.md).
+Family mode's stylesheet, `site/src/family/family.css`, is plain CSS and comes after `river.css`; its exceptions stand in one
+block at the end, since the linter refuses a rule that a later, weaker one follows. A drawing is loaded as a file with
+`?no-inline`: the policy refuses the `data:` address that the build makes of a small one. Whatever follows the scheme uses
+`light-dark()` or `data-scheme` too, never `prefers-color-scheme` alone, since the switch may fix the other one. The rules and their tests: [docs/invariants.md](docs/invariants.md).
 
 `tests/test_family_tree.py` keeps the made-up trees to years only. The build tests, which the
 default pytest run leaves out and CI's Site job runs, are `uv run --locked pytest -q -m build`:
@@ -273,22 +272,15 @@ average 57% of WCAG issues" (its README).
   `tests/test_vendored.py`.
 - Never run pnpm other than as `corepack pnpm` in `deploy/` or `site/`, and never `npx`.
 - Never change how the site looks without remaking `docs/images/` in the same pull request (the command above).
-- Never redraw or edit the logo files: a new logo comes from the maintainer as new files.
-- Never write a colour outside the tokens in `site/src/styles/global.css` (the family site) and
-  `site/src/river/river.css` (the public site), and write each once with `light-dark()`; a new pair goes into
-  `tests/test_colour_contrast.py`. Sizes of letters come from the fluid scale in the same file: `--step-*` and
-  `--space-*` in the first ([space and schemes record](docs/decisions/2026-12-01-space-glass-and-two-schemes.md)),
-  `--type-*` in the second.
+- Never redraw or edit the drawings of the name, the peacock, the feathers and the river: a new one comes from the maintainer as new
+  files.
+- Never write a colour outside the tokens in `site/src/river/river.css` (both sites) and `site/src/family/family.css` (the
+  family site), and write each once with `light-dark()`; a new pair goes into `tests/test_colour_contrast.py`. Sizes of
+  letters come from the fluid scale, `--type-*`, in the same files.
 - In `site/src/river/`, size every part of the drawing in `--u` and no words, so the banks, the river and the roots meet
   at every width. Look at 320, 390, 768, 1024, 1440, 1920 and 2560 px, in light and dark, after a change.
-- Never remove `@source not "../river"` from `global.css`: a word there could change the family site's stylesheet.
 - The one place name beyond Salem district and the Mettur Dam stands in one line of `content/home.ts` and nowhere else,
   documents, tests and commit messages included ([docs/invariants.md](docs/invariants.md)).
-- Glass belongs to the family site only. Never add it (the class `glass` or any `backdrop-filter`) beyond the header, the
-  hero's logo card and its place tag, or put more than a short label on it, or put glass on glass: the glass rules are in
-  [docs/decisions/2026-11-29-the-rich-hero-and-glass.md](docs/decisions/2026-11-29-the-rich-hero-and-glass.md), refined
-  in [docs/decisions/2026-12-01-space-glass-and-two-schemes.md](docs/decisions/2026-12-01-space-glass-and-two-schemes.md)
-  (the header's extended backdrop sits on its own `::before`).
 - Never give a component in `site/` a `client:` directive, and never add a UI framework integration: the build then
   writes JavaScript, and the policy allows none.
 - Never write a role word (husband, wife, son, daughter, keeper, or the Tamil words) on any page, in either mode or

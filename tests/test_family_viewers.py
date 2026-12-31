@@ -275,16 +275,25 @@ def test_no_viewpoint_holds_a_role_word_or_in_law(sites: dict[str, Path]) -> Non
 # The creator's version, for someone not linked
 
 
-def test_the_creators_lines_and_links_are_mains_byte_for_byte(sites: dict[str, Path]) -> None:
-    """creator-view.json holds every such line and link of main's build before viewers. Not whole
-    pages: the years say "turns N this year", which changes each January."""
+def said(html: str) -> str:
+    """A line's words, or a link's words and its address."""
+    href = re.search(r'\shref="([^"]+)"', html)
+    return f"{text(html)} -> {href.group(1)}" if href else text(html)
+
+
+def test_the_creators_lines_and_links_say_and_lead_where_they_always_did(
+    sites: dict[str, Path],
+) -> None:
+    """creator-view.json holds the words and address of every such line and link, as they were
+    before viewers. Not whole pages: the years say "turns N this year", which changes each
+    January."""
     want = json.loads(CREATOR_VIEW.read_text(encoding="utf-8"))
     for name, out in sites.items():
         got: dict[str, list[str]] = {}
         for page, html in pages(out).items():
             found = [html[s:e] for who, s, e in marked(html) if who == ""]
             if found:
-                got[page] = [re.sub(r' data-for-viewer(?:="")?', "", f, count=1) for f in found]
+                got[page] = [said(f) for f in found]
         assert got == want[name], name
 
 
@@ -352,81 +361,155 @@ def chip_cards(html: str) -> list[str]:
 
 @pytest.mark.parametrize("viewer", [CREATOR, "a13", "a10", "a08", "c05"])
 def test_the_viewer_is_marked_you_on_their_own_cards_only(family: Path, viewer: str) -> None:
-    for name in ("family-tree.html", "family-tree/all.html", "people.html"):
+    marks = {
+        "family-tree.html": "data-person",
+        "family-tree/all.html": "data-person",
+        "people.html": "data-entry",
+        "families.html": "data-(?:member|joined)",
+    }
+    for name, attribute in marks.items():
         html = serve((family / name).read_text(encoding="utf-8"), viewer)
-        if name == "people.html":
-            # By family, and A to Z for someone named.
-            assert len(chip_cards(html)) == (1 if viewer == "a08" else 2), name
-            continue
-        cards = re.findall(rf'data-person="{viewer}"', html)
+        cards = re.findall(rf'{attribute}="{viewer}"', html)
         assert len(chip_cards(html)) == len(cards), name
         assert set(chip_cards(html)) <= {"You"}, name
     own = (family / "people" / f"{viewer}.html").read_text(encoding="utf-8")
-    assert "You" in chip_cards(serve(own, viewer))
+    assert relation(serve(own, viewer)) == "This is you"
     assert chip_cards(serve(own, "")) == []
 
 
 @pytest.mark.parametrize("viewer", [CREATOR, "a13", "a10", "a08", "c05"])
 def test_the_ways_on_lead_to_the_viewer(family: Path, viewer: str) -> None:
-    link = rf'<a href="/people/{viewer}"[^>]*>%s you</a>'
     for name in ("family-tree.html", "family-tree/all.html"):
         html = serve((family / name).read_text(encoding="utf-8"), viewer)
-        assert len(re.findall(link % "Start from", html)) == 1, name
+        found = re.findall(
+            r'<a href="/family-tree/all#([^"]+)"[^>]*>Find me in the tree</a>', html
+        )
+        assert len(found) == 1, name
+        everything = (family / "family-tree" / "all.html").read_text(encoding="utf-8")
+        assert re.search(rf'id="{found[0]}" data-person="{viewer}"', everything), name
         assert "Start from Example" not in html, name
-    html = serve((family / "people.html").read_text(encoding="utf-8"), viewer)
-    assert len(re.findall(link % "Back to", html)) == 1
-    assert "Back to Example Linden" not in html
+    link = rf'<a href="/people/{viewer}"[^>]*>Back to you</a>'
+    for name in ("people.html", "families.html"):
+        html = serve((family / name).read_text(encoding="utf-8"), viewer)
+        assert len(re.findall(link, html)) == 1, name
+        assert "Back to Example Linden" not in html, name
     for page in (family / "people").glob("*.html"):
         html = serve(page.read_text(encoding="utf-8"), viewer)
-        assert len(re.findall(link % "Back to", html)) == (page.stem != viewer), page.stem
+        assert len(re.findall(link, html)) == (page.stem != viewer), page.stem
         assert "Back to Example" not in html, page.stem
+
+
+def test_the_way_around_has_the_viewers_own_page_for_viewers_only(family: Path) -> None:
+    """One bar in the page; "You" is marked as the current page on one's own page alone."""
+    for name, html in pages(family).items():
+        bars = re.findall(r'<nav class="tabs".*?</nav>', serve(html, "a13"), flags=re.S)
+        assert len(bars) == (not name.startswith("auth/")), name
+        if not bars or "privacy" in name or name == "404.html":
+            continue
+        you = re.findall(r'<a href="/people/a13"[^>]*>', bars[0])
+        assert len(you) == 1, name
+        assert ('aria-current="page"' in you[0]) == (name == "people/a13.html"), name
+        assert (
+            "/people/" not in re.findall(r'<nav class="tabs".*?</nav>', serve(html, ""), re.S)[0]
+        )
 
 
 @pytest.mark.parametrize(
     ("viewer", "line"),
     [
-        (CREATOR, "Welcome. You are in Example Oak's family, generation 3."),
-        ("a13", "Welcome. You are in Example Oak's family, generation 3."),
-        ("a10", "Welcome. You joined Example Oak's family, generation 3."),
-        ("b03", "Welcome. You are in Example Maple's family, generation 2."),  # joined Oak's too
-        ("c04", "Welcome. You are in Example Rowan's family, generation 2."),  # joined Maple's too
+        (CREATOR, "You are in Example Oak's family, third generation."),
+        ("a13", "You are in Example Oak's family, third generation."),
+        ("a10", "You joined Example Oak's family, third generation."),
+        ("b03", "You are in Example Maple's family, second generation."),  # joined Oak's too
+        ("c04", "You are in Example Rowan's family, second generation."),  # joined Maple's too
     ],
 )
 def test_the_tree_and_home_pages_welcome_the_viewer(family: Path, viewer: str, line: str) -> None:
+    own = (family / "people" / f"{viewer}.html").read_text(encoding="utf-8")
+    name_ = re.search(r"<h1[^>]*>([^<]*)", own)
+    assert name_ is not None
     for name in ("family-tree.html", "family-tree/all.html", "index.html"):
         html = (family / name).read_text(encoding="utf-8")
         served = serve(html, viewer)
         welcome = re.search(r'<p [^>]*data-slot="welcome"[^>]*>(.*?)</p>', served, re.S)
         assert welcome, name
-        assert text(welcome.group(1)).startswith(line), name
-        assert f'href="/people/{viewer}"' in welcome.group(1), name
-        assert "min-h-11" in welcome.group(1), name  # 44 px on phones
+        assert text(welcome.group(1)) == f"Welcome, {text(name_.group(1))}. {line}", name
         assert 'data-slot="welcome"' not in serve(html, ""), name
         if name == "index.html":
-            # In the hero, whose sky starts under the header and would cover a line above it.
+            # In the hero, over its heading.
             assert served.index('class="hero"') < served.index('data-slot="welcome"'), name
             assert served.index('data-slot="welcome"') < served.index('id="hero"'), name
+
+
+# How they are related, step by step
+
+
+def steps(html: str) -> list[tuple[str, str]] | None:
+    """The path on a served page: each step's name and words. None without one."""
+    found = re.search(r'<section class="path".*?</section>', html, flags=re.S)
+    if found is None:
+        return None
+    first, *rest = re.findall(r"<li>(.*?)</li>", found.group(0), flags=re.S)
+    assert first == "You"
+    out = [re.fullmatch(r"<b>(.*?)</b>, (.*)", step, flags=re.S) for step in rest]
+    return [(text(m.group(1)), text(m.group(2))) for m in out if m]
+
+
+def test_the_path_agrees_with_the_line_above_it(family: Path) -> None:
+    """Every step is checked against the hand-written table: who the next person is to the one
+    before them. The path crosses as many partner links as the line says, ends at the page's
+    person, and stands from two steps on, never where the line names no steps."""
+    html = {p.stem: p.read_text(encoding="utf-8") for p in (family / "people").glob("*.html")}
+    title = {i: text(re.findall(r"<h1[^>]*>([^<]*)", page)[0]) for i, page in html.items()}
+    assert len(set(title.values())) == len(title)
+    ids = {name: i for i, name in title.items()}
+    want = table()
+    checked = 0
+    for viewer in want:
+        for person, page in html.items():
+            served = serve(page, viewer)
+            line, path = relation(served), steps(served)
+            assert line is not None
+            one_step = r"Your (?:partner|father|mother|parent|brother|sister|sibling|child)"
+            if (
+                line.startswith("Family by ")
+                or line == "This is you"
+                or re.fullmatch(one_step, line)
+            ):
+                assert path is None, (viewer, person, line)
+                continue
+            assert path is not None, (viewer, person, line)
+            assert len(path) >= 2, (viewer, person)
+            assert path[-1][0] == title[person], (viewer, person)
+            words = [w.split(" ", 1)[1] for _, w in path]
+            assert words.count("partner") == line.count("partner"), (viewer, person, line, path)
+            at = viewer
+            for (name, _), word in zip(path, words, strict=True):
+                if at in want:  # the deceased are no viewers, so the table does not say it
+                    assert want[at][ids[name]] == word, (viewer, person, at, name, word)
+                    checked += 1
+                at = ids[name]
+    assert checked > 1000
 
 
 # The viewer's own page speaks to them
 
 
 def headings(html: str) -> str:
-    """The section headings and the terms of "In numbers", in order."""
+    """The section headings and the words of the numbers, in order, without the path's heading."""
+    html = re.sub(r'<section class="path".*?</section>', "", html, flags=re.S)
     return " | ".join(text(h) for h in re.findall(r"<(?:h2|dt)\b.*?</(?:h2|dt)>", html, re.S))
 
 
 def test_the_viewers_own_page_speaks_to_them_and_others_pages_do_not(family: Path) -> None:
     html = (family / "people" / "a13.html").read_text(encoding="utf-8")
     theirs = (
-        "Parents | With their partner | Their children \N{MIDDLE DOT} 2 known"
-        " | Brothers and sisters \N{MIDDLE DOT} 1 known | In numbers"
-        " | Known children | Grandchildren | Known brothers and sisters"
+        "known children | grandchild | known brother or sister"
+        " | Parents | Partner | Brothers and sisters 1 known | Their children 2 known"
     )
     yours = (
-        "Parents | With your partner | Your children \N{MIDDLE DOT} 2 known"
-        " | Your brothers and sisters \N{MIDDLE DOT} 1 known | In numbers"
-        " | Your known children | Your grandchildren | Your known brothers and sisters"
+        "known children | grandchild | known brother or sister"
+        " | Parents | Partner | Your brothers and sisters 1 known | Your children 2 known"
     )
     assert headings(serve(html, "a13")) == yours
     for viewer in ("", CREATOR, "a14"):
@@ -441,6 +524,7 @@ def test_the_viewers_own_page_speaks_to_them_and_others_pages_do_not(family: Pat
 CAPS = {
     "people/": 600,
     "people.html": 1200,
+    "families.html": 600,
     "family-tree": 1200,
     "index.html": 400,
 }
@@ -466,9 +550,3 @@ def test_every_class_on_a_marked_element_is_in_its_pages_stylesheets(family: Pat
         for _, start, end in marked(html):
             for value in re.findall(r'class="([^"]*)"', html[start:end]):
                 assert set(unescape(value).split()) <= defined, (name, value)
-
-
-def test_the_home_page_still_loads_only_the_sites_own_stylesheet(family: Path) -> None:
-    for name in ("index.html",):
-        html = (family / name).read_text(encoding="utf-8")
-        assert len(re.findall(r'<link rel="stylesheet"', html)) == 1, name

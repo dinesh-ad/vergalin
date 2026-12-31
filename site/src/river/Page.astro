@@ -1,7 +1,7 @@
 ---
-// Every page of the public site ("@page" in astro.config.mjs): the head, a skip link to main (the first thing a keyboard
-// reaches), the header with the name and the menu, and the footer with every page
-// (docs/decisions/2026-12-31-the-river-design.md). No script: on screens narrower than 64em the menu is a popover, which
+// The frame of every page of both sites: the head, a skip link to main (the first thing a keyboard reaches), the header
+// with the name and the menu, and the footer with every page (docs/decisions/2026-12-31-the-river-design.md). What stands
+// in its slots is the public site's; the family site's frame, src/family/Page.astro, fills them with its own. No script: on screens narrower than 64em the menu is a popover, which
 // the button opens and closes, Escape closes, and a tap on a link leaves open at the top of the page, behind the visitor.
 // A browser without popovers shows its links as a plain list under the name (river.css).
 import "./river.css";
@@ -14,16 +14,17 @@ interface Props {
   page: Page | null; // null: the 404 page, which has no address of its own
   title: string;
   description: string;
+  tree?: string; // where "Family tree" leads: the public site's lines about it, unless a page says otherwise
 }
 
-const { lang, page, title, description } = Astro.props;
+const { lang, page, title, description, tree = url(lang, "/", "family") } = Astro.props;
 const s = layout[lang];
 const words = home[lang];
 const site = "https://vergalin.com";
 const sections = [
   { href: url(lang, "/", "name"), text: s.name },
   { href: url(lang, "/", "place"), text: s.place },
-  { href: url(lang, "/", "family"), text: s.tree },
+  { href: tree, text: s.tree },
 ];
 ---
 
@@ -35,7 +36,7 @@ const sections = [
     <meta name="color-scheme" content="light dark" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    {page === null && <meta name="robots" content="noindex" />}
+    <slot name="robots">{page === null && <meta name="robots" content="noindex" />}</slot>
     {page !== null && <link rel="canonical" href={site + url(lang, page)} />}
     {page !== null && <link rel="alternate" hreflang="en" href={site + url("en", page)} />}
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
@@ -45,11 +46,11 @@ const sections = [
   <body>
     <a href="#main" class="skip-link">{s.skip}</a>
     <header class="top">
-      <a href={url(lang, "/")} class="top-name" aria-current={page === "/" ? "page" : undefined}><Wordmark /></a>
-      <span class="top-tamil" lang="ta">{words.nameText.name}</span>
+      <a href={url(lang, "/")} class="top-name" aria-current={page === "/" ? "page" : undefined}><slot name="wordmark"><Wordmark /></slot></a>
+      <slot name="beside"><span class="top-tamil" lang="ta">{words.nameText.name}</span>
       <nav class="top-nav" aria-label={s.nav}>
         {sections.map(({ href, text }) => <a href={href}>{text}</a>)}
-      </nav>
+      </nav></slot>
       <button type="button" class="menu-button" popovertarget="menu" aria-label={s.menu}>
         <svg width="26" height="18" viewBox="0 0 26 18" aria-hidden="true" focusable="false">
           <path class="menu-bars" d="M1 2H25M1 9H25M1 16H25" />
@@ -57,12 +58,12 @@ const sections = [
         </svg>
       </button>
       <nav id="menu" class="menu" popover aria-label={s.menu}>
-        <ul>
+        <slot name="menu"><ul>
           {sections.map(({ href, text }) => <li><a href={href} class="menu-link">{text}</a></li>)}
         </ul>
         <a href={words.familySite} class="button">{words.signIn}</a>
         <span class="menu-tamil" lang="ta" aria-hidden="true">{words.nameText.name}</span>
-        <a href={url(lang, "/privacy")} class="menu-link menu-privacy">{s.privacyPolicy}</a>
+        <a href={url(lang, "/privacy")} class="menu-link menu-privacy">{s.privacyPolicy}</a></slot>
       </nav>
     </header>
 
@@ -72,7 +73,7 @@ const sections = [
 
     <footer class="bottom">
       <div class="bottom-first">
-        <Wordmark />
+        <slot name="wordmark"><Wordmark /></slot>
         <p>{s.gather}</p>
       </div>
       <div class="bottom-last">

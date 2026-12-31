@@ -1,81 +1,68 @@
 ---
-// A member, and their branch when they have children off the line: a native <details> (shadcn's Collapsible look,
-// with no script). The summary is a calm pill: a caret that turns when open, "<Name>'s family" and the counts. Hover
-// tints it; a click, tap, Enter or Space opens it; /family-tree/all opens every one. Branches nest MAX_DEPTH deep;
-// deeper, a link leads to that person's page, which shows their family in full.
-import { childCount, count, descendants, label, person, type Member } from "./model";
-import CoupleCard from "./CoupleCard.astro";
-import Badge from "./ui/badge/Badge.astro";
+// A member, and their branch when they have children off the line: a native <details>, with no script. A click, tap, Enter
+// or Space opens it; /family-tree/all opens every one. The heading inside says whose children they are. A partner's own
+// family opens the same way, under "Where <partner> comes from". Branches nest MAX_DEPTH deep; deeper, a link leads to
+// that person's page, which shows their family in full.
+import { childCount, childrenOf, count, descendants, familyHref, label, onLine, person, type Member } from "./model";
+import Chevron from "./Chevron.astro";
+import Couple from "./Couple.astro";
 
 interface Props {
   member: Member;
   open: boolean;
+  depth?: number;
 }
 
-const { member, open } = Astro.props;
-const kids = member.branch?.length ?? 0;
-const all = descendants(member.id);
-const name = label(person(member.id));
-// w-fit, not w-max: a max-content pill is also its own narrowest width, so a deep branch could not shrink to a phone.
-// 44px tall on phones, 32px on wider screens (WCAG 2.2 SC 2.5.8 asks at least 24).
-const pill =
-  "inline-flex min-h-11 w-fit max-w-full items-center sm:min-h-8 gap-2 rounded-full border border-tree-edge bg-card/80 py-1.5 ps-3 pe-2 text-(length:--step--1) text-lead shadow-(--shadow-paper) transition-colors hover:border-tree-gold hover:bg-tag-soft";
+const { member, open, depth = 0 } = Astro.props;
+const { id, partner, branch, family, familyLink, more } = member;
+const all = descendants(id);
+const name = label(person(id));
+const from = partner ? label(person(partner)) : "";
+// Under the family's h2 and the generation's h3, one deeper for each branch.
+const Heading = `h${Math.min(4 + depth, 6)}` as "h4" | "h5" | "h6";
+const line = onLine(id);
 ---
 
-<div id={`person-${member.id}`} class="scroll-mt-40">
-  <CoupleCard id={member.id} partner={member.partner} />
+<li class={depth === 0 ? `child stream${line ? " main" : ""}` : "child"}>
+  <Couple id={id} partner={partner} />
   {
-    member.branch && (
-      <details data-branch={member.id} class="group/branch mt-(--space-2xs) ms-1 sm:ms-3" open={open}>
-        <summary data-slot="branch-summary" class={`${pill} cursor-pointer list-none [&::-webkit-details-marker]:hidden`}>
-          <svg aria-hidden="true" viewBox="0 0 16 16" class="size-3.5 text-tree-tag transition-transform group-open/branch:rotate-90 motion-reduce:transition-none">
-            <path d="M6 3.5 10.5 8 6 12.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
-          </svg>
-          <span class="font-semibold">{name}'s family</span>
-          <Badge>{childCount(kids, member.complete)}</Badge>
-          {all > kids && <Badge variant="outline">{all} in all</Badge>}
+    family && (
+      <details data-family-branch={family.id} id={`family-${family.id}`} open={open}>
+        <summary data-slot="branch-summary" class="more">
+          <Chevron />
+          <span><b>{family.title}</b>, {count(family.size, "person", "people")}</span>
         </summary>
-        <ol class="mt-(--space-xs) mb-1 ms-[9px] grid grid-cols-1 gap-(--space-xs-s) border-s-2 border-branch-rule ps-2 sm:ps-3">
-          {member.branch.map((child) => (
-            <li><Astro.self member={child} open={open} /></li>
-          ))}
-        </ol>
-      </details>
-    )
-  }
-  {
-    member.family && (
-      <details data-family-branch={member.family.id} id={`family-${member.family.id}`} class="group/branch mt-(--space-2xs) ms-1 scroll-mt-40 sm:ms-3" open={open}>
-        <summary data-slot="branch-summary" class={`${pill} cursor-pointer list-none [&::-webkit-details-marker]:hidden`}>
-          <svg aria-hidden="true" viewBox="0 0 16 16" class="size-3.5 text-tree-tag transition-transform group-open/branch:rotate-90 motion-reduce:transition-none">
-            <path d="M6 3.5 10.5 8 6 12.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
-          </svg>
-          <span class="font-semibold">{member.family.title}</span>
-          <Badge>{count(member.family.size, "person", "people")}</Badge>
-        </summary>
-        <div class="mt-(--space-xs) mb-1 ms-[9px] grid grid-cols-1 gap-(--space-xs-s) border-s-2 border-branch-rule ps-2 sm:ps-3">
-          <div id={`person-${member.family.root.id}`} class="scroll-mt-40">
-            <CoupleCard id={member.family.root.id} partner={member.family.root.partner} />
-          </div>
-          {member.family.children.length > 0 && (
-            <ol class="grid grid-cols-1 gap-(--space-xs-s)">
-              {member.family.children.map((child) => (
-                <li><Astro.self member={child} open={open} /></li>
-              ))}
-            </ol>
+        <div class="inside">
+          <Heading>Where {from} comes from</Heading>
+          <Couple id={family.root.id} partner={family.root.partner} />
+          {family.children.length > 0 && (
+            <>
+              <Heading>{childrenOf(family.children.map((c) => c.id))}</Heading>
+              <ol role="list">{family.children.map((child) => <Astro.self member={child} open={open} depth={depth + 1} />)}</ol>
+            </>
           )}
         </div>
       </details>
     )
   }
   {
-    member.familyLink && (
-      <a href={`/family-tree/all#family-${member.familyLink.id}`} class={`${pill} mt-(--space-2xs) ms-1 font-semibold no-underline sm:ms-3`}>See {member.familyLink.title}<svg aria-hidden="true" viewBox="0 0 16 16" class="size-3.5"><path d="M6 3.5 10.5 8 6 12.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg></a>
+    familyLink && (
+      <a href={familyHref(familyLink.id)} class="more"><Chevron />See {familyLink.title}</a>
     )
   }
   {
-    member.more && (
-      <a href={`/people/${member.id}`} class={`${pill} mt-(--space-2xs) ms-1 font-semibold no-underline sm:ms-3`}>See {name}'s family<svg aria-hidden="true" viewBox="0 0 16 16" class="size-3.5"><path d="M6 3.5 10.5 8 6 12.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg></a>
+    branch && (
+      <details data-branch={id} open={open}>
+        <summary data-slot="branch-summary" class="more">
+          <Chevron />
+          <span><b>{name}'s family</b>, <span data-count>{childCount(branch.length, member.complete)}</span>{all > branch.length && `, ${all} in all`}</span>
+        </summary>
+        <div class="inside">
+          <Heading>{childrenOf(branch.map((c) => c.id))}</Heading>
+          <ol role="list">{branch.map((child) => <Astro.self member={child} open={open} depth={depth + 1} />)}</ol>
+        </div>
+      </details>
     )
   }
-</div>
+  {more && <a href={`/people/${id}`} class="more"><Chevron />See {name}'s family</a>}
+</li>

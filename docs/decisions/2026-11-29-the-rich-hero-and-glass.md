@@ -1,8 +1,9 @@
 # The rich hero, the gold tree logo and the glass rules
 
 Date: 2026-11-29
-Status: accepted; on the public site superseded by
-[The river design of the public site](2026-12-31-the-river-design.md), so it holds for the family site only
+Status: superseded by
+[The river design of the public site](2026-12-31-the-river-design.md) and, on the family site, by
+[The river design of the family site](2026-12-31-the-river-design-of-the-family-site.md): no page shows it any more
 Supersedes: the glass, light and logo lines, and the hero, header and place tag contrast rows, of
 [The site's design](2026-11-28-the-site-design.md)
 

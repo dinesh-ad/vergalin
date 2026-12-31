@@ -8,7 +8,6 @@
     "includes": ["**", "!**/*.astro", "!**/*.svg", "!public/fonts", "!pnpm-lock.yaml"]
   },
   "formatter": { "indentStyle": "space", "lineWidth": 100 },
-  "css": { "parser": { "tailwindDirectives": true } },
   "assist": { "actions": { "source": { "organizeImports": "on" } } },
   "linter": {
     "rules": {

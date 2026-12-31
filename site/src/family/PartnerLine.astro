@@ -1,0 +1,24 @@
+---
+// A partner in one line under the person they joined: "with Holly, 1938 to 2010". The sign says the couple; their own
+// page says the rest.
+import MarriageSign from "../components/MarriageSign.astro";
+import { fromHref, genderOf, genderWords, inLine, label, person } from "./model";
+import TamilName from "./TamilName.astro";
+import You from "./You.astro";
+
+interface Props {
+  id: string;
+  anchor?: string | undefined;
+  ended: boolean;
+  context?: "tree" | "person";
+}
+
+const { id, anchor, ended, context = "tree" } = Astro.props;
+const p = person(id);
+---
+
+<li class="with" id={anchor} data-person={id} data-gender={genderOf(p)} data-place="joined">
+  <MarriageSign ended={ended} />
+  <div>{p.former ? "former partner" : "with"} <a href={`/people/${id}`}>{label(p)}<TamilName ta={p.ta} /></a><span class="unseen">, {genderWords[genderOf(p)]}</span>, {inLine(p.years)}{p.from && <>{", "}<a href={fromHref(p.from.id, context)} data-from>from {p.from.title}</a></>}</div>
+  <You id={id} />
+</li>
