@@ -4,8 +4,9 @@ version = "0.0.0"
 description = "The checks of the vergalin.com site; nothing here is installed or shipped."
 license = "LicenseRef-AllRightsReserved"
 license-files = ["LICENSE"]
-# The feature release of .python-version; tests/test_python_version.py keeps them in step.
-requires-python = ">=3.14,<3.15"
+# The feature release of .python-version, from the oldest patch that is accepted; tests/test_python_version.py keeps
+# them in step.
+requires-python = ">=3.14.10,<3.15"
 dependencies = []
 
 [dependency-groups]
@@ -23,8 +24,6 @@ dev = [
 
 [tool.ruff]
 line-length = 99  # PEP 8's maximum for a team that agrees on it
-# Byte for byte copies of another repository's files (tests/test_vendored.py), kept in its style.
-extend-exclude = [".github/scripts"]
 # target-version is read from [project] requires-python
 
 [tool.ruff.lint]
@@ -94,7 +93,7 @@ not-ours = [
 
 [tool.mypy]
 python_version = "3.14"  # the feature release of .python-version
-files = ["scripts", "tests"]  # .github/scripts is a byte for byte copy, checked where it is maintained
+files = ["scripts", "tests"]
 strict = true
 warn_unreachable = true
 untyped_calls_exclude = ["fontTools"]  # see the fontTools override below

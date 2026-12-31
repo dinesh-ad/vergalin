@@ -2,9 +2,10 @@
 
 ``.python-version`` is the declaration: the exact patch that uv installs, locally and in CI, and
 the only Python anything here runs on. mypy checks against its feature release, and
-``requires-python`` is the range of that feature release, not an exact patch: Dependabot's uv job
-installs the newest patch of the feature release it reads and then locks, so an exact ``==`` would
-refuse the next patch. uv writes the range into ``uv.lock`` as ``==X.Y.*``.
+``requires-python`` is a range within that feature release, from the oldest patch that is accepted,
+not an exact patch: Dependabot's uv job installs the newest patch of the feature release it reads
+and then locks, so an exact ``==`` would refuse the next patch. uv writes the same range into
+``uv.lock``.
 """
 
 import re
@@ -30,17 +31,16 @@ def test_the_declaration_is_an_exact_version() -> None:
     assert re.fullmatch(r"\d+\.\d+\.\d+", VERSION), VERSION
 
 
-def test_requires_python_is_the_range_of_the_declared_feature_release() -> None:
+def test_requires_python_is_a_range_of_the_feature_release_that_holds_the_declared_patch() -> None:
     major, minor = _feature_release()
     requires = _requires_python(ROOT / "pyproject.toml")
-    assert requires == f">={major}.{minor},<{major}.{minor + 1}", (requires, VERSION)
+    found = re.fullmatch(rf">={major}\.{minor}\.(\d+),<{major}\.{minor + 1}", requires)
+    assert found is not None, (requires, VERSION)
+    assert int(found.group(1)) <= int(VERSION.split(".")[2]), (requires, VERSION)
 
 
-def test_uv_lock_records_the_same_feature_release() -> None:
-    major, minor = _feature_release()
-    spellings = {f">={major}.{minor},<{major}.{minor + 1}", f"=={major}.{minor}.*"}
-    requires = _requires_python(ROOT / "uv.lock")
-    assert requires in spellings, (requires, VERSION)
+def test_uv_lock_records_the_same_range() -> None:
+    assert _requires_python(ROOT / "uv.lock") == _requires_python(ROOT / "pyproject.toml")
 
 
 def test_mypy_checks_against_the_same_feature_release() -> None:

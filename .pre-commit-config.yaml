@@ -68,13 +68,6 @@ repos:
         entry: sh scripts/check-suppressions.sh
         pass_filenames: false
         always_run: true
-      # The commit policy checker's own tests, as its source repository runs them (standard library unittest).
-      - id: commit-policy-tests
-        name: The commit policy checker's tests
-        language: unsupported
-        entry: uv run --locked python -B -m unittest discover --start-directory .github/scripts --pattern test_*.py
-        files: ^(\.github/scripts/|\.gitleaks\.toml$)
-        pass_filenames: false
       # The seven security headers on every response, and a policy with no inline sources (tests/test_check_headers.py).
       - id: headers
         name: site/public/_headers sets the seven security headers on every path
@@ -168,7 +161,7 @@ repos:
       - id: uv-lock
         name: uv.lock matches pyproject.toml and holds only versions 7 days old
         language: unsupported
-        entry: uv lock --check
+        entry: uv lock --check --refresh
         files: ^(pyproject\.toml|uv\.lock)$
         pass_filenames: false
         stages: [pre-commit]

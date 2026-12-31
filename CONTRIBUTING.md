@@ -23,7 +23,6 @@ From the repository root, unless the command starts with `cd deploy` or `cd site
 | Check the staged files for family names | `uv run --locked python -B scripts/check-family-names.py files` |
 | Strip a photo before adding it | `exiftool -all= -tagsFromFile @ -Orientation -overwrite_original <photo>` |
 | Check images for metadata | `uv run --locked python -B scripts/check-photo-metadata.py <image>...` |
-| Check your commits | `BASE_SHA=$(git merge-base origin/main HEAD) HEAD_SHA=HEAD ALLOWED_COMMIT_IDENTITIES=<your noreply address> uv run --locked python -B .github/scripts/commit_policy.py` |
 | Install the preview tool | `cd deploy && corepack pnpm install --frozen-lockfile` |
 | Preview the built site with the host's routing, 404 page and headers | build it, then `cd deploy && corepack pnpm run preview`, and open http://localhost:8787 |
 | Check the preview tool's ages | `cd deploy && corepack pnpm install --frozen-lockfile --lockfile-only` |
@@ -38,6 +37,7 @@ From the repository root, unless the command starts with `cd deploy` or `cd site
 | Move playwright-core to a release that supports a newer Chrome | `cd site && corepack pnpm add -D --save-exact playwright-core@<version>`, the newest release at least 7 days old whose Chromium (its `browsers.json`) is at least Chrome's major version; pnpm refuses a newer one; then run the three rows above |
 | Check the live site against a build of what is deployed | `uv run --locked python -B scripts/check-live-site.py site/dist https://vergalin.com` (the deploy runs it after each deploy) |
 | Remake the README's pictures in `docs/images/` | `cd site && corepack pnpm run readme-images` (needs Chrome; `CHROME` names another) |
+| Check the Python lockfile's ages | `uv lock --check --refresh`; when it fails, `uv lock --refresh` mends the lockfile, and plain `uv lock` may not |
 | Check the site's lockfile ages | `cd site && corepack pnpm install --frozen-lockfile --lockfile-only` |
 | Remake the site's fonts | download the three releases and the Cinzel font that `scripts/make-fonts.py` names, then `uv run --locked python -B scripts/make-fonts.py <Lora zip> <Source Sans 3 VF zip> <Noto Serif Tamil zip> <Cinzel-Regular.ttf>` |
 
@@ -53,8 +53,10 @@ push, because CI has no lists ([why](docs/decisions/2026-11-28-family-names-only
 
 CI runs on every pull request; its Accessibility job, behind `Gate summary`, runs the checks of the Accessibility section
 below. The checks to pass are `Gate summary`, `Secret scan / Full history`, `Local links`,
-`dependency-age` and `Analyze (actions)`. The commit policy, inside `Repository checks`, reads the repository variable
-`ALLOWED_COMMIT_IDENTITIES`. `Gate summary` includes `OSV-Scanner`: known vulnerabilities in `uv.lock` and both
+`dependency-age`, `Analyze (actions)` and `files-and-credits`. The last is the
+[shared check](https://github.com/Vercroft/.github/tree/main/check-files-and-credits) of file names, commits, the branch
+name, the title and the description; a file it does not know goes into `.github/allowed-files.toml` with a reason.
+`Gate summary` includes `OSV-Scanner`: known vulnerabilities in `uv.lock` and both
 `pnpm-lock.yaml` files, scanned on a pull request only when it changes a lockfile, its exceptions or an OSV workflow and
 on every push to `main`, with the scanner image pinned by digest, read-only and no SARIF upload. `OSV-Scanner weekly`
 scans them every Monday, which is what finds advisories published later. Exceptions live in `osv-scanner.toml` next to
@@ -101,8 +103,8 @@ done
 | `scripts/check-birth-dates.py`, `scripts/privacy_patterns.py` | Refuse a full birth date (see Boundaries), and the patterns they and the built-site check read; `tests/test_check_birth_dates.py` |
 | `scripts/check-photo-metadata.py`, `tests/fixtures/photos/` | The photo check, and the stripped images its tests plant tags into |
 | `tests/conftest.py` | The throwaway-repository guard every test runs under, with fake names lists |
-| `scripts/check-suppressions.sh`, `.github/scripts/` | Copies of other projects' files (see Boundaries) |
-| `tests/` | The tests of the checks, the gate and the copies |
+| `scripts/check-suppressions.sh` | A copy of another project's file (see Boundaries) |
+| `tests/` | The tests of the checks, the gate and the copy |
 | `.gitleaks.toml` | The leak rules; its last link allowlist holds the hosts this site links to |
 | `REUSE.toml`, `LICENSES/` | Each file's copyright and licence |
 | `site/src/family/` | Family mode only: the sign-in pages, the colour scheme switch (`SchemeSwitch.astro`), and the tree, person and Everyone pages with their model (`model.ts`) and stylesheet |
@@ -261,8 +263,8 @@ average 57% of WCAG issues" (its README).
 - Never add a photo the owner did not supply unless it is from Wikimedia Commons under a licence that allows reuse,
   shows no identifiable person, and is credited on the page and in `REUSE.toml`
   ([docs/decisions/2026-12-07-licensed-photos-from-wikimedia-commons.md](docs/decisions/2026-12-07-licensed-photos-from-wikimedia-commons.md)).
-- Never edit `.github/scripts/` or `scripts/check-suppressions.sh` by hand: copy the file again from its source and
-  update its line in `tests/test_vendored.py`.
+- Never edit `scripts/check-suppressions.sh` by hand: copy the file again from its source and update its line in
+  `tests/test_vendored.py`.
 - Never run pnpm other than as `corepack pnpm` in `deploy/` or `site/`, and never `npx`.
 - Never change how the site looks without remaking `docs/images/` in the same pull request (the command above).
 - Never redraw or edit the logo files: a new logo comes from the maintainer as new files.

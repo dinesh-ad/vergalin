@@ -4,6 +4,7 @@ on:
   pull_request:
   schedule:
     - cron: "17 5 * * 1"
+  workflow_dispatch:
 
 permissions: {}
 
@@ -26,7 +27,7 @@ jobs:
 
   external:
     name: External links
-    if: github.event_name == 'schedule'
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -35,7 +36,11 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      # 403 and 429 count as reached: the page is there and refuses machines, while a page that is gone answers 404 or
+      # 410. Local addresses are left out. A slow site gets 45 seconds and three more tries.
       - uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
         with:
-          args: --no-progress './**/*.md'
+          args: >-
+            --no-progress --exclude-loopback --max-retries 3 --timeout 45
+            --accept '100..=103,200..=299,403,429' './**/*.md'
           fail: true
