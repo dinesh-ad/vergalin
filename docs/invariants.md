@@ -32,6 +32,9 @@ for the family site [docs/decisions/2026-12-31-the-river-design-of-the-family-si
 - On a phone the menu opens and closes by finger and keyboard, Escape gives its button the focus back, and each link
   brings its section into sight; every link of the menu and the footer is 44 px high there, and a footer link at least
   24 px on a computer (`site/scripts/menu.mjs`, on both builds in CI's Accessibility job).
+- Every public page with a canonical address has one card for shared links, in the page's own words, and the 404 has none
+  (`test_build_settings.py::test_every_public_page_has_one_card_and_its_picture_is_as_the_tags_say`). On the family site
+  only the sign-in page has one, so no card holds a person's name (`::test_only_the_family_sites_sign_in_page_has_a_card`).
 
 ## Family mode's stylesheet (`site/src/family/family.css`)
 

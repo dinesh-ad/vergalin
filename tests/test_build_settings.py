@@ -404,3 +404,73 @@ def test_the_place_names_are_in_both_scripts(public: Path) -> None:
     for english, tamil in PLACES:
         assert re.search(rf'{english}\s*·\s*<span lang="ta">{tamil}</span>', home), english
     assert re.search(r'<span lang="ta">வேர்களின்</span>', home)
+
+
+# The card of a shared link (docs/invariants.md): each tag's attribute, and its value where every
+# page has the same one.
+CARD = {
+    "og:type": "website",
+    "og:site_name": "Vergalin",
+    "og:title": None,
+    "og:description": None,
+    "og:url": None,
+    "og:locale": "en_GB",
+    "og:image": "https://vergalin.com/share.jpg",
+    "og:image:type": "image/jpeg",
+    "og:image:width": "1200",
+    "og:image:height": "630",
+    "og:image:alt": "The name Vergalin beside a river, and the Mettur Dam at dawn.",
+    "twitter:card": "summary_large_image",
+}
+
+
+def card_tags(page: str) -> list[tuple[str, str]]:
+    """Every Open Graph and Twitter tag of a page, in order, repeats included."""
+    tags = re.findall(r'<meta (?:property|name)="((?:og|twitter):[^"]*)" content="([^"]*)"', page)
+    assert len(tags) == len(re.findall(r'"(?:og|twitter):', page)), "a tag in another form"
+    return [(name, unescape(value)) for name, value in tags]
+
+
+def card_of(page: str, url: str) -> list[tuple[str, str]]:
+    """The tags the page must have, with the title and the description it already has."""
+    title = re.search(r"<title>([^<]*)</title>", page)
+    assert title is not None
+    own = {
+        "og:title": unescape(title.group(1)),
+        "og:description": description(page),
+        "og:url": url,
+    }
+    return sorted((name, own.get(name) or value or "") for name, value in CARD.items())
+
+
+def jpeg_size(data: bytes) -> tuple[int, int]:
+    """A JPEG's width and height, from its frame header."""
+    assert data[:2] == b"\xff\xd8", "not a JPEG"
+    at = 2
+    while data[at + 1] not in (0xC0, 0xC1, 0xC2):
+        at += 2 + int.from_bytes(data[at + 2 : at + 4])
+    return int.from_bytes(data[at + 7 : at + 9]), int.from_bytes(data[at + 5 : at + 7])
+
+
+def test_every_public_page_has_one_card_and_its_picture_is_as_the_tags_say(public: Path) -> None:
+    html = pages(public)
+    with_address = 0
+    for name, page in html.items():
+        address = re.search(r'<link rel="canonical" href="([^"]*)"', page)
+        if address is None:
+            assert card_tags(page) == [], name
+            continue
+        with_address += 1
+        assert sorted(card_tags(page)) == card_of(page, address.group(1)), name
+    assert with_address == len(html) - 1, "every page but the 404 has a canonical address"
+    picture = (public / "share.jpg").read_bytes()
+    assert jpeg_size(picture) == (1200, 630)
+    assert len(picture) < 300_000
+
+
+def test_only_the_family_sites_sign_in_page_has_a_card(family: Path) -> None:
+    """Every shared link of that site ends there; a card elsewhere could hold a person's name."""
+    html = pages(family)
+    sign_in = html.pop("auth/sign-in.html")
+    assert sorted(card_tags(sign_in)) == card_of(sign_in, "https://family.vergalin.com/")
+    assert [name for name, page in html.items() if card_tags(page)] == []
