@@ -104,13 +104,14 @@ repos:
         language: unsupported
         entry: uv run --locked python -B scripts/check-photo-metadata.py
         files: (?i)\.(jpe?g|png|webp|gif|tiff?|heic|heif|avif|bmp)$
-      # The links between this repository's files, as CI's Local links check runs them; lychee from PATH. At commit
-      # only: the CI runner has no lychee, and links.yml runs the action instead.
+      # The links between this repository's files; lychee from PATH. Every tracked Markdown file at every
+      # commit, because a link breaks too when its target moves. At commit only: the CI runner has no lychee.
       - id: lychee
         name: Links between this repository's files (lychee, offline)
         language: unsupported
-        entry: lychee --offline --no-progress
-        types: [markdown]
+        entry: sh -c 'git ls-files -z -- "*.md" | xargs -0 lychee --offline --no-progress'
+        pass_filenames: false
+        always_run: true
         stages: [pre-commit]
       # The Python tools, from uv.lock (CONTRIBUTING.md); at commit only.
       - id: ruff-format
