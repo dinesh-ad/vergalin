@@ -36,8 +36,8 @@ const fullTitle = `${title} · Vergalin family`;
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <meta name="robots" content="noindex, nofollow" />
-    {/* The sign-in page alone has a card: every shared link of this site ends there. */}
-    {action.kind === "google" && <Card title={fullTitle} description={description} url="https://family.vergalin.com/" />}
+    {/* Only the sign-in page has a card, at its own address: "/" leads a signed-out visitor back here, a circle that crawlers refuse. */}
+    {action.kind === "google" && <Card title={fullTitle} description={description} url="https://family.vergalin.com/auth/sign-in" />}
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" href="/icon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />

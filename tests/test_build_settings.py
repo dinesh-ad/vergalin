@@ -472,5 +472,6 @@ def test_only_the_family_sites_sign_in_page_has_a_card(family: Path) -> None:
     """Every shared link of that site ends there; a card elsewhere could hold a person's name."""
     html = pages(family)
     sign_in = html.pop("auth/sign-in.html")
-    assert sorted(card_tags(sign_in)) == card_of(sign_in, "https://family.vergalin.com/")
+    address = "https://family.vergalin.com/auth/sign-in"
+    assert sorted(card_tags(sign_in)) == card_of(sign_in, address)
     assert [name for name, page in html.items() if card_tags(page)] == []
