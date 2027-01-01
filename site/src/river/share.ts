@@ -2,7 +2,6 @@
 // photo and lines and the name. Card.astro names it in a page's head; src/pages/share.jpg.ts writes the file.
 
 import { srcDir } from "astro:config/server";
-import { fileURLToPath } from "node:url";
 import sharp from "sharp";
 import wordmark from "./art/wordmark-on-dark.svg?raw";
 import css from "./river.css?raw";
@@ -37,7 +36,9 @@ export async function shareJpeg(): Promise<Uint8Array<ArrayBuffer>> {
   // shape over it begins: with the same edge a thin light seam shows beside the river. It is read from the disk, since
   // an import of the file itself would put the whole original into the build.
   const left = Math.round((612 - box.x) * scale);
-  const photo = fileURLToPath(new URL("river/art/mettur-dam-at-dawn-toned.webp", srcDir));
+  const photo = decodeURIComponent(
+    new URL("river/art/mettur-dam-at-dawn-toned.webp", srcDir).pathname,
+  );
   const dam = await sharp(photo)
     .resize({ height })
     .extract({ left: 480, top: 0, width: width - left, height })
@@ -54,7 +55,7 @@ export async function shareJpeg(): Promise<Uint8Array<ArrayBuffer>> {
   const jpeg = await sharp({ create: { width, height, channels: 3, background: page } })
     .composite([
       { input: dam, left, top: 0 },
-      { input: Buffer.from(lines), left: 0, top: 0 },
+      { input: new TextEncoder().encode(lines), left: 0, top: 0 },
       { input: name, left: 60, top: 280 },
     ])
     .jpeg({ quality: 82, mozjpeg: true })
