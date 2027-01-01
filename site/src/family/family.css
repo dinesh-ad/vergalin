@@ -372,7 +372,7 @@ body:has(.band) .bottom {
   z-index: 1;
   width: 100%;
   height: 46px;
-  margin: -1px 0 -46px;
+  margin: -2px 0 -45px; /* two pixels over the band, whose edge can lie between two rows */
   fill: var(--color-bank);
 }
 
@@ -1535,7 +1535,7 @@ details[open] > .more svg {
 
   .shore {
     height: 64px;
-    margin-bottom: -64px;
+    margin-bottom: -63px;
   }
 
   .tree,
