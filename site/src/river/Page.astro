@@ -4,9 +4,11 @@
 // in its slots is the public site's; the family site's frame, src/family/Page.astro, fills them with its own. No script: on screens narrower than 64em the menu is a popover, which
 // the button opens and closes, Escape closes, and a tap on a link leaves open at the top of the page, behind the visitor.
 // A browser without popovers shows its links as a plain list under the name (river.css).
+import { SITE_MODE } from "astro:env/server";
 import "./river.css";
 import { home } from "../content/home";
 import { type Lang, layout, type Page, url } from "../i18n";
+import Card from "./Card.astro";
 import Wordmark from "./Wordmark.astro";
 
 interface Props {
@@ -21,6 +23,7 @@ const { lang, page, title, description, tree = url(lang, "/", "family") } = Astr
 const s = layout[lang];
 const words = home[lang];
 const site = "https://vergalin.com";
+const canonical = page === null ? null : site + url(lang, page);
 const sections = [
   { href: url(lang, "/", "name"), text: s.name },
   { href: url(lang, "/", "place"), text: s.place },
@@ -37,8 +40,10 @@ const sections = [
     <title>{title}</title>
     <meta name="description" content={description} />
     <slot name="robots">{page === null && <meta name="robots" content="noindex" />}</slot>
-    {page !== null && <link rel="canonical" href={site + url(lang, page)} />}
+    {canonical !== null && <link rel="canonical" href={canonical} />}
     {page !== null && <link rel="alternate" hreflang="en" href={site + url("en", page)} />}
+    {/* Never on a family page, whose title can hold a name. */}
+    {canonical !== null && SITE_MODE === "public" && <Card title={title} description={description} url={canonical} />}
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" href="/icon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />

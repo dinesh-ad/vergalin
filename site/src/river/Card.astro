@@ -1,0 +1,26 @@
+---
+// The tags that give a shared link its card: the page's own title, description and address, and the picture of share.ts.
+// On the public site every page with an address has them; on the family site only the sign-in page (docs/invariants.md).
+import { share } from "./share";
+
+interface Props {
+  title: string;
+  description: string;
+  url: string;
+}
+
+const { title, description, url } = Astro.props;
+---
+
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="Vergalin" />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={url} />
+<meta property="og:locale" content="en_GB" />
+<meta property="og:image" content={share.url} />
+<meta property="og:image:type" content={share.type} />
+<meta property="og:image:width" content={String(share.width)} />
+<meta property="og:image:height" content={String(share.height)} />
+<meta property="og:image:alt" content={share.alt} />
+<meta name="twitter:card" content="summary_large_image" />

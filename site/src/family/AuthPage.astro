@@ -6,6 +6,7 @@
 // header's corner on a computer, under the picture on a phone.
 import "../river/river.css";
 import "./family.css";
+import Card from "../river/Card.astro";
 import HeroDrawing from "../river/HeroDrawing.astro";
 import mark from "./google-mark.png";
 import SchemeSwitch from "./SchemeSwitch.astro";
@@ -23,6 +24,7 @@ interface Props {
 }
 
 const { heading, title = heading, description, text, action, note, secondary } = Astro.props;
+const fullTitle = `${title} · Vergalin family`;
 ---
 
 <!doctype html>
@@ -31,9 +33,11 @@ const { heading, title = heading, description, text, action, note, secondary } =
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light dark" />
-    <title>{title} · Vergalin family</title>
+    <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <meta name="robots" content="noindex, nofollow" />
+    {/* Only the sign-in page has a card, at its own address: "/" leads a signed-out visitor back here, a circle that crawlers refuse. */}
+    {action.kind === "google" && <Card title={fullTitle} description={description} url="https://family.vergalin.com/auth/sign-in" />}
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" href="/icon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
